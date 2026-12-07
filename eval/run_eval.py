@@ -11,6 +11,7 @@ component that uses the admin token (to inject faults and to check, after the ag
 import argparse
 import fnmatch
 import json
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -53,9 +54,11 @@ def make_runner(args):
         return "baseline", None, lambda inc: run_baseline(inc, cfg)
     from sre_agent.agent import run_llm_agent
     from sre_agent.llm import make_provider
-    provider = make_provider(args.provider)
+    provider = make_provider(args.provider, args.model)
     return f"llm:{provider.name}", provider.model, lambda inc: run_llm_agent(provider, inc, cfg)
 
+
+COMMIT = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()
 
 INFRA_ERRORS = ("RateLimitError", "APITimeoutError", "APIConnectionError", "InternalServerError",
                 "ServiceUnavailableError", "ThrottlingException", "OverloadedError")
@@ -103,6 +106,7 @@ def main() -> int:
     ap.add_argument("--agent", choices=["baseline", "llm"], default="baseline")
     ap.add_argument("--provider")
     ap.add_argument("--only", help="comma-separated id globs")
+    ap.add_argument("--model", help="override the provider's model (e.g. nvidia/nemotron-3.5-super-vl-120b-a12b)")
     ap.add_argument("--split", choices=["dev", "test"], help="run only the dev or the held-out test scenarios")
     ap.add_argument("--rps", type=float, default=20)
     ap.add_argument("--settle", type=float, default=4, help="seconds of clean traffic before each incident")
@@ -127,7 +131,7 @@ def main() -> int:
     started = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(args.out)
     (out / "traces").mkdir(parents=True, exist_ok=True)
-    tag = label.replace(":", "-")
+    tag = label.replace(":", "-") + (f"-{model.split('/')[-1]}" if model else "") + (f"-{args.split}" if args.split else "")
     path = out / f"run_{tag}_{started}.json"
     if args.resume:
         prev = json.loads(Path(args.resume).read_text())
@@ -138,7 +142,8 @@ def main() -> int:
         print(f"resuming {path.name}: {len(done)} kept, {len(scenarios)} to run")
 
     def save():
-        run = {"agent": label, "model": model, "started": started, "rps": args.rps, "results": results}
+        run = {"agent": label, "model": model, "split": args.split or "all", "commit": COMMIT,
+               "started": started, "rps": args.rps, "results": results}
         path.write_text(json.dumps(run, indent=1, default=str))
 
     try:

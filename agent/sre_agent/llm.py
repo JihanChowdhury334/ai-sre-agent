@@ -233,12 +233,12 @@ class _ScriptedConversation(Conversation):
         return self._next()
 
 
-def make_provider(name: str | None = None) -> Provider:
+def make_provider(name: str | None = None, model: str | None = None) -> Provider:
     name = name or os.getenv("LLM_PROVIDER", "anthropic")
     if name == "anthropic":
-        return AnthropicProvider()
+        return AnthropicProvider(model)
     if name == "bedrock":
-        return BedrockProvider()
+        return BedrockProvider(model)
     if name == "openai_compatible":
-        return OpenAICompatibleProvider()
+        return OpenAICompatibleProvider(model)
     raise ValueError(f"unknown LLM_PROVIDER {name!r} (anthropic | bedrock | openai_compatible)")
