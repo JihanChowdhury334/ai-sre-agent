@@ -77,7 +77,7 @@ def run_one(sc: dict, run_agent, args, retries_left: int | None = None) -> dict:
         time.sleep(2)
     for f in sc["faults"]:
         admin(f["service"], "POST", "/admin/chaos", {"fault": f["fault"], "params": f.get("params") or {}})
-    time.sleep(args.develop)
+    time.sleep(sc.get("develop_s", args.develop))
 
     trace = run_agent(Incident(sc["id"], sc["alert"], window_start)).to_dict()
     for attempt in range(args.infra_retries):
