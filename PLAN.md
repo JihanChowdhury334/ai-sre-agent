@@ -28,18 +28,23 @@ The agent must never see `/admin/chaos`. Its tools: list services, service metri
 recent error logs, dependency graph, recent deploys, propose remediation (restart / rollback / escalate),
 submit diagnosis. Remediations need human approval (auto-approved in evals, recorded in the trace).
 
-## Remaining work
-1. Run the services locally and smoke-test every fault.
-2. Agent (`agent/sre_agent/`): tool layer (metrics by scraping /metrics twice for rates, or PromQL when Prometheus is present),
-   LLM providers (AWS Bedrock Converse tool use; OpenAI-compatible for NVIDIA build.nvidia.com), tool-calling loop with step limit,
-   JSON trace per run, rule-based baseline agent using the same tools.
-3. Eval (`eval/`): scenario YAMLs (aim 50+), async load generator, runner (reset -> warm traffic -> inject -> traffic -> agent -> grade -> cleanup),
-   grader (root-cause service + fault type + action), markdown/JSON report in `results/`. Compare LLM agent vs baseline.
-4. Infra: Dockerfiles, docker-compose (postgres, 3 services, prometheus, grafana with provisioned dashboard, k6 profile, agent profile),
-   `load/k6.js`, GitHub Actions (pytest, eval subset with baseline agent, compose build).
-5. Phase 2: rewrite orders in Java (Spring Boot + Micrometer) on a machine that can reach Maven Central.
-6. README with architecture diagram, results table, and how to run.
+## Status (all planned steps done)
+1. Services run locally; every fault smoke-tested (`eval/smoke_faults.py`). Three simulator bugs fixed along the way
+   (bad_deploy failing /health, leak/reset race, health/metrics starved by a saturated worker pool).
+2. Agent in `agent/sre_agent/`: telemetry (scrape-twice or PromQL), tools with approval gate and JSON traces,
+   providers (Claude API, Bedrock Converse, OpenAI-compatible, scripted fake), tool loop, rule-based baseline, CLI.
+3. Eval in `eval/`: 63 scenario YAMLs (`gen_scenarios.py`), async load generator, runner, grader, `results/REPORT.md`.
+4. Infra: Dockerfiles, docker-compose (postgres, services, prometheus, grafana dashboard, k6 + agent profiles),
+   `load/k6.js`, GitHub Actions (tests, baseline eval gate, Java job, compose + Prometheus eval). All verified.
+5. `services/orders-java`: Spring Boot 4 + Micrometer port of orders; passes the same tests (`ORDERS_IMPL=java`).
+6. README with diagram, results and run instructions.
 
-## Constraints from the first build environment
-Docker Hub and Maven Central were blocked there, so services were tested as local processes and the Java service was deferred.
-No LLM API key there either; the baseline agent and a fake LLM keep evals and tests runnable without one.
+## Ideas for later
+- Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.
+- Multi-fault scenarios (two things broken at once) and noisier traffic.
+- Real container restarts (Docker API) instead of in-process "restart".
+
+## Notes on build environments
+The first environment blocked Docker Hub and Maven Central; the second allowed both, so Docker and Java were built
+and tested there. Behind a TLS-intercepting proxy, pass the proxy CA as a build secret:
+`docker build --secret id=ca,src=<ca.pem> ...`. LLM evals used NVIDIA's OpenAI-compatible API (Nemotron 3 Ultra).
