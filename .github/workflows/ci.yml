@@ -67,13 +67,23 @@ jobs:
         run: python eval/run_eval.py --agent baseline --start-stack --only "*-orders-a,control-a" --min-correct-pct 80
 
   compose:
-    name: Docker Compose build + smoke eval via Prometheus
+    name: Docker Compose build, Trivy scan, smoke eval via Prometheus
     runs-on: ubuntu-latest
     needs: test
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build
       - run: docker compose -f docker-compose.yml -f docker-compose.java.yml build orders
+      - name: Scan images with Trivy (fail on fixable critical vulnerabilities)
+        run: |
+          trivy() { docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.cache/trivy:/root/.cache" \
+                      aquasec/trivy:0.69.1 image --quiet --scanners vuln "$@"; }
+          status=0
+          for img in $(docker images --format '{{.Repository}}' | grep '^ai-sre-agent-' | sort -u); do
+            echo "::group::$img (critical and high)"; trivy --severity CRITICAL,HIGH "$img"; echo "::endgroup::"
+            trivy --severity CRITICAL --ignore-unfixed --exit-code 1 --format table "$img" || status=1
+          done
+          exit $status
       - run: docker compose up -d
       - name: Wait for services and Prometheus targets
         run: |
