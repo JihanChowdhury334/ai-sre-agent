@@ -55,7 +55,13 @@ def make_runner(args):
     return f"llm:{provider.name}", provider.model, lambda inc: run_llm_agent(provider, inc, cfg)
 
 
-def run_one(sc: dict, run_agent, args) -> dict:
+INFRA_ERRORS = ("RateLimitError", "APITimeoutError", "APIConnectionError", "InternalServerError",
+                "ServiceUnavailableError", "ThrottlingException", "OverloadedError")
+
+
+def run_one(sc: dict, run_agent, args, retries_left: int | None = None) -> dict:
+    if retries_left is not None:
+        args = argparse.Namespace(**{**vars(args), "infra_retries": retries_left})
     reset_all()
     time.sleep(args.settle)
     window_start = time.time()
@@ -69,6 +75,14 @@ def run_one(sc: dict, run_agent, args) -> dict:
     time.sleep(args.develop)
 
     trace = run_agent(Incident(sc["id"], sc["alert"], window_start)).to_dict()
+    for attempt in range(args.infra_retries):
+        # API failures (rate limits, timeouts) say nothing about the agent: wait and rerun the scenario.
+        if not (trace.get("error") or "").startswith(INFRA_ERRORS):
+            break
+        print(f"      infra error ({trace['error'][:60]}); retrying in {args.retry_wait:.0f}s", flush=True)
+        reset_all()
+        time.sleep(args.retry_wait)
+        return run_one(sc, run_agent, args, args.infra_retries - attempt - 1)
 
     # Did the fix work? Only the runner may look at the chaos state.
     cleared = None
@@ -93,6 +107,9 @@ def main() -> int:
     ap.add_argument("--start-stack", action="store_true", help="start the services as local processes")
     ap.add_argument("--out", default=str(ROOT / "results"))
     ap.add_argument("--min-correct-pct", type=float, default=0, help="exit 1 below this accuracy (CI gate)")
+    ap.add_argument("--infra-retries", type=int, default=3, help="reruns of a scenario after an API error")
+    ap.add_argument("--retry-wait", type=float, default=60)
+    ap.add_argument("--resume", help="a run_*.json to continue: keeps its finished scenarios")
     args = ap.parse_args()
 
     scenarios = load_scenarios(args.only)
@@ -105,12 +122,30 @@ def main() -> int:
         stack.start()
     results = []
     started = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out = Path(args.out)
+    (out / "traces").mkdir(parents=True, exist_ok=True)
+    tag = label.replace(":", "-")
+    path = out / f"run_{tag}_{started}.json"
+    if args.resume:
+        prev = json.loads(Path(args.resume).read_text())
+        results = [r for r in prev["results"] if not (r["trace"].get("error") or "").startswith(INFRA_ERRORS)]
+        started, path = prev["started"], Path(args.resume)
+        done = {r["scenario"] for r in results}
+        scenarios = [s for s in scenarios if s["id"] not in done]
+        print(f"resuming {path.name}: {len(done)} kept, {len(scenarios)} to run")
+
+    def save():
+        run = {"agent": label, "model": model, "started": started, "rps": args.rps, "results": results}
+        path.write_text(json.dumps(run, indent=1, default=str))
+
     try:
         with LoadGen(args.rps) as load:
             time.sleep(3)
             for i, sc in enumerate(scenarios, 1):
                 r = run_one(sc, run_agent, args)
                 results.append(r)
+                save()  # after every scenario, so a crash loses nothing
+                (out / "traces" / f"{tag}_{sc['id']}.json").write_text(json.dumps(r["trace"], indent=1, default=str))
                 g = r["grade"]
                 mark = "PASS" if g["correct"] else "FAIL"
                 print(f"[{i:>2}/{len(scenarios)}] {mark} {sc['id']:<28} -> {g['diagnosed']}/{g['diagnosed_fault']} "
@@ -120,14 +155,7 @@ def main() -> int:
         if stack:
             stack.stop()
 
-    out = Path(args.out)
-    (out / "traces").mkdir(parents=True, exist_ok=True)
-    tag = label.replace(":", "-")
-    run = {"agent": label, "model": model, "started": started, "rps": args.rps, "results": results}
-    path = out / f"run_{tag}_{started}.json"
-    path.write_text(json.dumps(run, indent=1, default=str))
-    for r in results:
-        (out / "traces" / f"{tag}_{r['scenario']}.json").write_text(json.dumps(r["trace"], indent=1, default=str))
+    save()
     from report import summarize
     s = summarize(results)
     print(f"\n{label}: {s['correct']}/{s['n']} fully correct ({s['correct_pct']}%), resolved {s['resolved_pct']}%, "

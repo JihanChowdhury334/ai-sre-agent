@@ -88,11 +88,17 @@ def wait_healthy(names: list[str], timeout: float = 90) -> None:
         raise RuntimeError(f"services not healthy: {sorted(pending)}")
 
 
-def admin(service: str, method: str, path: str, json: dict | None = None) -> dict:
-    resp = httpx.request(method, f"{base_url(service)}{path}", json=json,
-                         headers={"x-admin-token": ADMIN_TOKEN}, timeout=10)
-    resp.raise_for_status()
-    return resp.json()
+def admin(service: str, method: str, path: str, json: dict | None = None, attempts: int = 3) -> dict:
+    for i in range(attempts):
+        try:
+            resp = httpx.request(method, f"{base_url(service)}{path}", json=json,
+                                 headers={"x-admin-token": ADMIN_TOKEN}, timeout=15)
+            resp.raise_for_status()
+            return resp.json()
+        except httpx.TransportError:
+            if i == attempts - 1:
+                raise
+            time.sleep(2)
 
 
 if __name__ == "__main__":

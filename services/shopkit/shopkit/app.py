@@ -113,18 +113,19 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         return Response(generate_latest(svc.registry), media_type=CONTENT_TYPE_LATEST)
 
     # ---- admin: used by the eval runner (chaos) and by approved remediations (restart / rollback) ----
+    # async (event loop, not the worker pool): they never block, and must answer even when workers are saturated
 
     @app.get("/admin/info")
     async def admin_info():
         return {"service": settings.service, "version": svc.deploys.current, "deploys": svc.deploys.history[-5:]}
 
     @app.get("/admin/chaos")
-    def get_chaos(x_admin_token: str | None = Header(default=None)):
+    async def get_chaos(x_admin_token: str | None = Header(default=None)):
         check_admin(x_admin_token)
         return {"fault": svc.chaos.fault, "params": svc.chaos.params}
 
     @app.post("/admin/chaos")
-    def set_chaos(body: dict, x_admin_token: str | None = Header(default=None)):
+    async def set_chaos(body: dict, x_admin_token: str | None = Header(default=None)):
         check_admin(x_admin_token)
         fault = body.get("fault")
         try:
@@ -141,7 +142,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         return {"ok": True, "fault": fault}
 
     @app.post("/admin/deploy")
-    def deploy(body: dict, x_admin_token: str | None = Header(default=None)):
+    async def deploy(body: dict, x_admin_token: str | None = Header(default=None)):
         """A harmless deploy, used by scenarios as a red herring."""
         check_admin(x_admin_token)
         version = body.get("version", "v1.4.3")
@@ -151,7 +152,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         return {"ok": True, "version": version}
 
     @app.post("/admin/restart")
-    def restart(x_admin_token: str | None = Header(default=None)):
+    async def restart(x_admin_token: str | None = Header(default=None)):
         """Simulated restart: frees leaked memory and connections. Does NOT undo a bad deploy."""
         check_ops(x_admin_token)
         if svc.chaos.fault != "bad_deploy":
@@ -162,7 +163,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         return {"ok": True, "released_connections": released}
 
     @app.post("/admin/rollback")
-    def rollback(x_admin_token: str | None = Header(default=None)):
+    async def rollback(x_admin_token: str | None = Header(default=None)):
         check_ops(x_admin_token)
         previous = svc.deploys.rollback()
         if previous is None:
@@ -174,7 +175,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         return {"ok": True, "version": previous}
 
     @app.post("/admin/reset")
-    def reset(x_admin_token: str | None = Header(default=None)):
+    async def reset(x_admin_token: str | None = Header(default=None)):
         """Full reset between eval scenarios: clear every fault and restore the stable version."""
         check_admin(x_admin_token)
         svc.chaos.clear()
