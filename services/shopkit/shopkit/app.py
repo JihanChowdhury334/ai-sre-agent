@@ -1,7 +1,9 @@
 """FastAPI app factory shared by every shop service: metrics, logging, chaos and admin endpoints."""
+import json
 import logging
 import random
 import time
+from pathlib import Path
 from typing import Callable
 
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -54,9 +56,36 @@ class Service:
         Gauge("db_pool_in_use", "Connections checked out", registry=self.registry).set_function(self.db.in_use)
         Gauge("db_pool_max", "Pool size limit", registry=self.registry).set_function(lambda: self.db.max_size)
         Gauge("db_pool_waiting", "Requests waiting for a connection", registry=self.registry).set_function(self.db.waiting)
+        self.load_state()
 
     def set_version(self, version: str) -> None:
         self.info.info({"version": version, "service": self.settings.service})
+
+    # ---- state that survives a restart: what is deployed (and, for a bad release, the bad code itself).
+    # Runtime faults (leaks, CPU hog, outage) live only in the process, so a real restart clears them.
+    def _state_path(self) -> Path | None:
+        return Path(self.settings.state_dir) / f"{self.settings.service}.json" if self.settings.state_dir else None
+
+    def save_state(self) -> None:
+        path = self._state_path()
+        if path is None:
+            return
+        bad = self.chaos.is_("bad_deploy")
+        state = {"history": self.deploys.history, "bad_deploy": self.chaos.params if bad else None}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state))
+        tmp.replace(path)
+
+    def load_state(self) -> None:
+        path = self._state_path()
+        if path is None or not path.exists():
+            return
+        state = json.loads(path.read_text())
+        self.deploys.history = state["history"]
+        self.set_version(self.deploys.current)
+        if state.get("bad_deploy") is not None:
+            self.chaos.set("bad_deploy", state["bad_deploy"])
 
 
 def _route_label(request: Request) -> str:
@@ -144,6 +173,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
             log(svc.logger, logging.INFO, "deployed new version", version=version)
         if fault == "unavailable":
             log(svc.logger, logging.CRITICAL, "worker process exited unexpectedly", signal="SIGKILL", exit_code=137)
+        svc.save_state()
         return {"ok": True, "fault": fault}
 
     @app.post("/admin/deploy")
@@ -154,6 +184,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         svc.deploys.deploy(version, note=body.get("note", "config change"))
         svc.set_version(version)
         log(svc.logger, logging.INFO, "deployed new version", version=version)
+        svc.save_state()
         return {"ok": True, "version": version}
 
     @app.post("/admin/restart")
@@ -177,6 +208,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
             svc.chaos.clear()
         svc.set_version(previous)
         log(svc.logger, logging.WARNING, "rolled back deploy", version=previous)
+        svc.save_state()
         return {"ok": True, "version": previous}
 
     @app.post("/admin/reset")
@@ -189,6 +221,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         if svc.deploys.current != settings.version:
             svc.deploys.deploy(settings.version, note="reset to stable")
             svc.set_version(settings.version)
+        svc.save_state()
         return {"ok": True}
 
     register(app, svc)
