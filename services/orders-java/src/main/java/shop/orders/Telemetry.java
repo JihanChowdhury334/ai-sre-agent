@@ -22,7 +22,6 @@ import org.springframework.stereotype.Component;
 public class Telemetry {
     public final PrometheusMeterRegistry registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
     private final AtomicReference<String> version = new AtomicReference<>();
-    private Gauge info;
 
     public Telemetry(Db db) {
         Gauge.builder("db_pool_in_use", db, d -> d.pool() == null ? 0 : d.pool().getActiveConnections()).register(registry);
@@ -34,9 +33,17 @@ public class Telemetry {
     }
 
     public void setVersion(String v) {
-        if (info != null) registry.remove(info);
         version.set(v);
-        info = Gauge.builder("app_info", () -> 1).tag("version", v).tag("service", "orders").register(registry);
+    }
+
+    /**
+     * Prometheus text output. app_info is appended by hand: Micrometer strips the reserved "_info" suffix,
+     * and the Python services (and the agent) expect app_info{version=...}.
+     */
+    public String scrape() {
+        return registry.scrape()
+                + "# HELP app_info Build info\n# TYPE app_info gauge\n"
+                + "app_info{service=\"orders\",version=\"" + version.get() + "\"} 1.0\n";
     }
 
     public void request(String route, String method, int status, long nanos) {

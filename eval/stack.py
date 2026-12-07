@@ -40,10 +40,16 @@ class LocalStack:
                 "PAYMENTS_URL": base_url("payments"),
             }
             out = open(os.path.join(self.log_dir, f"{name}.stdout"), "w")
-            self.procs[name] = subprocess.Popen(
-                [sys.executable, "-m", "uvicorn", "app:app", "--port", str(port), "--workers", "1", "--log-level", "warning"],
-                cwd=ROOT / "services" / name, env=env, stdout=out, stderr=subprocess.STDOUT,
-            )
+            if name == "orders" and os.getenv("ORDERS_IMPL") == "java":
+                # Phase 2: the Spring Boot port of orders (build with: mvn -f services/orders-java package)
+                jar = ROOT / "services" / "orders-java" / "target" / "orders.jar"
+                dsn = env.get("DB_DSN", "postgresql://sre:sre@localhost:5432/shop")
+                env |= {"PORT": str(port), "JDBC_URL": "jdbc:" + dsn.replace("sre:sre@", "")}
+                cmd = ["java", "-Xmx1g", "-jar", str(jar)]
+            else:
+                cmd = [sys.executable, "-m", "uvicorn", "app:app", "--port", str(port), "--workers", "1", "--log-level", "warning"]
+            self.procs[name] = subprocess.Popen(cmd, cwd=ROOT / "services" / name if name != "orders" or "java" not in cmd else ROOT,
+                                                env=env, stdout=out, stderr=subprocess.STDOUT)
             # users seeds the tables the others read, so let it come up first
             if name == "users":
                 wait_healthy(["users"])
@@ -66,7 +72,7 @@ class LocalStack:
         self.stop()
 
 
-def wait_healthy(names: list[str], timeout: float = 60) -> None:
+def wait_healthy(names: list[str], timeout: float = 90) -> None:
     deadline = time.time() + timeout
     pending = set(names)
     while pending and time.time() < deadline:

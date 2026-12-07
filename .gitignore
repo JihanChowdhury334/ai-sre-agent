@@ -6,3 +6,4 @@ results/*.json
 .pytest_cache/
 .venv/
 results/traces/
+services/orders-java/target/
