@@ -1,0 +1,236 @@
+"""The agent's tools: one definition, used by both the LLM agent and the rule-based baseline.
+
+Each call is recorded in the trace. Remediations go through an approval gate before anything changes.
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+import httpx
+
+from . import telemetry
+from .config import ACTIONS, FAULT_TYPES, SERVICES, AgentConfig
+
+ROOT_CAUSE_TARGETS = SERVICES + ["postgres", "none"]
+
+TOOL_SPECS = [
+    {
+        "name": "list_services",
+        "description": "List every component with its health check result, running version and dependencies. Start here.",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    },
+    {
+        "name": "get_service_metrics",
+        "description": (
+            "Current golden signals for one service, measured over the last few seconds: requests/s, 5xx error rate, "
+            "p50/p95 latency, CPU cores used, memory RSS and its growth, DB connection pool usage, and the rate and error "
+            "rate of its calls to downstream services. Healthy reference ranges for this shop: p95 < 100 ms, "
+            "CPU < 0.4 cores, RSS < 150 MB and flat, pool in_use well below max, error rate ~0. "
+            "If the scrape fails, the service is not answering."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {"service": {"type": "string", "enum": SERVICES}},
+            "required": ["service"],
+        },
+    },
+    {
+        "name": "get_error_logs",
+        "description": "WARNING/ERROR/CRITICAL log lines for one service since the alert window opened, grouped with counts.",
+        "parameters": {
+            "type": "object",
+            "properties": {"service": {"type": "string", "enum": SERVICES}},
+            "required": ["service"],
+        },
+    },
+    {
+        "name": "get_dependency_graph",
+        "description": "Which services call which. Errors in a caller can be caused by a failing dependency.",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    },
+    {
+        "name": "get_recent_deploys",
+        "description": "Deploys during the alert window, per service (omit service for all). A deploy right before errors started is suspicious; an unrelated deploy is not.",
+        "parameters": {
+            "type": "object",
+            "properties": {"service": {"type": "string", "enum": SERVICES}},
+            "required": [],
+        },
+    },
+    {
+        "name": "propose_remediation",
+        "description": (
+            "Propose ONE remediation. A human must approve it before it runs. "
+            "restart: clears process state (leaked memory, leaked DB connections, CPU-bound runaway work, crashed process); "
+            "it does NOT undo a bad release. rollback: reverts the service to its previous version. "
+            "escalate: page a human (use for problems outside the services, e.g. the database itself)."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "service": {"type": "string", "enum": SERVICES + ["postgres"]},
+                "action": {"type": "string", "enum": ["restart", "rollback", "escalate"]},
+                "reason": {"type": "string"},
+            },
+            "required": ["service", "action", "reason"],
+        },
+    },
+    {
+        "name": "submit_diagnosis",
+        "description": "Finish the investigation. Call exactly once, after any remediation.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "root_cause_service": {"type": "string", "enum": ROOT_CAUSE_TARGETS},
+                "fault_type": {"type": "string", "enum": FAULT_TYPES},
+                "summary": {"type": "string", "description": "2-4 sentences: the evidence chain from symptom to cause."},
+                "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+            },
+            "required": ["root_cause_service", "fault_type", "summary", "confidence"],
+        },
+    },
+]
+
+
+@dataclass
+class Incident:
+    id: str
+    alert: str
+    window_start: float  # when the alert window opened; logs and deploys are read from here on
+
+
+@dataclass
+class Proposal:
+    service: str
+    action: str
+    reason: str
+
+
+Approver = Callable[[Proposal], bool]
+
+
+def auto_approve(_: Proposal) -> bool:
+    return True
+
+
+def ask_human(p: Proposal) -> bool:
+    print(f"\n>>> Agent proposes: {p.action.upper()} {p.service}\n    reason: {p.reason}")
+    return input("    approve? [y/N] ").strip().lower() in ("y", "yes")
+
+
+@dataclass
+class Trace:
+    incident: Incident
+    agent: str
+    model: str | None = None
+    started: float = field(default_factory=time.time)
+    steps: list = field(default_factory=list)
+    notes: list = field(default_factory=list)
+    usage: dict = field(default_factory=lambda: {"input_tokens": 0, "output_tokens": 0, "llm_calls": 0})
+    remediations: list = field(default_factory=list)
+    diagnosis: dict | None = None
+    finished: float | None = None
+    error: str | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "incident": vars(self.incident), "agent": self.agent, "model": self.model,
+            "duration_s": round((self.finished or time.time()) - self.started, 2),
+            "tool_calls": len(self.steps), "usage": self.usage, "diagnosis": self.diagnosis,
+            "remediations": self.remediations, "error": self.error, "notes": self.notes, "steps": self.steps,
+        }
+
+
+class Toolbox:
+    def __init__(self, cfg: AgentConfig, incident: Incident, trace: Trace, approver: Approver = auto_approve, metrics=None):
+        self.cfg = cfg
+        self.incident = incident
+        self.trace = trace
+        self.approver = approver
+        self.metrics = metrics or telemetry.make_metrics(cfg)
+        self.done = False
+
+    # ---- tool implementations
+    def list_services(self) -> dict:
+        out = {s: {**telemetry.health(self.cfg, s), "depends_on": telemetry.DEPENDENCIES[s]} for s in SERVICES}
+        out["postgres"] = {"status": "no direct health check; inspect it through the services that use it",
+                           "depends_on": []}
+        return out
+
+    def get_service_metrics(self, service: str) -> dict:
+        return self.metrics.summary(service)
+
+    def get_error_logs(self, service: str) -> dict:
+        if service not in SERVICES:
+            return {"error": f"unknown service {service!r}"}
+        return telemetry.read_logs(self.cfg.log_dir, service, self.incident.window_start)
+
+    def get_dependency_graph(self) -> dict:
+        return telemetry.dependency_graph()
+
+    def get_recent_deploys(self, service: str | None = None) -> dict:
+        return telemetry.recent_deploys(self.cfg, self.incident.window_start, service)
+
+    def propose_remediation(self, service: str, action: str, reason: str = "") -> dict:
+        if action not in ("restart", "rollback", "escalate"):
+            return {"error": f"unknown action {action!r}"}
+        p = Proposal(service, action, reason)
+        approved = self.approver(p)
+        record = {"service": service, "action": action, "reason": reason, "approved": approved}
+        if approved:
+            record["result"] = self._execute(p)
+        self.trace.remediations.append(record)
+        return record
+
+    def submit_diagnosis(self, root_cause_service: str, fault_type: str, summary: str = "", confidence: float = 0.5) -> dict:
+        if root_cause_service not in ROOT_CAUSE_TARGETS or fault_type not in FAULT_TYPES:
+            return {"error": f"root_cause_service must be one of {ROOT_CAUSE_TARGETS} and fault_type one of {FAULT_TYPES}"}
+        self.trace.diagnosis = {"root_cause_service": root_cause_service, "fault_type": fault_type,
+                                "summary": summary, "confidence": confidence}
+        self.done = True
+        return {"ok": True}
+
+    def _execute(self, p: Proposal) -> dict:
+        if p.action == "escalate":
+            return {"ok": True, "detail": f"paged on-call for {p.service}"}
+        if p.service not in SERVICES:
+            return {"ok": False, "detail": f"cannot {p.action} {p.service}: not a managed service"}
+        try:
+            r = httpx.post(f"{self.cfg.service_urls[p.service]}/admin/{p.action}",
+                           headers={"x-admin-token": self.cfg.ops_token}, timeout=10)
+            return {"ok": r.status_code == 200, "status": r.status_code, "detail": r.json()}
+        except (httpx.HTTPError, ValueError) as exc:
+            return {"ok": False, "detail": f"{type(exc).__name__}: {exc}"}
+
+    # ---- dispatch
+    def call(self, name: str, args: dict | None) -> dict:
+        args = args or {}
+        fn = getattr(self, name, None) if name in {t["name"] for t in TOOL_SPECS} else None
+        t0 = time.time()
+        if fn is None:
+            result = {"error": f"unknown tool {name!r}"}
+        else:
+            try:
+                result = fn(**args)
+            except TypeError as exc:
+                result = {"error": f"bad arguments for {name}: {exc}"}
+            except Exception as exc:  # noqa: BLE001 - a tool failure is information for the agent, not a crash
+                result = {"error": f"{type(exc).__name__}: {exc}"}
+        self.trace.steps.append({"n": len(self.trace.steps) + 1, "tool": name, "args": args,
+                                 "ms": round((time.time() - t0) * 1000), "result": result})
+        return result
+
+
+def render(result: dict, limit: int = 6000) -> str:
+    text = json.dumps(result, default=str)
+    return text if len(text) <= limit else text[:limit] + "...(truncated)"
+
+
+ACTION_FOR_FAULT = {
+    "memory_leak": "restart", "cpu_saturation": "restart", "db_connection_leak": "restart",
+    "service_down": "restart", "bad_deploy": "rollback", "db_slow": "escalate", "none": "none",
+}
+assert set(ACTION_FOR_FAULT) == set(FAULT_TYPES) and set(ACTION_FOR_FAULT.values()) <= set(ACTIONS)
