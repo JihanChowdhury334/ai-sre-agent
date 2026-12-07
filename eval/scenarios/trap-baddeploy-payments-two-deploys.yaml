@@ -1,0 +1,20 @@
+id: trap-baddeploy-payments-two-deploys
+description: users and payments both deploy; only the payments release is bad
+difficulty: trap
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: payments
+  fault: bad_deploy
+  params:
+    error_rate: 0.45
+    version: v1.5.0
+red_herrings:
+- type: deploy
+  service: users
+  version: v1.4.3
+  note: release 1.4.3
+expected:
+  root_cause_service: payments
+  fault_type: bad_deploy
+  action: rollback
+split: dev

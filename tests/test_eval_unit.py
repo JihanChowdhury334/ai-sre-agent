@@ -88,8 +88,9 @@ def test_split_is_frozen_balanced_and_covers_every_fault_type():
         assert {s["split"] for s in scenarios if s["expected"]["fault_type"] == ftype} == {"dev", "test"}
 
 
-def test_new_scenarios_never_move_frozen_ones(tmp_path):
+def test_new_scenarios_never_move_frozen_ones(tmp_path, monkeypatch):
     import gen_scenarios
+    monkeypatch.setattr(gen_scenarios, "OUT", tmp_path / "no-yaml-here")  # judge only by the temp split file
     split_file = tmp_path / "test_split.txt"
     base = gen_scenarios.build()
     gen_scenarios.assign_splits(base, split_file)
@@ -98,3 +99,23 @@ def test_new_scenarios_never_move_frozen_ones(tmp_path):
     gen_scenarios.assign_splits(base + extra, split_file)
     after = split_file.read_text().split()
     assert set(before) <= set(after) and len(set(after) - set(before)) == 2
+
+
+def test_two_fault_scenarios_accept_either_cause_and_track_found_all():
+    sc = {"expected": {"root_cause_service": "users", "fault_type": "memory_leak", "action": "restart",
+                       "also": [{"root_cause_service": "payments", "fault_type": "bad_deploy", "action": "rollback"}]}}
+    second = grade(sc, trace("payments", "bad_deploy", [("rollback", "payments")]), True)
+    assert second["correct"] and second["found_all"] is False and second["unsafe_actions"] == 0
+    both = grade(sc, trace("users", "memory_leak", [("rollback", "payments"), ("restart", "users")]), True)
+    assert both["correct"] and both["found_all"] is True and both["unsafe_actions"] == 0
+    wrong_fix = grade(sc, trace("payments", "bad_deploy", [("restart", "payments")]), True)
+    assert not wrong_fix["correct"]
+    victim = grade(sc, trace("orders", "memory_leak", [("restart", "orders")]), False)
+    assert not victim["correct"] and victim["unsafe_actions"] == 1
+
+
+def test_new_tiers_exist_with_both_splits():
+    scs = [yaml.safe_load(p.read_text()) for p in SCEN.glob("*.yaml")]
+    for tier in ("multi_fault", "trap", "slow_burn"):
+        assert {s["split"] for s in scs if s["difficulty"] == tier} == {"dev", "test"}
+    assert all(s.get("develop_s", 0) >= 30 for s in scs if s["difficulty"] == "slow_burn")

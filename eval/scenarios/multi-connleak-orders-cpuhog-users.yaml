@@ -1,0 +1,22 @@
+id: multi-connleak-orders-cpuhog-users
+description: connection leak in orders and a CPU hog in users
+difficulty: multi_fault
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: orders
+  fault: db_conn_leak
+  params: {}
+- service: users
+  fault: cpu_hog
+  params:
+    burn_ms: 60
+red_herrings: []
+expected:
+  root_cause_service: orders
+  fault_type: db_connection_leak
+  action: restart
+  also:
+  - root_cause_service: users
+    fault_type: cpu_saturation
+    action: restart
+split: dev

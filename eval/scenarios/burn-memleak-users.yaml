@@ -1,0 +1,16 @@
+id: burn-memleak-users
+description: small memory leak in users, 40 s to build up
+difficulty: slow_burn
+alert: 'users: memory usage climbing'
+faults:
+- service: users
+  fault: memory_leak
+  params:
+    chunk_mb: 0.4
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: memory_leak
+  action: restart
+develop_s: 40
+split: dev

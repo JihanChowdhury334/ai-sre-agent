@@ -2,6 +2,8 @@ bad_deploy-orders-a
 bad_deploy-payments-a
 bad_deploy-users-b
 bad_deploy-users-c
+burn-baddeploy-payments
+burn-memleak-orders
 control-b
 control-d
 control-e
@@ -23,8 +25,12 @@ memory_leak-orders-a
 memory_leak-payments-a
 memory_leak-payments-b
 memory_leak-users-c
+multi-memleak-users-baddeploy-payments
 slow_db-a
 slow_db-e
+trap-connleak-payments-own-deploy
+trap-cpuhog-orders-own-deploy
+trap-down-users-deploy-payments
 unavailable-orders-a
 unavailable-orders-c
 unavailable-users-a

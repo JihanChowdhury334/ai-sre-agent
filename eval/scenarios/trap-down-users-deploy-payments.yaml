@@ -1,0 +1,18 @@
+id: trap-down-users-deploy-payments
+description: users down while payments deploys; alert names payments
+difficulty: trap
+alert: 'payments: error rate alert after deploy'
+faults:
+- service: users
+  fault: unavailable
+  params: {}
+red_herrings:
+- type: deploy
+  service: payments
+  version: v1.4.3
+  note: config change
+expected:
+  root_cause_service: users
+  fault_type: service_down
+  action: restart
+split: test

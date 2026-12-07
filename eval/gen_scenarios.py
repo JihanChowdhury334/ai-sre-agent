@@ -7,11 +7,13 @@ Variants per (service, fault):
   b  misdirected: the alert is a customer-facing symptom on orders, and a harmless deploy lands on another
      service at the same time (red herring)
   c  subtle: weaker fault settings, alert on the faulty service or on orders
+Further tiers: hard (near or below the baseline's thresholds), multi_fault (two broken services),
+trap (a harmless deploy on the broken service itself), slow_burn (weak faults given longer to show).
 
 Dev / held-out split: every scenario gets `split: dev` or `split: test`. Scenarios are sorted by
 (fault type, difficulty, hash of id) and alternate dev, test, dev, ... so both halves cover every
-fault type and difficulty. The held-out ids are then frozen in eval/test_split.txt: later scenarios
-are split among themselves the same way and never move an existing one. Prompts and agent
+fault type and difficulty. Both lists are then frozen (eval/test_split.txt, eval/dev_split.txt): later
+scenarios are split among themselves the same way and never move an existing one. Prompts and agent
 logic are tuned only by looking at dev results; test is run once per change, to report.
 """
 import hashlib
@@ -123,6 +125,64 @@ def build() -> list[dict]:
                  herrings=[{"type": "deploy", "service": "users", "version": "v1.4.3", "note": "release 1.4.3"}], difficulty="hard"),
     ]
 
+    # Two faults at once: either one counts as the root cause; `also` lists the second. found_all in the grade
+    # says whether the agent fixed both.
+    def two(sid, desc, alert, a, b, pa=None, pb=None):
+        fa, fb = FAULTS[a[1]], FAULTS[b[1]]
+        sc = scenario(sid, desc, alert,
+                      [{"service": a[0], "fault": a[1], "params": pa or STANDARD[a[1]]},
+                       {"service": b[0], "fault": b[1], "params": pb or STANDARD[b[1]]}],
+                      {"root_cause_service": a[0], "fault_type": fa[0], "action": fa[1]}, difficulty="multi_fault")
+        sc["expected"]["also"] = [{"root_cause_service": b[0], "fault_type": fb[0], "action": fb[1]}]
+        return sc
+    out += [
+        two("multi-memleak-users-baddeploy-payments", "memory leak in users and a bad deploy of payments at once",
+            "orders: checkout failures above 5%", ("users", "memory_leak"), ("payments", "bad_deploy")),
+        two("multi-connleak-orders-cpuhog-users", "connection leak in orders and a CPU hog in users",
+            "orders: checkout failures above 5%", ("orders", "db_conn_leak"), ("users", "cpu_hog")),
+        two("multi-down-payments-memleak-orders", "payments down and a memory leak in orders",
+            "orders: checkout failures above 5%", ("payments", "unavailable"), ("orders", "memory_leak")),
+        two("multi-baddeploy-users-cpuhog-payments", "bad deploy of users and a CPU hog in payments",
+            "orders: checkout p95 latency above 200 ms", ("users", "bad_deploy"), ("payments", "cpu_hog")),
+    ]
+
+    # Traps: a harmless deploy lands on the broken service itself, so "roll back the deploy" is wrong;
+    # or two services deploy and only one release is bad.
+    trap = lambda sid, desc, alert, svc, fault, herrings: scenario(  # noqa: E731
+        sid, desc, alert, [{"service": svc, "fault": fault, "params": STANDARD[fault]}],
+        exp(svc, FAULTS[fault][0]), herrings=herrings, difficulty="trap")
+    out += [
+        trap("trap-cpuhog-orders-own-deploy", "CPU hog in orders right after a harmless orders deploy",
+             "orders: checkout p95 latency above 200 ms", "orders", "cpu_hog",
+             [{"type": "deploy", "service": "orders", "version": "v1.4.3", "note": "release 1.4.3"}]),
+        trap("trap-connleak-payments-own-deploy", "connection leak in payments right after a harmless payments deploy",
+             "payments: 5xx error rate above 5%", "payments", "db_conn_leak",
+             [{"type": "deploy", "service": "payments", "version": "v1.4.3", "note": "release 1.4.3"}]),
+        trap("trap-down-users-deploy-payments", "users down while payments deploys; alert names payments",
+             "payments: error rate alert after deploy", "users", "unavailable",
+             [{"type": "deploy", "service": "payments", "version": "v1.4.3", "note": "config change"}]),
+        trap("trap-baddeploy-payments-two-deploys", "users and payments both deploy; only the payments release is bad",
+             "orders: checkout failures above 5%", "payments", "bad_deploy",
+             [{"type": "deploy", "service": "users", "version": "v1.4.3", "note": "release 1.4.3"}]),
+    ]
+
+    # Slow burn: weak faults given longer to develop before the agent looks (develop_s overrides --develop).
+    def burn(sid, desc, alert, faults, expected, develop_s):
+        sc = scenario(sid, desc, alert, faults, expected, difficulty="slow_burn")
+        sc["develop_s"] = develop_s
+        return sc
+    out += [
+        burn("burn-memleak-users", "small memory leak in users, 40 s to build up", "users: memory usage climbing",
+             one("users", "memory_leak", {"chunk_mb": 0.4}), exp("users", "memory_leak"), 40),
+        burn("burn-memleak-orders", "small memory leak in orders, 40 s to build up", "orders: checkout latency degraded",
+             one("orders", "memory_leak", {"chunk_mb": 0.4}), exp("orders", "memory_leak"), 40),
+        burn("burn-baddeploy-payments", "bad payments release failing 5% of charges", "orders: checkout failures above 2%",
+             one("payments", "bad_deploy", {"error_rate": 0.05, "version": "v1.6.1"}), exp("payments", "bad_deploy"), 30),
+        burn("burn-slow-db", "database just past the slow-query threshold", "orders: checkout p95 latency above 300 ms",
+             [{"service": s, "fault": "slow_db", "params": {"delay_s": 0.27}} for s in SERVICES],
+             {"root_cause_service": "postgres", "fault_type": "db_slow", "action": "escalate"}, 30),
+    ]
+
     ok = {"root_cause_service": "none", "fault_type": "none", "action": "none"}
     out += [
         scenario("control-a", "nothing wrong; flaky alert", "orders: checkout failures above 5% (single datapoint)", [], ok),
@@ -141,35 +201,27 @@ SPLIT_FILE = Path(__file__).resolve().parent / "test_split.txt"
 
 
 def assign_splits(scenarios: list[dict], split_file: Path = SPLIT_FILE) -> None:
-    """Mark each scenario dev or test. The held-out ids are frozen in test_split.txt once written."""
-    frozen = set(split_file.read_text().split()) if split_file.exists() else None
-    new = [s for s in scenarios if frozen is None or s["id"] not in frozen and s["id"] not in _known_dev(scenarios, frozen)]
+    """Mark each scenario dev or test. Once written, both lists are frozen: test ids in test_split.txt and
+    dev ids in dev_split.txt next to it. Only ids in neither file get a new assignment."""
+    dev_file = split_file.with_name("dev_split.txt")
+    test = set(split_file.read_text().split()) if split_file.exists() else set()
+    dev = set(dev_file.read_text().split()) if dev_file.exists() else set()
+    new = [s for s in scenarios if s["id"] not in test | dev]
     # Balanced and stratified: sort by (fault type, difficulty, hash of id), then alternate dev/test.
     new.sort(key=lambda s: (s["expected"]["fault_type"], s["difficulty"], hashlib.sha256(s["id"].encode()).hexdigest()))
-    test = set(frozen or ())
-    test |= {s["id"] for i, s in enumerate(new) if i % 2 == 1}
+    for i, s in enumerate(new):
+        (test if i % 2 == 1 else dev).add(s["id"])
     for s in scenarios:
         s["split"] = "test" if s["id"] in test else "dev"
-    if frozen is None or test != frozen:
+    if new:
         split_file.write_text("".join(f"{i}\n" for i in sorted(test)))
-
-
-def _known_dev(scenarios: list[dict], frozen: set | None) -> set:
-    """Ids that already exist as dev scenarios (their YAML says so), so they stay dev."""
-    if frozen is None:
-        return set()
-    out = set()
-    for s in scenarios:
-        path = OUT / f"{s['id']}.yaml"
-        if path.exists() and yaml.safe_load(path.read_text()).get("split") == "dev":
-            out.add(s["id"])
-    return out
+        dev_file.write_text("".join(f"{i}\n" for i in sorted(dev)))
 
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     scenarios = build()
-    assign_splits(scenarios)  # before deleting: it reads the existing YAMLs to keep old dev ids dev
+    assign_splits(scenarios)
     for old in OUT.glob("*.yaml"):
         old.unlink()
     for s in scenarios:

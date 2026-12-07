@@ -1,0 +1,17 @@
+id: burn-baddeploy-payments
+description: bad payments release failing 5% of charges
+difficulty: slow_burn
+alert: 'orders: checkout failures above 2%'
+faults:
+- service: payments
+  fault: bad_deploy
+  params:
+    error_rate: 0.05
+    version: v1.6.1
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: bad_deploy
+  action: rollback
+develop_s: 30
+split: test
