@@ -152,8 +152,8 @@ class OpenAICompatibleProvider(Provider):
 
     def __init__(self, model: str | None = None):
         from openai import OpenAI
-        self.client = OpenAI(base_url=os.getenv("OPENAI_BASE_URL"), api_key=os.environ["OPENAI_API_KEY"])
-        self.model = model or os.getenv("OPENAI_MODEL", "meta/llama-3.3-70b-instruct")
+        self.client = OpenAI(base_url=os.getenv("OPENAI_BASE_URL"), api_key=os.environ["OPENAI_API_KEY"], timeout=120, max_retries=3)
+        self.model = model or os.getenv("OPENAI_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
 
     def conversation(self, system, tools):
         return _OpenAIConversation(self, system, [
