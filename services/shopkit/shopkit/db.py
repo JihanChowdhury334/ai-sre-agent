@@ -20,6 +20,9 @@ class Database:
         if self.chaos.is_("db_conn_leak"):
             # Check a connection out and never give it back.
             conn = self.pool.getconn(timeout=self.timeout)
+            if not self.chaos.is_("db_conn_leak"):  # fault cleared while we waited: give it back
+                self.pool.putconn(conn)
+                return
             self.chaos.leaked_conns.append(conn)
             log(self.logger, logging.DEBUG, "connection checked out", pool_in_use=self.in_use())
 

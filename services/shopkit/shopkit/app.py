@@ -86,7 +86,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         start = time.perf_counter()
         status = 500
         try:
-            if svc.chaos.is_("bad_deploy") and random.random() < svc.chaos.param("error_rate", 0.45):
+            if svc.chaos.is_("bad_deploy") and path != "/health" and random.random() < svc.chaos.param("error_rate", 0.45):
                 log(svc.logger, logging.ERROR, "unhandled exception in request handler",
                     path=path, version=svc.deploys.current,
                     error="KeyError: 'currency' in serialize_response()")
@@ -103,18 +103,19 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
             svc.latency.labels(route).observe(time.perf_counter() - start)
             svc.requests.labels(route, request.method, str(status)).inc()
 
+    # async: served on the event loop, so a saturated worker pool cannot starve health checks or scrapes
     @app.get("/health")
-    def health():
+    async def health():
         return {"status": "ok", "service": settings.service, "version": svc.deploys.current}
 
     @app.get("/metrics")
-    def metrics():
+    async def metrics():
         return Response(generate_latest(svc.registry), media_type=CONTENT_TYPE_LATEST)
 
     # ---- admin: used by the eval runner (chaos) and by approved remediations (restart / rollback) ----
 
     @app.get("/admin/info")
-    def admin_info():
+    async def admin_info():
         return {"service": settings.service, "version": svc.deploys.current, "deploys": svc.deploys.history[-5:]}
 
     @app.get("/admin/chaos")
@@ -152,10 +153,10 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
     def restart(x_admin_token: str | None = Header(default=None)):
         """Simulated restart: frees leaked memory and connections. Does NOT undo a bad deploy."""
         check_ops(x_admin_token)
+        if svc.chaos.fault != "bad_deploy":
+            svc.chaos.clear()  # stop the fault first, so in-flight requests can't re-leak what we free
         released = svc.db.release_leaked()
         svc.chaos.leaked_memory.clear()
-        if svc.chaos.fault != "bad_deploy":
-            svc.chaos.clear()
         log(svc.logger, logging.WARNING, "service restarted", released_connections=released)
         return {"ok": True, "released_connections": released}
 
@@ -175,9 +176,9 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
     def reset(x_admin_token: str | None = Header(default=None)):
         """Full reset between eval scenarios: clear every fault and restore the stable version."""
         check_admin(x_admin_token)
+        svc.chaos.clear()
         svc.db.release_leaked()
         svc.chaos.leaked_memory.clear()
-        svc.chaos.clear()
         if svc.deploys.current != settings.version:
             svc.deploys.deploy(settings.version, note="reset to stable")
             svc.set_version(settings.version)
