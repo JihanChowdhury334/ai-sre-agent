@@ -1,0 +1,97 @@
+"""Start and stop the shop services as local processes (no Docker needed).
+
+Used by the eval runner and CI. With Docker Compose the same ports and endpoints are used,
+so everything else (agent, load generator, runner) works the same either way.
+"""
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import httpx
+
+ROOT = Path(__file__).resolve().parents[1]
+SERVICES = {"users": 8001, "orders": 8002, "payments": 8003}
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "local-admin-token")
+
+
+def base_url(service: str) -> str:
+    host = os.getenv(f"{service.upper()}_HOST", "localhost")
+    return f"http://{host}:{SERVICES[service]}"
+
+
+class LocalStack:
+    def __init__(self, log_dir: str | None = None):
+        self.log_dir = log_dir or str(ROOT / "logs")
+        self.procs: dict[str, subprocess.Popen] = {}
+
+    def start(self) -> None:
+        os.makedirs(self.log_dir, exist_ok=True)
+        for name, port in SERVICES.items():
+            env = {
+                **os.environ,
+                "PYTHONPATH": f"{ROOT / 'services' / 'shopkit'}{os.pathsep}{ROOT / 'services' / name}",
+                "LOG_DIR": self.log_dir,
+                "ADMIN_TOKEN": ADMIN_TOKEN,
+                "USERS_URL": base_url("users"),
+                "PAYMENTS_URL": base_url("payments"),
+            }
+            out = open(os.path.join(self.log_dir, f"{name}.stdout"), "w")
+            self.procs[name] = subprocess.Popen(
+                [sys.executable, "-m", "uvicorn", "app:app", "--port", str(port), "--workers", "1", "--log-level", "warning"],
+                cwd=ROOT / "services" / name, env=env, stdout=out, stderr=subprocess.STDOUT,
+            )
+            # users seeds the tables the others read, so let it come up first
+            if name == "users":
+                wait_healthy(["users"])
+        wait_healthy(list(SERVICES))
+
+    def stop(self) -> None:
+        for proc in self.procs.values():
+            proc.terminate()
+        for proc in self.procs.values():
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+    def __enter__(self):
+        self.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.stop()
+
+
+def wait_healthy(names: list[str], timeout: float = 60) -> None:
+    deadline = time.time() + timeout
+    pending = set(names)
+    while pending and time.time() < deadline:
+        for name in list(pending):
+            try:
+                if httpx.get(f"{base_url(name)}/health", timeout=1).status_code == 200:
+                    pending.discard(name)
+            except httpx.HTTPError:
+                pass
+        if pending:
+            time.sleep(0.5)
+    if pending:
+        raise RuntimeError(f"services not healthy: {sorted(pending)}")
+
+
+def admin(service: str, method: str, path: str, json: dict | None = None) -> dict:
+    resp = httpx.request(method, f"{base_url(service)}{path}", json=json,
+                         headers={"x-admin-token": ADMIN_TOKEN}, timeout=10)
+    resp.raise_for_status()
+    return resp.json()
+
+
+if __name__ == "__main__":
+    with LocalStack() as stack:
+        print("shop running:", {n: base_url(n) for n in SERVICES}, "(Ctrl+C to stop)")
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            pass

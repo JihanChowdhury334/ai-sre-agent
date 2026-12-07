@@ -1,0 +1,191 @@
+"""FastAPI app factory shared by every shop service: metrics, logging, chaos and admin endpoints."""
+import logging
+import random
+import time
+from typing import Callable
+
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse, Response
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    CollectorRegistry,
+    Counter,
+    Gauge,
+    Histogram,
+    Info,
+    PlatformCollector,
+    ProcessCollector,
+    generate_latest,
+)
+
+from .chaos import ChaosState, DeployLog
+from .config import Settings
+from .db import Database
+from .logs import log, setup_logging
+
+BAD_VERSION = "v1.5.0"
+
+
+class Service:
+    """Everything a service handler needs: settings, db, logger, metrics, chaos."""
+
+    def __init__(self, settings: Settings):
+        self.settings = settings
+        self.logger = setup_logging(settings.service, settings.log_dir)
+        self.chaos = ChaosState()
+        self.deploys = DeployLog(stable_version=settings.version)
+        self.registry = CollectorRegistry()
+        ProcessCollector(registry=self.registry)
+        PlatformCollector(registry=self.registry)
+        self.requests = Counter("http_requests_total", "HTTP requests", ["route", "method", "status"], registry=self.registry)
+        self.latency = Histogram(
+            "http_request_duration_seconds", "Request latency", ["route"], registry=self.registry,
+            buckets=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5),
+        )
+        self.downstream = Counter("downstream_requests_total", "Calls to other services", ["target", "outcome"], registry=self.registry)
+        self.info = Info("app", "Build info", registry=self.registry)
+        self.info.info({"version": self.deploys.current, "service": settings.service})
+        self.db = Database(settings.db_dsn, settings.db_pool_max, settings.db_pool_timeout, self.chaos, self.logger)
+        Gauge("db_pool_in_use", "Connections checked out", registry=self.registry).set_function(self.db.in_use)
+        Gauge("db_pool_max", "Pool size limit", registry=self.registry).set_function(lambda: self.db.max_size)
+        Gauge("db_pool_waiting", "Requests waiting for a connection", registry=self.registry).set_function(self.db.waiting)
+
+    def set_version(self, version: str) -> None:
+        self.info.info({"version": version, "service": self.settings.service})
+
+
+def _route_label(request: Request) -> str:
+    route = request.scope.get("route")
+    return getattr(route, "path", request.url.path)
+
+
+def create_app(settings: Settings, register: Callable[[FastAPI, Service], None]) -> FastAPI:
+    svc = Service(settings)
+    app = FastAPI(title=f"{settings.service} service")
+    app.state.svc = svc
+
+    def check_admin(token: str | None) -> None:
+        if token != settings.admin_token:
+            raise HTTPException(status_code=401, detail="bad admin token")
+
+    @app.middleware("http")
+    async def observe(request: Request, call_next):
+        path = request.url.path
+        if path.startswith("/admin"):
+            return await call_next(request)
+        if svc.chaos.is_("unavailable"):
+            # Simulates a dead process: nothing answers, including health and metrics.
+            return JSONResponse({"detail": "service unavailable"}, status_code=503)
+        if path == "/metrics":
+            return await call_next(request)
+
+        start = time.perf_counter()
+        status = 500
+        try:
+            if svc.chaos.is_("bad_deploy") and random.random() < svc.chaos.param("error_rate", 0.45):
+                log(svc.logger, logging.ERROR, "unhandled exception in request handler",
+                    path=path, version=svc.deploys.current,
+                    error="KeyError: 'currency' in serialize_response()")
+                response = JSONResponse({"detail": "internal error"}, status_code=500)
+            else:
+                response = await call_next(request)
+            status = response.status_code
+            return response
+        except Exception as exc:  # noqa: BLE001 - every failure becomes a logged 500
+            log(svc.logger, logging.ERROR, "request failed", path=path, error=f"{type(exc).__name__}: {exc}")
+            return JSONResponse({"detail": "internal error"}, status_code=500)
+        finally:
+            route = _route_label(request)
+            svc.latency.labels(route).observe(time.perf_counter() - start)
+            svc.requests.labels(route, request.method, str(status)).inc()
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "service": settings.service, "version": svc.deploys.current}
+
+    @app.get("/metrics")
+    def metrics():
+        return Response(generate_latest(svc.registry), media_type=CONTENT_TYPE_LATEST)
+
+    # ---- admin: used by the eval runner (chaos) and by approved remediations (restart / rollback) ----
+
+    @app.get("/admin/info")
+    def admin_info():
+        return {"service": settings.service, "version": svc.deploys.current, "deploys": svc.deploys.history[-5:]}
+
+    @app.get("/admin/chaos")
+    def get_chaos(x_admin_token: str | None = Header(default=None)):
+        check_admin(x_admin_token)
+        return {"fault": svc.chaos.fault, "params": svc.chaos.params}
+
+    @app.post("/admin/chaos")
+    def set_chaos(body: dict, x_admin_token: str | None = Header(default=None)):
+        check_admin(x_admin_token)
+        fault = body.get("fault")
+        try:
+            svc.chaos.set(fault, body.get("params"))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if fault == "bad_deploy":
+            svc.deploys.deploy(BAD_VERSION, note="release 1.5.0")
+            svc.set_version(BAD_VERSION)
+            log(svc.logger, logging.INFO, "deployed new version", version=BAD_VERSION)
+        if fault == "unavailable":
+            log(svc.logger, logging.CRITICAL, "worker process exited unexpectedly", signal="SIGKILL", exit_code=137)
+        return {"ok": True, "fault": fault}
+
+    @app.post("/admin/deploy")
+    def deploy(body: dict, x_admin_token: str | None = Header(default=None)):
+        """A harmless deploy, used by scenarios as a red herring."""
+        check_admin(x_admin_token)
+        version = body.get("version", "v1.4.3")
+        svc.deploys.deploy(version, note=body.get("note", "config change"))
+        svc.set_version(version)
+        log(svc.logger, logging.INFO, "deployed new version", version=version)
+        return {"ok": True, "version": version}
+
+    @app.post("/admin/restart")
+    def restart(x_admin_token: str | None = Header(default=None)):
+        """Simulated restart: frees leaked memory and connections. Does NOT undo a bad deploy."""
+        check_admin(x_admin_token)
+        released = svc.db.release_leaked()
+        svc.chaos.leaked_memory.clear()
+        if svc.chaos.fault != "bad_deploy":
+            svc.chaos.clear()
+        log(svc.logger, logging.WARNING, "service restarted", released_connections=released)
+        return {"ok": True, "released_connections": released}
+
+    @app.post("/admin/rollback")
+    def rollback(x_admin_token: str | None = Header(default=None)):
+        check_admin(x_admin_token)
+        previous = svc.deploys.rollback()
+        if previous is None:
+            raise HTTPException(status_code=409, detail="nothing to roll back to")
+        if svc.chaos.is_("bad_deploy"):
+            svc.chaos.clear()
+        svc.set_version(previous)
+        log(svc.logger, logging.WARNING, "rolled back deploy", version=previous)
+        return {"ok": True, "version": previous}
+
+    @app.post("/admin/reset")
+    def reset(x_admin_token: str | None = Header(default=None)):
+        """Full reset between eval scenarios: clear every fault and restore the stable version."""
+        check_admin(x_admin_token)
+        svc.db.release_leaked()
+        svc.chaos.leaked_memory.clear()
+        svc.chaos.clear()
+        if svc.deploys.current != settings.version:
+            svc.deploys.deploy(settings.version, note="reset to stable")
+            svc.set_version(settings.version)
+        return {"ok": True}
+
+    register(app, svc)
+    return app
+
+
+def chaos_tick(svc: Service) -> None:
+    """Per-request side effects for faults that live in the request path."""
+    if svc.chaos.is_("memory_leak"):
+        svc.chaos.leak_memory()
+    elif svc.chaos.is_("cpu_hog"):
+        svc.chaos.burn_cpu()
