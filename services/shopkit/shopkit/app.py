@@ -163,7 +163,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         if svc.chaos.fault != "bad_deploy":
             svc.chaos.clear()  # stop the fault first, so in-flight requests can't re-leak what we free
         released = svc.db.release_leaked()
-        svc.chaos.leaked_memory.clear()
+        svc.chaos.free_memory()
         log(svc.logger, logging.WARNING, "service restarted", released_connections=released)
         return {"ok": True, "released_connections": released}
 
@@ -185,7 +185,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         check_admin(x_admin_token)
         svc.chaos.clear()
         svc.db.release_leaked()
-        svc.chaos.leaked_memory.clear()
+        svc.chaos.free_memory()
         if svc.deploys.current != settings.version:
             svc.deploys.deploy(settings.version, note="reset to stable")
             svc.set_version(settings.version)
