@@ -177,3 +177,27 @@ def test_openai_conversation_handles_tool_calls_and_bad_json():
     assert "_unparseable_arguments" in turn.tool_calls[1].args
     conv.send_tool_results([(turn.tool_calls[0], "r1"), (turn.tool_calls[1], "r2")])
     assert [m["role"] for m in conv.messages] == ["system", "user", "assistant", "tool", "tool", "assistant"]
+
+
+def test_diagnosis_without_remediation_is_sent_back_once(tmp_path):
+    cfg, inc, _, _ = _toolbox(tmp_path)
+    submit = ("submit_diagnosis", {"root_cause_service": "postgres", "fault_type": "db_slow", "summary": "s"})
+    provider = ScriptedProvider([
+        [submit],  # skipped the escalation: rejected with a reminder
+        [("propose_remediation", {"service": "postgres", "action": "escalate", "reason": "slow queries everywhere"})],
+        [submit],
+    ])
+    tr = run_llm_agent(provider, inc, cfg, metrics=FakeMetrics()).to_dict()
+    assert tr["error"] is None and tr["diagnosis"]["fault_type"] == "db_slow"
+    assert "escalate" in tr["steps"][0]["result"]["error"]
+    assert [r["action"] for r in tr["remediations"]] == ["escalate"]
+
+
+def test_reminder_is_not_repeated_and_none_needs_no_remediation(tmp_path):
+    cfg, inc, _, _ = _toolbox(tmp_path)
+    stubborn = ScriptedProvider([[("submit_diagnosis", {"root_cause_service": "users", "fault_type": "memory_leak"})]] * 2)
+    tr = run_llm_agent(stubborn, inc, cfg, metrics=FakeMetrics()).to_dict()
+    assert tr["diagnosis"]["fault_type"] == "memory_leak" and tr["remediations"] == []  # accepted the second time
+    quiet = ScriptedProvider([[("submit_diagnosis", {"root_cause_service": "none", "fault_type": "none"})]])
+    tr = run_llm_agent(quiet, inc, cfg, metrics=FakeMetrics()).to_dict()
+    assert tr["diagnosis"]["fault_type"] == "none" and len(tr["steps"]) == 1

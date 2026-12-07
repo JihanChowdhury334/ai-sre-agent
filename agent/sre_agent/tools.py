@@ -152,6 +152,10 @@ class Toolbox:
         self.approver = approver
         self.metrics = metrics or telemetry.make_metrics(cfg)
         self.done = False
+        # Send back, once, a diagnosis of a real fault that skipped propose_remediation. The LLM sometimes
+        # found the right cause and then stopped without acting (or escalating). The baseline never does.
+        self.require_remediation = True
+        self._reminded = False
 
     # ---- tool implementations
     def list_services(self) -> dict:
@@ -188,6 +192,13 @@ class Toolbox:
     def submit_diagnosis(self, root_cause_service: str, fault_type: str, summary: str = "", confidence: float = 0.5) -> dict:
         if root_cause_service not in ROOT_CAUSE_TARGETS or fault_type not in FAULT_TYPES:
             return {"error": f"root_cause_service must be one of {ROOT_CAUSE_TARGETS} and fault_type one of {FAULT_TYPES}"}
+        if (self.require_remediation and fault_type != "none" and not self.trace.remediations
+                and not self._reminded):
+            self._reminded = True
+            want = ACTION_FOR_FAULT[fault_type]
+            return {"error": f"Not submitted: you diagnosed {fault_type} but proposed no remediation. The runbook "
+                             f"action for {fault_type} is {want!r}: call propose_remediation first, then "
+                             "submit_diagnosis again. If you decided there is no fault, submit fault_type 'none'."}
         self.trace.diagnosis = {"root_cause_service": root_cause_service, "fault_type": fault_type,
                                 "summary": summary, "confidence": confidence}
         self.done = True
