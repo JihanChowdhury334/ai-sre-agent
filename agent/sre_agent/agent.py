@@ -30,8 +30,9 @@ dependency graph. Work like an experienced engineer:
    - service_down: a service not answering health checks or metrics scrapes -> restart
    - db_slow: slow queries across several services at once; root cause postgres -> escalate (no automated fix)
    - none: everything is within normal ranges (false alarm) -> no remediation
-5. Propose at most one remediation with propose_remediation (a human approves it), unless the fault is none.
-   You may re-check metrics afterwards.
+5. Propose one remediation per independent root cause with propose_remediation (a human approves each);
+   usually there is exactly one, and none when the fault is none. Never act on a victim. You may re-check
+   metrics afterwards. If two services are broken independently, fix both and submit the more severe one.
 6. Finish by calling submit_diagnosis exactly once. Keep your text between tool calls short."""
 
 
