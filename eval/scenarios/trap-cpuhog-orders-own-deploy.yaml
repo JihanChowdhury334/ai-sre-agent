@@ -1,0 +1,19 @@
+id: trap-cpuhog-orders-own-deploy
+description: CPU hog in orders right after a harmless orders deploy
+difficulty: trap
+alert: 'orders: checkout p95 latency above 200 ms'
+faults:
+- service: orders
+  fault: cpu_hog
+  params:
+    burn_ms: 60
+red_herrings:
+- type: deploy
+  service: orders
+  version: v1.4.3
+  note: release 1.4.3
+expected:
+  root_cause_service: orders
+  fault_type: cpu_saturation
+  action: restart
+split: test

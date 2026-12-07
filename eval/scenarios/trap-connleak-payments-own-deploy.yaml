@@ -1,0 +1,18 @@
+id: trap-connleak-payments-own-deploy
+description: connection leak in payments right after a harmless payments deploy
+difficulty: trap
+alert: 'payments: 5xx error rate above 5%'
+faults:
+- service: payments
+  fault: db_conn_leak
+  params: {}
+red_herrings:
+- type: deploy
+  service: payments
+  version: v1.4.3
+  note: release 1.4.3
+expected:
+  root_cause_service: payments
+  fault_type: db_connection_leak
+  action: restart
+split: test

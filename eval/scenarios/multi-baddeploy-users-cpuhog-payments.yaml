@@ -1,0 +1,24 @@
+id: multi-baddeploy-users-cpuhog-payments
+description: bad deploy of users and a CPU hog in payments
+difficulty: multi_fault
+alert: 'orders: checkout p95 latency above 200 ms'
+faults:
+- service: users
+  fault: bad_deploy
+  params:
+    error_rate: 0.45
+    version: v1.5.0
+- service: payments
+  fault: cpu_hog
+  params:
+    burn_ms: 60
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: bad_deploy
+  action: rollback
+  also:
+  - root_cause_service: payments
+    fault_type: cpu_saturation
+    action: restart
+split: dev

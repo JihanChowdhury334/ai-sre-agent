@@ -11,6 +11,7 @@ component that uses the admin token (to inject faults and to check, after the ag
 import argparse
 import fnmatch
 import json
+import os
 import subprocess
 import sys
 import time
@@ -25,7 +26,7 @@ sys.path[:0] = [str(HERE), str(ROOT / "agent")]
 
 from grader import grade  # noqa: E402
 from loadgen import LoadGen  # noqa: E402
-from stack import SERVICES, LocalStack, admin, wait_healthy  # noqa: E402
+from stack import SERVICES, LocalStack, admin, restart_containers, wait_healthy  # noqa: E402
 
 from sre_agent.config import AgentConfig, load_dotenv  # noqa: E402
 from sre_agent.tools import Incident  # noqa: E402
@@ -44,6 +45,8 @@ def load_scenarios(only: str | None, split: str | None = None) -> list[dict]:
 def reset_all() -> None:
     for s in SERVICES:
         admin(s, "POST", "/admin/reset")
+    if os.getenv("REMEDIATION_BACKEND") == "docker":
+        restart_containers(list(SERVICES))  # every scenario starts from fresh processes, as in production
     wait_healthy(list(SERVICES))
 
 
@@ -58,7 +61,18 @@ def make_runner(args):
     return f"llm:{provider.name}", provider.model, lambda inc: run_llm_agent(provider, inc, cfg)
 
 
-COMMIT = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()
+def _commit() -> str | None:
+    """The code version a run used. The eval container has no git, so CI passes GIT_COMMIT instead."""
+    if os.getenv("GIT_COMMIT"):
+        return os.environ["GIT_COMMIT"][:7]
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE)
+        return out.stdout.strip() or None
+    except OSError:
+        return None
+
+
+COMMIT = _commit()
 
 INFRA_ERRORS = ("RateLimitError", "APITimeoutError", "APIConnectionError", "InternalServerError",
                 "ServiceUnavailableError", "ThrottlingException", "OverloadedError")
@@ -77,7 +91,7 @@ def run_one(sc: dict, run_agent, args, retries_left: int | None = None) -> dict:
         time.sleep(2)
     for f in sc["faults"]:
         admin(f["service"], "POST", "/admin/chaos", {"fault": f["fault"], "params": f.get("params") or {}})
-    time.sleep(args.develop)
+    time.sleep(sc.get("develop_s", args.develop))
 
     trace = run_agent(Incident(sc["id"], sc["alert"], window_start)).to_dict()
     for attempt in range(args.infra_retries):

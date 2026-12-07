@@ -1,0 +1,24 @@
+id: burn-slow-db
+description: database just past the slow-query threshold
+difficulty: slow_burn
+alert: 'orders: checkout p95 latency above 300 ms'
+faults:
+- service: users
+  fault: slow_db
+  params:
+    delay_s: 0.27
+- service: orders
+  fault: slow_db
+  params:
+    delay_s: 0.27
+- service: payments
+  fault: slow_db
+  params:
+    delay_s: 0.27
+red_herrings: []
+expected:
+  root_cause_service: postgres
+  fault_type: db_slow
+  action: escalate
+develop_s: 30
+split: dev

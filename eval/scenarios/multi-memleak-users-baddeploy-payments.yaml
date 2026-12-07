@@ -1,0 +1,24 @@
+id: multi-memleak-users-baddeploy-payments
+description: memory leak in users and a bad deploy of payments at once
+difficulty: multi_fault
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: users
+  fault: memory_leak
+  params:
+    chunk_mb: 2
+- service: payments
+  fault: bad_deploy
+  params:
+    error_rate: 0.45
+    version: v1.5.0
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: memory_leak
+  action: restart
+  also:
+  - root_cause_service: payments
+    fault_type: bad_deploy
+    action: rollback
+split: test

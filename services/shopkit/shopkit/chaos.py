@@ -4,6 +4,9 @@ The eval runner turns faults on through the token-protected /admin/chaos endpoin
 The agent never sees this state; it has to infer the fault from metrics, logs and deploys.
 """
 import threading
+import ctypes
+import ctypes.util
+import gc
 import time
 from dataclasses import dataclass, field
 
@@ -17,6 +20,13 @@ FAULTS = {
 }
 
 STABLE_VERSION_DEFAULT = "v1.4.2"
+
+
+try:  # glibc only; elsewhere freed memory is simply left to the allocator
+    _LIBC = ctypes.CDLL(ctypes.util.find_library("c") or "libc.so.6")
+    _LIBC.malloc_trim
+except (OSError, AttributeError):
+    _LIBC = None
 
 
 @dataclass
@@ -57,6 +67,15 @@ class ChaosState:
                 block = bytearray(int(chunk_mb * 1024 * 1024))
                 block[::4096] = b"x" * len(block[::4096])  # touch pages so RSS really grows
                 self.leaked_memory.append(block)
+
+    def free_memory(self) -> None:
+        """What a restart does to leaked memory: drop it and give it back to the OS. Without malloc_trim,
+        glibc keeps the freed pages and RSS stays high, which a real restart would not do."""
+        with self.lock:
+            self.leaked_memory.clear()
+        gc.collect()
+        if _LIBC is not None:
+            _LIBC.malloc_trim(0)
 
     def burn_cpu(self) -> None:
         end = time.perf_counter() + self.param("burn_ms", 60) / 1000

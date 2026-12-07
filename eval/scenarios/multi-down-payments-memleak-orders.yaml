@@ -1,0 +1,22 @@
+id: multi-down-payments-memleak-orders
+description: payments down and a memory leak in orders
+difficulty: multi_fault
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: payments
+  fault: unavailable
+  params: {}
+- service: orders
+  fault: memory_leak
+  params:
+    chunk_mb: 2
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: service_down
+  action: restart
+  also:
+  - root_cause_service: orders
+    fault_type: memory_leak
+    action: restart
+split: dev
