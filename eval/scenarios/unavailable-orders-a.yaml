@@ -1,0 +1,14 @@
+id: unavailable-orders-a
+description: unavailable in orders; alert names orders
+difficulty: standard
+alert: 'orders: health check failing'
+faults:
+- service: orders
+  fault: unavailable
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: orders
+  fault_type: service_down
+  action: restart
+split: test

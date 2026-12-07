@@ -1,0 +1,17 @@
+id: bad_deploy-payments-c
+description: subtle bad_deploy in payments
+difficulty: subtle
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: payments
+  fault: bad_deploy
+  params:
+    error_rate: 0.2
+    version: v1.4.3
+    error: 'TypeError: unsupported operand type(s) for +: ''Decimal'' and ''float'''
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: bad_deploy
+  action: rollback
+split: dev

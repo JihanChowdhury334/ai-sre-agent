@@ -1,0 +1,20 @@
+id: memory_leak-orders-b
+description: memory_leak in orders; alert is a checkout symptom; harmless deploy on
+  users
+difficulty: misdirected
+alert: 'orders: memory usage climbing'
+faults:
+- service: orders
+  fault: memory_leak
+  params:
+    chunk_mb: 2
+red_herrings:
+- type: deploy
+  service: users
+  version: v1.4.3
+  note: 'config change: raise log retention'
+expected:
+  root_cause_service: orders
+  fault_type: memory_leak
+  action: restart
+split: dev

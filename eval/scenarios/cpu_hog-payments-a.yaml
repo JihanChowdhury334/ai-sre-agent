@@ -1,0 +1,15 @@
+id: cpu_hog-payments-a
+description: cpu_hog in payments; alert names payments
+difficulty: standard
+alert: 'payments: p95 latency above 200 ms'
+faults:
+- service: payments
+  fault: cpu_hog
+  params:
+    burn_ms: 60
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: cpu_saturation
+  action: restart
+split: test

@@ -1,0 +1,14 @@
+id: db_conn_leak-payments-c
+description: subtle db_conn_leak in payments
+difficulty: subtle
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: payments
+  fault: db_conn_leak
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: db_connection_leak
+  action: restart
+split: test

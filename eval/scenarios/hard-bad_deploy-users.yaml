@@ -1,0 +1,17 @@
+id: hard-bad_deploy-users
+description: bad deploy with a low error rate in users
+difficulty: hard
+alert: 'orders: checkout failures above 2%'
+faults:
+- service: users
+  fault: bad_deploy
+  params:
+    error_rate: 0.08
+    version: v1.4.3
+    error: 'AttributeError: ''NoneType'' object has no attribute ''email'''
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: bad_deploy
+  action: rollback
+split: test

@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1
+# Agent + eval harness image (used by the "agent" compose profile and CI).
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app/agent:/app/eval LOG_DIR=/logs
+WORKDIR /app
+COPY agent/requirements.txt agent/requirements.txt
+# Optional: --secret id=ca,src=<ca.pem> when building behind a TLS-intercepting proxy (no-op otherwise)
+RUN --mount=type=secret,id=ca,required=false \
+    pip install --no-cache-dir $( [ -s /run/secrets/ca ] && echo --cert /run/secrets/ca ) -r agent/requirements.txt
+COPY agent/ agent/
+COPY eval/ eval/
+CMD ["python", "eval/run_eval.py", "--agent", "baseline"]

@@ -1,0 +1,14 @@
+id: db_conn_leak-orders-a
+description: db_conn_leak in orders; alert names orders
+difficulty: standard
+alert: 'orders: 5xx error rate above 5%'
+faults:
+- service: orders
+  fault: db_conn_leak
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: orders
+  fault_type: db_connection_leak
+  action: restart
+split: test

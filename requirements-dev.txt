@@ -1,0 +1,4 @@
+-r services/requirements.txt
+-r agent/requirements.txt
+pytest==9.2.0
+pyyaml==6.0.4
