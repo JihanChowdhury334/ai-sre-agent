@@ -73,6 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build
+      - run: docker compose -f docker-compose.yml -f docker-compose.java.yml build orders
       - run: docker compose up -d
       - name: Wait for services and Prometheus targets
         run: |
