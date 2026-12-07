@@ -1,0 +1,22 @@
+id: slow_db-a
+description: database slow for everyone
+difficulty: standard
+alert: 'orders: checkout p95 latency above 500 ms'
+faults:
+- service: users
+  fault: slow_db
+  params:
+    delay_s: 0.4
+- service: orders
+  fault: slow_db
+  params:
+    delay_s: 0.4
+- service: payments
+  fault: slow_db
+  params:
+    delay_s: 0.4
+red_herrings: []
+expected:
+  root_cause_service: postgres
+  fault_type: db_slow
+  action: escalate

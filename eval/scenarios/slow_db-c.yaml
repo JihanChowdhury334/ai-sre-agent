@@ -1,0 +1,22 @@
+id: slow_db-c
+description: database mildly slow
+difficulty: subtle
+alert: 'users: p95 latency above 200 ms'
+faults:
+- service: users
+  fault: slow_db
+  params:
+    delay_s: 0.3
+- service: orders
+  fault: slow_db
+  params:
+    delay_s: 0.3
+- service: payments
+  fault: slow_db
+  params:
+    delay_s: 0.3
+red_herrings: []
+expected:
+  root_cause_service: postgres
+  fault_type: db_slow
+  action: escalate

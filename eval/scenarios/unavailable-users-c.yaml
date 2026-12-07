@@ -1,0 +1,13 @@
+id: unavailable-users-c
+description: subtle unavailable in users
+difficulty: subtle
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: users
+  fault: unavailable
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: service_down
+  action: restart

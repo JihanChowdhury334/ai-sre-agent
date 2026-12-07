@@ -1,0 +1,18 @@
+id: db_conn_leak-payments-b
+description: db_conn_leak in payments; alert is a checkout symptom; harmless deploy
+  on users
+difficulty: misdirected
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: payments
+  fault: db_conn_leak
+  params: {}
+red_herrings:
+- type: deploy
+  service: users
+  version: v1.4.3
+  note: 'config change: raise log retention'
+expected:
+  root_cause_service: payments
+  fault_type: db_connection_leak
+  action: restart

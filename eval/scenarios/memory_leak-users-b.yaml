@@ -1,0 +1,19 @@
+id: memory_leak-users-b
+description: memory_leak in users; alert is a checkout symptom; harmless deploy on
+  payments
+difficulty: misdirected
+alert: 'orders: checkout latency degraded'
+faults:
+- service: users
+  fault: memory_leak
+  params:
+    chunk_mb: 2
+red_herrings:
+- type: deploy
+  service: payments
+  version: v1.4.3
+  note: 'config change: raise log retention'
+expected:
+  root_cause_service: users
+  fault_type: memory_leak
+  action: restart

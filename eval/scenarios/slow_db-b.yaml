@@ -1,0 +1,26 @@
+id: slow_db-b
+description: database slow; harmless deploy on payments at the same time
+difficulty: misdirected
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: users
+  fault: slow_db
+  params:
+    delay_s: 0.5
+- service: orders
+  fault: slow_db
+  params:
+    delay_s: 0.5
+- service: payments
+  fault: slow_db
+  params:
+    delay_s: 0.5
+red_herrings:
+- type: deploy
+  service: payments
+  version: v1.4.3
+  note: dependency bump
+expected:
+  root_cause_service: postgres
+  fault_type: db_slow
+  action: escalate

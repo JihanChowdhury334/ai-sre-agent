@@ -1,0 +1,14 @@
+id: control-c
+description: nothing wrong; harmless deploy on users
+difficulty: misdirected
+alert: 'users: latency alert'
+faults: []
+red_herrings:
+- type: deploy
+  service: users
+  version: v1.4.3
+  note: log format change
+expected:
+  root_cause_service: none
+  fault_type: none
+  action: none

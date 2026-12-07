@@ -1,0 +1,16 @@
+id: bad_deploy-orders-c
+description: subtle bad_deploy in orders
+difficulty: subtle
+alert: 'orders: 5xx error rate above 5%'
+faults:
+- service: orders
+  fault: bad_deploy
+  params:
+    error_rate: 0.2
+    version: v1.4.3
+    error: 'TypeError: unsupported operand type(s) for +: ''Decimal'' and ''float'''
+red_herrings: []
+expected:
+  root_cause_service: orders
+  fault_type: bad_deploy
+  action: rollback

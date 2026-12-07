@@ -1,0 +1,14 @@
+id: hard-memory_leak-payments
+description: slow memory leak in payments
+difficulty: hard
+alert: 'payments: memory usage climbing'
+faults:
+- service: payments
+  fault: memory_leak
+  params:
+    chunk_mb: 0.25
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: memory_leak
+  action: restart
