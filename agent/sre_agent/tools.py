@@ -259,16 +259,37 @@ class Toolbox:
 
 
 def execute_remediation(cfg: AgentConfig, service: str, action: str) -> dict:
-    """Run an approved fix through the services' ops endpoints (the only write access the agent has)."""
+    """Run an approved fix. The agent's only write access: restart a service, roll back its last deploy, or page."""
     if action == "escalate":
         return {"ok": True, "detail": f"paged on-call for {service}"}
     if service not in SERVICES:
         return {"ok": False, "detail": f"cannot {action} {service}: not a managed service"}
-    try:
+    if action == "restart" and cfg.remediation_backend == "docker":
+        return restart_container(cfg, service)
+    try:  # rollback is a deploy operation, so it always goes through the service's ops endpoint
         r = httpx.post(f"{cfg.service_urls[service]}/admin/{action}", headers={"x-admin-token": cfg.ops_token}, timeout=10)
         return {"ok": r.status_code == 200, "status": r.status_code, "detail": r.json()}
     except (httpx.HTTPError, ValueError) as exc:
         return {"ok": False, "detail": f"{type(exc).__name__}: {exc}"}
+
+
+def restart_container(cfg: AgentConfig, service: str, health_timeout: float = 60) -> dict:
+    """Really restart the service's container (fresh process, fresh memory), then wait for its health check."""
+    import docker  # only needed for this backend
+
+    client = docker.from_env()
+    found = client.containers.list(all=True, filters={"label": [f"com.docker.compose.project={cfg.compose_project}",
+                                                                 f"com.docker.compose.service={service}"]})
+    if not found:
+        return {"ok": False, "detail": f"no container for {service} in compose project {cfg.compose_project}"}
+    t0 = time.time()
+    for c in found:
+        c.restart(timeout=5)
+    while time.time() - t0 < health_timeout:
+        if telemetry.health(cfg, service).get("status") == "up":
+            return {"ok": True, "detail": f"restarted container {found[0].name}; healthy after {time.time() - t0:.1f}s"}
+        time.sleep(1)
+    return {"ok": False, "detail": f"restarted container {found[0].name} but it is not healthy after {health_timeout:.0f}s"}
 
 
 def render(result: dict, limit: int = 6000) -> str:
