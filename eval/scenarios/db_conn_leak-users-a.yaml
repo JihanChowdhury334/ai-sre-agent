@@ -1,0 +1,14 @@
+id: db_conn_leak-users-a
+description: db_conn_leak in users; alert names users
+difficulty: standard
+alert: 'users: 5xx error rate above 5%'
+faults:
+- service: users
+  fault: db_conn_leak
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: db_connection_leak
+  action: restart
+split: dev

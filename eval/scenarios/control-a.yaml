@@ -1,0 +1,11 @@
+id: control-a
+description: nothing wrong; flaky alert
+difficulty: standard
+alert: 'orders: checkout failures above 5% (single datapoint)'
+faults: []
+red_herrings: []
+expected:
+  root_cause_service: none
+  fault_type: none
+  action: none
+split: dev

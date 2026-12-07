@@ -1,0 +1,15 @@
+id: cpu_hog-payments-c
+description: subtle cpu_hog in payments
+difficulty: subtle
+alert: 'orders: checkout p95 latency above 200 ms'
+faults:
+- service: payments
+  fault: cpu_hog
+  params:
+    burn_ms: 35
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: cpu_saturation
+  action: restart
+split: test

@@ -1,0 +1,14 @@
+id: db_conn_leak-payments-a
+description: db_conn_leak in payments; alert names payments
+difficulty: standard
+alert: 'payments: 5xx error rate above 5%'
+faults:
+- service: payments
+  fault: db_conn_leak
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: db_connection_leak
+  action: restart
+split: test

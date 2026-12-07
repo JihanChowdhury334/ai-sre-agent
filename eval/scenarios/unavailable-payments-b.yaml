@@ -1,0 +1,19 @@
+id: unavailable-payments-b
+description: unavailable in payments; alert is a checkout symptom; harmless deploy
+  on users
+difficulty: misdirected
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: payments
+  fault: unavailable
+  params: {}
+red_herrings:
+- type: deploy
+  service: users
+  version: v1.4.3
+  note: 'config change: raise log retention'
+expected:
+  root_cause_service: payments
+  fault_type: service_down
+  action: restart
+split: dev

@@ -1,0 +1,15 @@
+id: cpu_hog-users-a
+description: cpu_hog in users; alert names users
+difficulty: standard
+alert: 'users: p95 latency above 200 ms'
+faults:
+- service: users
+  fault: cpu_hog
+  params:
+    burn_ms: 60
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: cpu_saturation
+  action: restart
+split: dev

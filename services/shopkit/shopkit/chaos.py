@@ -54,7 +54,7 @@ class ChaosState:
         chunk_mb = self.param("chunk_mb", 2)
         with self.lock:
             if len(self.leaked_memory) * chunk_mb < cap_mb:
-                block = bytearray(chunk_mb * 1024 * 1024)
+                block = bytearray(int(chunk_mb * 1024 * 1024))
                 block[::4096] = b"x" * len(block[::4096])  # touch pages so RSS really grows
                 self.leaked_memory.append(block)
 

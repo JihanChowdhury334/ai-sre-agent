@@ -1,0 +1,21 @@
+id: bad_deploy-users-b
+description: bad_deploy in users; alert is a checkout symptom; harmless deploy on
+  payments
+difficulty: misdirected
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: users
+  fault: bad_deploy
+  params:
+    error_rate: 0.45
+    version: v1.5.0
+red_herrings:
+- type: deploy
+  service: payments
+  version: v1.4.3
+  note: 'config change: raise log retention'
+expected:
+  root_cause_service: users
+  fault_type: bad_deploy
+  action: rollback
+split: test

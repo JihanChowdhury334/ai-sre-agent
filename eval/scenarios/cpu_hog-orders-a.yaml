@@ -1,0 +1,15 @@
+id: cpu_hog-orders-a
+description: cpu_hog in orders; alert names orders
+difficulty: standard
+alert: 'orders: p95 latency above 200 ms'
+faults:
+- service: orders
+  fault: cpu_hog
+  params:
+    burn_ms: 60
+red_herrings: []
+expected:
+  root_cause_service: orders
+  fault_type: cpu_saturation
+  action: restart
+split: dev

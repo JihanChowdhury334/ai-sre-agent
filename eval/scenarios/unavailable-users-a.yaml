@@ -1,0 +1,14 @@
+id: unavailable-users-a
+description: unavailable in users; alert names users
+difficulty: standard
+alert: 'users: health check failing'
+faults:
+- service: users
+  fault: unavailable
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: service_down
+  action: restart
+split: test
