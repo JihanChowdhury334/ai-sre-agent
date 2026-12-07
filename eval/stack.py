@@ -14,6 +14,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = {"users": 8001, "orders": 8002, "payments": 8003}
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "local-admin-token")
+OPS_TOKEN = os.getenv("OPS_TOKEN", "local-ops-token")
 
 
 def base_url(service: str) -> str:
@@ -34,6 +35,7 @@ class LocalStack:
                 "PYTHONPATH": f"{ROOT / 'services' / 'shopkit'}{os.pathsep}{ROOT / 'services' / name}",
                 "LOG_DIR": self.log_dir,
                 "ADMIN_TOKEN": ADMIN_TOKEN,
+                "OPS_TOKEN": OPS_TOKEN,
                 "USERS_URL": base_url("users"),
                 "PAYMENTS_URL": base_url("payments"),
             }
@@ -88,6 +90,10 @@ def admin(service: str, method: str, path: str, json: dict | None = None) -> dic
 
 
 if __name__ == "__main__":
+    import signal
+
+    # Turn SIGTERM (e.g. pkill) into a clean exit so the uvicorn children get stopped too.
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))
     with LocalStack() as stack:
         print("shop running:", {n: base_url(n) for n in SERVICES}, "(Ctrl+C to stop)")
         try:

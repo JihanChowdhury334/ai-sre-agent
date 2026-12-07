@@ -68,6 +68,10 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         if token != settings.admin_token:
             raise HTTPException(status_code=401, detail="bad admin token")
 
+    def check_ops(token: str | None) -> None:
+        if token not in (settings.admin_token, settings.ops_token):
+            raise HTTPException(status_code=401, detail="bad ops token")
+
     @app.middleware("http")
     async def observe(request: Request, call_next):
         path = request.url.path
@@ -147,7 +151,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
     @app.post("/admin/restart")
     def restart(x_admin_token: str | None = Header(default=None)):
         """Simulated restart: frees leaked memory and connections. Does NOT undo a bad deploy."""
-        check_admin(x_admin_token)
+        check_ops(x_admin_token)
         released = svc.db.release_leaked()
         svc.chaos.leaked_memory.clear()
         if svc.chaos.fault != "bad_deploy":
@@ -157,7 +161,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
 
     @app.post("/admin/rollback")
     def rollback(x_admin_token: str | None = Header(default=None)):
-        check_admin(x_admin_token)
+        check_ops(x_admin_token)
         previous = svc.deploys.rollback()
         if previous is None:
             raise HTTPException(status_code=409, detail="nothing to roll back to")
