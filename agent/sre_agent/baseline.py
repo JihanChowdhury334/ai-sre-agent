@@ -50,7 +50,7 @@ def run_baseline(incident: Incident, cfg: AgentConfig | None = None, approver: A
         for s in SERVICES:
             m, lg = metrics_by[s], logs[s]
             pool = m["db_pool"]
-            if pool["max"] and pool["in_use"] >= pool["max"] and (pool["waiting"] > 0 or _count(lg, "PoolTimeout")):
+            if pool["max"] and pool["in_use"] >= pool["max"] and (pool["waiting"] > 0 or _count(lg, "PoolTimeout") or _count(lg, "Connection is not available")):
                 candidates.append((5, s, "db_connection_leak", f"pool {pool['in_use']}/{pool['max']} in use, timeouts"))
             if m["memory_rss_mb"] > RSS_MB or m["memory_growth_mb_per_min"] > GROWTH_MB_PER_MIN:
                 candidates.append((4, s, "memory_leak", f"RSS {m['memory_rss_mb']} MB (+{m['memory_growth_mb_per_min']}/min)"))

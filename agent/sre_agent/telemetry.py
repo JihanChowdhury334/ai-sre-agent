@@ -162,9 +162,10 @@ class PrometheusMetrics:
 
     source = "prometheus"
 
-    def __init__(self, cfg: AgentConfig, window: str = "1m"):
+    def __init__(self, cfg: AgentConfig, window: str | None = None):
         self.url = cfg.prometheus_url.rstrip("/")
-        self.window = window
+        # Short window so a fresh incident is not diluted by minutes of healthy history.
+        self.window = window or os.getenv("PROM_WINDOW", "30s")
 
     def _q(self, query: str) -> list[dict]:
         r = httpx.get(f"{self.url}/api/v1/query", params={"query": query}, timeout=5)
@@ -202,7 +203,7 @@ class PrometheusMetrics:
         return {
             "service": service,
             "version": info[0]["metric"].get("version") if info else None,
-            "window_s": 60,
+            "window_s": int(self.window.rstrip("s")) if self.window.endswith("s") else self.window,
             "requests_per_s": round(rps, 2),
             "error_rate_5xx": round(err / rps, 3) if rps else 0.0,
             "latency_p50_ms": quant(0.5),
