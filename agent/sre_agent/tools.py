@@ -109,7 +109,8 @@ class Proposal:
     reason: str
 
 
-Approver = Callable[[Proposal], bool]
+Approver = Callable[[Proposal], "bool | str"]
+PENDING = "pending"  # an approver may return this: the fix waits for a human outside the agent loop
 
 
 def auto_approve(_: Proposal) -> bool:
@@ -135,12 +136,37 @@ class Trace:
     finished: float | None = None
     error: str | None = None
 
+    def elapsed(self) -> float:
+        return round(time.time() - self.started, 2)
+
+    def timeline(self) -> list[dict]:
+        """When each stage happened, in seconds from the alert window opening (the closest thing to 'detected')."""
+        base = self.incident.window_start
+        off = round(self.started - base, 1)
+        events = [{"stage": "detected", "t": 0.0, "detail": self.incident.alert},
+                  {"stage": "investigation started", "t": off, "detail": self.agent}]
+        if self.steps:
+            events.append({"stage": "first evidence gathered", "t": round(off + self.steps[0]["t"], 1),
+                           "detail": self.steps[0]["tool"]})
+        for r in self.remediations:
+            what = f"{r['action']} {r['service']}"
+            if "t" in r:
+                events.append({"stage": "fix proposed", "t": round(off + r["t"], 1), "detail": what})
+            if r.get("approved") and "t" in r:
+                events.append({"stage": "fix applied", "t": round(off + r["t"], 1), "detail": what})
+        if self.diagnosis and "t" in self.diagnosis:
+            d = self.diagnosis
+            events.append({"stage": "root cause identified", "t": round(off + d["t"], 1),
+                           "detail": f"{d['root_cause_service']}/{d['fault_type']}"})
+        return sorted(events, key=lambda e: e["t"])
+
     def to_dict(self) -> dict:
         return {
             "incident": vars(self.incident), "agent": self.agent, "model": self.model,
             "duration_s": round((self.finished or time.time()) - self.started, 2),
             "tool_calls": len(self.steps), "usage": self.usage, "diagnosis": self.diagnosis,
-            "remediations": self.remediations, "error": self.error, "notes": self.notes, "steps": self.steps,
+            "remediations": self.remediations, "error": self.error, "notes": self.notes,
+            "timeline": self.timeline(), "steps": self.steps,
         }
 
 
@@ -181,11 +207,20 @@ class Toolbox:
     def propose_remediation(self, service: str, action: str, reason: str = "") -> dict:
         if action not in ("restart", "rollback", "escalate"):
             return {"error": f"unknown action {action!r}"}
+        if any(r.get("approved") is None for r in self.trace.remediations):
+            return {"error": "a remediation is already waiting for human approval; finish with submit_diagnosis"}
         p = Proposal(service, action, reason)
-        approved = self.approver(p)
-        record = {"service": service, "action": action, "reason": reason, "approved": approved}
-        if approved:
-            record["result"] = self._execute(p)
+        verdict = self.approver(p)
+        record = {"service": service, "action": action, "reason": reason, "t": self.trace.elapsed()}
+        if verdict == PENDING:
+            record["approved"] = None
+            self.trace.remediations.append(record)
+            return {**record, "status": "pending_approval",
+                    "detail": "Sent to a human for approval in the incident ticket. Do not propose another fix; "
+                              "finish with submit_diagnosis."}
+        record["approved"] = bool(verdict)
+        if verdict:
+            record["result"] = execute_remediation(self.cfg, service, action)
         self.trace.remediations.append(record)
         return record
 
@@ -200,21 +235,9 @@ class Toolbox:
                              f"action for {fault_type} is {want!r}: call propose_remediation first, then "
                              "submit_diagnosis again. If you decided there is no fault, submit fault_type 'none'."}
         self.trace.diagnosis = {"root_cause_service": root_cause_service, "fault_type": fault_type,
-                                "summary": summary, "confidence": confidence}
+                                "summary": summary, "confidence": confidence, "t": self.trace.elapsed()}
         self.done = True
         return {"ok": True}
-
-    def _execute(self, p: Proposal) -> dict:
-        if p.action == "escalate":
-            return {"ok": True, "detail": f"paged on-call for {p.service}"}
-        if p.service not in SERVICES:
-            return {"ok": False, "detail": f"cannot {p.action} {p.service}: not a managed service"}
-        try:
-            r = httpx.post(f"{self.cfg.service_urls[p.service]}/admin/{p.action}",
-                           headers={"x-admin-token": self.cfg.ops_token}, timeout=10)
-            return {"ok": r.status_code == 200, "status": r.status_code, "detail": r.json()}
-        except (httpx.HTTPError, ValueError) as exc:
-            return {"ok": False, "detail": f"{type(exc).__name__}: {exc}"}
 
     # ---- dispatch
     def call(self, name: str, args: dict | None) -> dict:
@@ -230,9 +253,22 @@ class Toolbox:
                 result = {"error": f"bad arguments for {name}: {exc}"}
             except Exception as exc:  # noqa: BLE001 - a tool failure is information for the agent, not a crash
                 result = {"error": f"{type(exc).__name__}: {exc}"}
-        self.trace.steps.append({"n": len(self.trace.steps) + 1, "tool": name, "args": args,
+        self.trace.steps.append({"n": len(self.trace.steps) + 1, "t": round(t0 - self.trace.started, 2), "tool": name, "args": args,
                                  "ms": round((time.time() - t0) * 1000), "result": result})
         return result
+
+
+def execute_remediation(cfg: AgentConfig, service: str, action: str) -> dict:
+    """Run an approved fix through the services' ops endpoints (the only write access the agent has)."""
+    if action == "escalate":
+        return {"ok": True, "detail": f"paged on-call for {service}"}
+    if service not in SERVICES:
+        return {"ok": False, "detail": f"cannot {action} {service}: not a managed service"}
+    try:
+        r = httpx.post(f"{cfg.service_urls[service]}/admin/{action}", headers={"x-admin-token": cfg.ops_token}, timeout=10)
+        return {"ok": r.status_code == 200, "status": r.status_code, "detail": r.json()}
+    except (httpx.HTTPError, ValueError) as exc:
+        return {"ok": False, "detail": f"{type(exc).__name__}: {exc}"}
 
 
 def render(result: dict, limit: int = 6000) -> str:
