@@ -89,7 +89,7 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
             if svc.chaos.is_("bad_deploy") and path != "/health" and random.random() < svc.chaos.param("error_rate", 0.45):
                 log(svc.logger, logging.ERROR, "unhandled exception in request handler",
                     path=path, version=svc.deploys.current,
-                    error="KeyError: 'currency' in serialize_response()")
+                    error=svc.chaos.param("error", "KeyError: 'currency' in serialize_response()"))
                 response = JSONResponse({"detail": "internal error"}, status_code=500)
             else:
                 response = await call_next(request)
@@ -132,9 +132,10 @@ def create_app(settings: Settings, register: Callable[[FastAPI, Service], None])
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         if fault == "bad_deploy":
-            svc.deploys.deploy(BAD_VERSION, note="release 1.5.0")
-            svc.set_version(BAD_VERSION)
-            log(svc.logger, logging.INFO, "deployed new version", version=BAD_VERSION)
+            version = svc.chaos.param("version", BAD_VERSION)
+            svc.deploys.deploy(version, note=svc.chaos.param("note", f"release {version.lstrip('v')}"))
+            svc.set_version(version)
+            log(svc.logger, logging.INFO, "deployed new version", version=version)
         if fault == "unavailable":
             log(svc.logger, logging.CRITICAL, "worker process exited unexpectedly", signal="SIGKILL", exit_code=137)
         return {"ok": True, "fault": fault}

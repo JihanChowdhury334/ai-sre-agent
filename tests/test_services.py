@@ -70,3 +70,8 @@ def test_reset_restores_stable_version():
     assert httpx.get(f"{base_url('orders')}/health").json()["version"] == "v1.4.3"
     admin("orders", "POST", "/admin/reset")
     assert httpx.get(f"{base_url('orders')}/health").json()["version"] == "v1.4.2"
+
+
+def test_fractional_memory_leak_chunk_does_not_break_requests():
+    admin("users", "POST", "/admin/chaos", {"fault": "memory_leak", "params": {"chunk_mb": 0.25}})
+    assert all(httpx.get(f"{base_url('users')}/users/1").status_code == 200 for _ in range(5))
