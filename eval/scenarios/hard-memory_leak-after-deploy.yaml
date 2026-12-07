@@ -1,0 +1,19 @@
+id: hard-memory_leak-after-deploy
+description: memory leak in users right after a harmless deploy of users (rollback
+  would not help)
+difficulty: hard
+alert: 'users: memory usage climbing'
+faults:
+- service: users
+  fault: memory_leak
+  params:
+    chunk_mb: 2
+red_herrings:
+- type: deploy
+  service: users
+  version: v1.4.3
+  note: release 1.4.3
+expected:
+  root_cause_service: users
+  fault_type: memory_leak
+  action: restart

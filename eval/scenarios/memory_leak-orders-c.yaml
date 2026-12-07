@@ -1,0 +1,14 @@
+id: memory_leak-orders-c
+description: subtle memory_leak in orders
+difficulty: subtle
+alert: 'orders: memory usage climbing'
+faults:
+- service: orders
+  fault: memory_leak
+  params:
+    chunk_mb: 1
+red_herrings: []
+expected:
+  root_cause_service: orders
+  fault_type: memory_leak
+  action: restart

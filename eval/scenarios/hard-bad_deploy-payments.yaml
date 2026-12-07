@@ -1,0 +1,15 @@
+id: hard-bad_deploy-payments
+description: bad deploy with a low error rate in payments
+difficulty: hard
+alert: 'payments: 5xx error rate above 2%'
+faults:
+- service: payments
+  fault: bad_deploy
+  params:
+    error_rate: 0.08
+    version: v1.6.0
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: bad_deploy
+  action: rollback

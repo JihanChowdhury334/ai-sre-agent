@@ -1,0 +1,13 @@
+id: unavailable-payments-a
+description: unavailable in payments; alert names payments
+difficulty: standard
+alert: 'payments: health check failing'
+faults:
+- service: payments
+  fault: unavailable
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: service_down
+  action: restart

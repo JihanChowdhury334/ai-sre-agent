@@ -1,0 +1,14 @@
+id: cpu_hog-users-c
+description: subtle cpu_hog in users
+difficulty: subtle
+alert: 'orders: checkout p95 latency above 200 ms'
+faults:
+- service: users
+  fault: cpu_hog
+  params:
+    burn_ms: 35
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: cpu_saturation
+  action: restart

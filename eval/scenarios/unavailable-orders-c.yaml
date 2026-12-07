@@ -1,0 +1,13 @@
+id: unavailable-orders-c
+description: subtle unavailable in orders
+difficulty: subtle
+alert: 'orders: health check failing'
+faults:
+- service: orders
+  fault: unavailable
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: orders
+  fault_type: service_down
+  action: restart

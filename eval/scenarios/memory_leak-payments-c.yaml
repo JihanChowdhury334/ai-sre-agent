@@ -1,0 +1,14 @@
+id: memory_leak-payments-c
+description: subtle memory_leak in payments
+difficulty: subtle
+alert: 'orders: checkout latency degraded'
+faults:
+- service: payments
+  fault: memory_leak
+  params:
+    chunk_mb: 1
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: memory_leak
+  action: restart

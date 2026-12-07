@@ -1,0 +1,13 @@
+id: unavailable-payments-c
+description: subtle unavailable in payments
+difficulty: subtle
+alert: 'orders: checkout failures above 5%'
+faults:
+- service: payments
+  fault: unavailable
+  params: {}
+red_herrings: []
+expected:
+  root_cause_service: payments
+  fault_type: service_down
+  action: restart

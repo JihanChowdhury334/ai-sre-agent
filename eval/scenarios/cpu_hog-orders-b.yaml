@@ -1,0 +1,18 @@
+id: cpu_hog-orders-b
+description: cpu_hog in orders; alert is a checkout symptom; harmless deploy on users
+difficulty: misdirected
+alert: 'orders: checkout p95 latency above 200 ms'
+faults:
+- service: orders
+  fault: cpu_hog
+  params:
+    burn_ms: 60
+red_herrings:
+- type: deploy
+  service: users
+  version: v1.4.3
+  note: 'config change: raise log retention'
+expected:
+  root_cause_service: orders
+  fault_type: cpu_saturation
+  action: restart

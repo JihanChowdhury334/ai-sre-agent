@@ -1,0 +1,14 @@
+id: hard-cpu_hog-orders
+description: mild CPU hog in orders
+difficulty: hard
+alert: 'orders: checkout p95 latency above 100 ms'
+faults:
+- service: orders
+  fault: cpu_hog
+  params:
+    burn_ms: 20
+red_herrings: []
+expected:
+  root_cause_service: orders
+  fault_type: cpu_saturation
+  action: restart

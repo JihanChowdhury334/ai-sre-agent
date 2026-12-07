@@ -1,0 +1,14 @@
+id: control-d
+description: nothing wrong; harmless deploy on orders
+difficulty: misdirected
+alert: 'orders: memory alert'
+faults: []
+red_herrings:
+- type: deploy
+  service: orders
+  version: v1.6.0
+  note: release 1.6.0
+expected:
+  root_cause_service: none
+  fault_type: none
+  action: none

@@ -1,0 +1,26 @@
+id: slow_db-e
+description: database slow; harmless deploy on orders
+difficulty: misdirected
+alert: 'orders: checkout p95 latency above 500 ms'
+faults:
+- service: users
+  fault: slow_db
+  params:
+    delay_s: 0.35
+- service: orders
+  fault: slow_db
+  params:
+    delay_s: 0.35
+- service: payments
+  fault: slow_db
+  params:
+    delay_s: 0.35
+red_herrings:
+- type: deploy
+  service: orders
+  version: v1.4.3
+  note: feature flag cleanup
+expected:
+  root_cause_service: postgres
+  fault_type: db_slow
+  action: escalate

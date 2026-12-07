@@ -1,0 +1,15 @@
+id: bad_deploy-users-a
+description: bad_deploy in users; alert names users
+difficulty: standard
+alert: 'users: 5xx error rate above 5%'
+faults:
+- service: users
+  fault: bad_deploy
+  params:
+    error_rate: 0.45
+    version: v1.5.0
+red_herrings: []
+expected:
+  root_cause_service: users
+  fault_type: bad_deploy
+  action: rollback

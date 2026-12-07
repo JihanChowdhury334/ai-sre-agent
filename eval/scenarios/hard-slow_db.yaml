@@ -1,0 +1,22 @@
+id: hard-slow_db
+description: database slow, but under the slow-query log threshold
+difficulty: hard
+alert: 'orders: checkout p95 latency above 300 ms'
+faults:
+- service: users
+  fault: slow_db
+  params:
+    delay_s: 0.2
+- service: orders
+  fault: slow_db
+  params:
+    delay_s: 0.2
+- service: payments
+  fault: slow_db
+  params:
+    delay_s: 0.2
+red_herrings: []
+expected:
+  root_cause_service: postgres
+  fault_type: db_slow
+  action: escalate
