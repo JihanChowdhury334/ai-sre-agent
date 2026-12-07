@@ -1,5 +1,6 @@
 """Postgres access through a small connection pool, with chaos hooks for slow queries and leaked connections."""
 import logging
+import time
 
 from psycopg_pool import ConnectionPool
 
@@ -22,17 +23,20 @@ class Database:
             self.chaos.leaked_conns.append(conn)
             log(self.logger, logging.DEBUG, "connection checked out", pool_in_use=self.in_use())
 
+    SLOW_QUERY_S = 0.25
+
     def execute(self, sql: str, params: tuple = (), fetch: str | None = None):
         self._maybe_leak()
         with self.pool.connection(timeout=self.timeout) as conn:
+            start = time.perf_counter()
             if self.chaos.is_("slow_db"):
                 conn.execute("SELECT pg_sleep(%s)", (self.chaos.param("delay_s", 0.6),))
             cur = conn.execute(sql, params)
-            if fetch == "one":
-                return cur.fetchone()
-            if fetch == "all":
-                return cur.fetchall()
-            return None
+            result = cur.fetchone() if fetch == "one" else cur.fetchall() if fetch == "all" else None
+            took = time.perf_counter() - start
+            if took > self.SLOW_QUERY_S:
+                log(self.logger, logging.WARNING, "slow query", duration_ms=round(took * 1000), sql=sql.split()[0])
+            return result
 
     def release_leaked(self) -> int:
         count = 0
