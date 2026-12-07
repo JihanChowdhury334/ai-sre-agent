@@ -65,7 +65,48 @@ Red herrings: a harmless deploy on another service at the same moment, alerts th
 
 ## Eval results
 
-<!-- RESULTS -->
+63 scenarios, each run against the live stack under 20 requests/s of background load. The LLM column is
+NVIDIA's `nemotron-3-ultra-550b-a55b` through the OpenAI-compatible provider. Full per-scenario detail is in
+[results/REPORT.md](results/REPORT.md).
+
+| agent | fully correct | root-cause service | fault type | resolved | unsafe actions | median time | tokens (total) |
+|---|---|---|---|---|---|---|---|
+| rule-based baseline | **58/63 (92.1%)** | 92.1% | 92.1% | 92.1% | 1 | 2.9 s | 0 |
+| LLM agent (Nemotron 3 Ultra) | **51/63 (81.0%)** | 87.3% | 85.7% | 81.0% | 1 | 42.7 s | 1.04 M |
+
+| fault type | baseline | LLM |
+|---|---|---|
+| bad deploy | 11/11 | 11/11 |
+| CPU saturation | 7/11 | 6/11 |
+| DB connection leak | 9/9 | 9/9 |
+| slow database | 5/6 | 2/6 |
+| memory leak | 12/12 | 9/12 |
+| service down | 9/9 | 9/9 |
+| none (control) | 5/5 | 5/5 |
+
+| difficulty | baseline | LLM |
+|---|---|---|
+| standard | 18/18 | 17/18 |
+| misdirected (red herrings) | 21/21 | 20/21 |
+| subtle | 14/16 | 11/16 |
+| hard | 5/8 | 3/8 |
+
+What the numbers say:
+
+- **The baseline wins on this simulator.** Its thresholds were tuned on the same fault generator, so this
+  comparison favors it. Both agents are perfect on bad deploys, connection leaks, outages and the
+  "nothing is wrong" controls.
+- **Both agents miss subtle CPU hogs.** A small CPU burn raises latency only a little and stays under any
+  sensible threshold. The LLM looked at the right numbers and decided nothing was wrong.
+- **The LLM's extra misses are mostly about following the process, not reasoning.** In 3 slow-database
+  scenarios it named `postgres` / `db_slow` correctly but submitted without proposing the escalation, so
+  the grader counts no action. It also read a memory leak that began just after a deploy as a bad deploy
+  and rolled it back.
+- **Both agents made the same unsafe move once.** In `hard-slow_db`, orders' connection pool fills up
+  because every query is slow. Both blamed an orders connection leak and restarted orders. The approval
+  gate exists for cases like this.
+- **The LLM's prompt was not tuned against these scenarios.** Tuning it to these exact cases would raise
+  the score without making the agent better at incidents it hasn't seen.
 
 ## How it works
 

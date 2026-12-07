@@ -37,10 +37,11 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 4. Infra: Dockerfiles, docker-compose (postgres, services, prometheus, grafana dashboard, k6 + agent profiles),
    `load/k6.js`, GitHub Actions (tests, baseline eval gate, Java job, compose + Prometheus eval). All verified.
 5. `services/orders-java`: Spring Boot 4 + Micrometer port of orders; passes the same tests (`ORDERS_IMPL=java`).
-6. README with diagram, results and run instructions.
+6. README with diagram, results and run instructions. Results: baseline 58/63 (92.1%), LLM (Nemotron 3 Ultra) 51/63 (81.0%), 1 unsafe action each.
 
 ## Ideas for later
 - Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.
+- Make the LLM loop refuse submit_diagnosis for a non-`none` fault until a remediation was proposed (3 slow_db misses).
 - Multi-fault scenarios (two things broken at once) and noisier traffic.
 - Real container restarts (Docker API) instead of in-process "restart".
 
