@@ -98,3 +98,17 @@ def test_pending_fix_is_held_and_a_second_proposal_is_refused():
     assert first["status"] == "pending_approval" and trace.remediations[0]["approved"] is None
     assert "error" in tb.propose_remediation("orders", "restart", "r")
     assert "Proposed fix" in issue_body(trace, trace.remediations[0])
+
+
+def test_verify_recovery_uses_the_real_health_status(monkeypatch):
+    import sre_agent.incident as inc_mod
+
+    class M:
+        def summary(self, service):
+            return {"error_rate_5xx": 0.0, "db_pool": {"waiting": 0}}
+    monkeypatch.setattr(inc_mod.telemetry, "health", lambda cfg, s: {"status": "up", "version": "v1"})
+    ok, _ = inc_mod.verify_recovery(AgentConfig(), "users", timeout=0, metrics=M(), sleep=lambda s: None)
+    assert ok
+    monkeypatch.setattr(inc_mod.telemetry, "health", lambda cfg, s: {"status": "unreachable (ConnectError)"})
+    ok, _ = inc_mod.verify_recovery(AgentConfig(), "users", timeout=0, metrics=M(), sleep=lambda s: None)
+    assert not ok

@@ -152,8 +152,8 @@ def verify_recovery(cfg: AgentConfig, service: str, timeout: float = 60, metrics
     last: dict = {}
     while True:
         health = telemetry.health(cfg, service)
-        last = metrics.summary(service) if health.get("status") == "ok" else {"health": health}
-        if health.get("status") == "ok" and "error" not in last and last.get("error_rate_5xx", 1) < 0.02 \
+        last = metrics.summary(service) if health.get("status") == "up" else {"health": health}
+        if health.get("status") == "up" and "error" not in last and last.get("error_rate_5xx", 1) < 0.02 \
                 and (last.get("db_pool") or {}).get("waiting", 0) == 0:
             return True, last
         if time.time() >= end:
