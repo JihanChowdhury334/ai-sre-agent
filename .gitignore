@@ -5,3 +5,4 @@ logs/
 results/*.json
 .pytest_cache/
 .venv/
+results/traces/
