@@ -6,6 +6,7 @@ so everything else (agent, load generator, runner) works the same either way.
 import os
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -86,6 +87,22 @@ def wait_healthy(names: list[str], timeout: float = 90) -> None:
             time.sleep(0.5)
     if pending:
         raise RuntimeError(f"services not healthy: {sorted(pending)}")
+
+
+def restart_containers(names: list[str], project: str | None = None) -> None:
+    """Docker Compose stack: restart service containers for real (fresh process and memory), in parallel."""
+    import docker
+
+    project = project or os.getenv("COMPOSE_PROJECT_NAME", "ai-sre-agent")
+    client = docker.from_env()
+    containers = [c for n in names for c in client.containers.list(
+        all=True, filters={"label": [f"com.docker.compose.project={project}", f"com.docker.compose.service={n}"]})]
+    threads = [threading.Thread(target=c.restart, kwargs={"timeout": 5}) for c in containers]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    wait_healthy(names)
 
 
 def admin(service: str, method: str, path: str, json: dict | None = None, attempts: int = 3) -> dict:

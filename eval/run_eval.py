@@ -11,6 +11,7 @@ component that uses the admin token (to inject faults and to check, after the ag
 import argparse
 import fnmatch
 import json
+import os
 import subprocess
 import sys
 import time
@@ -25,7 +26,7 @@ sys.path[:0] = [str(HERE), str(ROOT / "agent")]
 
 from grader import grade  # noqa: E402
 from loadgen import LoadGen  # noqa: E402
-from stack import SERVICES, LocalStack, admin, wait_healthy  # noqa: E402
+from stack import SERVICES, LocalStack, admin, restart_containers, wait_healthy  # noqa: E402
 
 from sre_agent.config import AgentConfig, load_dotenv  # noqa: E402
 from sre_agent.tools import Incident  # noqa: E402
@@ -44,6 +45,8 @@ def load_scenarios(only: str | None, split: str | None = None) -> list[dict]:
 def reset_all() -> None:
     for s in SERVICES:
         admin(s, "POST", "/admin/reset")
+    if os.getenv("REMEDIATION_BACKEND") == "docker":
+        restart_containers(list(SERVICES))  # every scenario starts from fresh processes, as in production
     wait_healthy(list(SERVICES))
 
 
