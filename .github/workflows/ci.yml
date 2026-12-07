@@ -91,7 +91,7 @@ jobs:
           timeout 90 sh -c 'until [ "$(curl -s localhost:9090/api/v1/targets | grep -o "\"health\":\"up\"" | wc -l)" -ge 3 ]; do sleep 2; done'
           curl -sf localhost:3000/api/health
       - name: Eval through Prometheus (baseline)
-        run: docker compose --profile agent run --rm eval python eval/run_eval.py --agent baseline --develop 25 --only "bad_deploy-payments-a,unavailable-users-a,control-a" --min-correct-pct 66
+        run: docker compose --profile agent run --rm -e GIT_COMMIT=${{ github.sha }} eval python eval/run_eval.py --agent baseline --develop 25 --only "bad_deploy-payments-a,unavailable-users-a,control-a" --min-correct-pct 66
       - run: docker compose logs --tail 50
         if: failure()
       - run: docker compose down -v

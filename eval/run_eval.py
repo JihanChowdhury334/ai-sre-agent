@@ -61,7 +61,18 @@ def make_runner(args):
     return f"llm:{provider.name}", provider.model, lambda inc: run_llm_agent(provider, inc, cfg)
 
 
-COMMIT = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()
+def _commit() -> str | None:
+    """The code version a run used. The eval container has no git, so CI passes GIT_COMMIT instead."""
+    if os.getenv("GIT_COMMIT"):
+        return os.environ["GIT_COMMIT"][:7]
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE)
+        return out.stdout.strip() or None
+    except OSError:
+        return None
+
+
+COMMIT = _commit()
 
 INFRA_ERRORS = ("RateLimitError", "APITimeoutError", "APIConnectionError", "InternalServerError",
                 "ServiceUnavailableError", "ThrottlingException", "OverloadedError")
