@@ -46,6 +46,11 @@ class Service:
         self.info = Info("app", "Build info", registry=self.registry)
         self.info.info({"version": self.deploys.current, "service": settings.service})
         self.db = Database(settings.db_dsn, settings.db_pool_max, settings.db_pool_timeout, self.chaos, self.logger)
+        db_latency = Histogram(
+            "db_query_duration_seconds", "Database query time once a connection is checked out", registry=self.registry,
+            buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.15, 0.25, 0.5, 1.0, 2.5),
+        )
+        self.db.observe = db_latency.observe
         Gauge("db_pool_in_use", "Connections checked out", registry=self.registry).set_function(self.db.in_use)
         Gauge("db_pool_max", "Pool size limit", registry=self.registry).set_function(lambda: self.db.max_size)
         Gauge("db_pool_waiting", "Requests waiting for a connection", registry=self.registry).set_function(self.db.waiting)

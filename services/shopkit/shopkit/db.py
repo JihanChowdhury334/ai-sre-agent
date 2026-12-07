@@ -15,6 +15,7 @@ class Database:
         self.timeout = timeout
         self.chaos = chaos
         self.logger = logger
+        self.observe = lambda seconds: None  # set by the app to feed the db_query_duration_seconds histogram
 
     def _maybe_leak(self) -> None:
         if self.chaos.is_("db_conn_leak"):
@@ -37,6 +38,7 @@ class Database:
             cur = conn.execute(sql, params)
             result = cur.fetchone() if fetch == "one" else cur.fetchall() if fetch == "all" else None
             took = time.perf_counter() - start
+            self.observe(took)
             if took > self.SLOW_QUERY_S:
                 log(self.logger, logging.WARNING, "slow query", duration_ms=round(took * 1000), sql=sql.split()[0])
             return result
