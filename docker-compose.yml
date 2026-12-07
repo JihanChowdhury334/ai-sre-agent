@@ -1,0 +1,88 @@
+# Shop + observability:      docker compose up -d --build
+# k6 load test:              docker compose --profile load run --rm k6
+# Eval (baseline agent):     docker compose --profile agent run --rm eval
+# Eval (LLM agent):          docker compose --profile agent run --rm eval python eval/run_eval.py --agent llm
+x-service: &service
+  build: { context: ./services, dockerfile: Dockerfile }
+  restart: unless-stopped
+  depends_on: { postgres: { condition: service_healthy } }
+  volumes: [ "logs:/logs" ]
+  environment: &service-env
+    DB_DSN: postgresql://sre:sre@postgres:5432/shop
+    USERS_URL: http://users:8001
+    PAYMENTS_URL: http://payments:8003
+    ADMIN_TOKEN: ${ADMIN_TOKEN:-local-admin-token}
+    OPS_TOKEN: ${OPS_TOKEN:-local-ops-token}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: sre, POSTGRES_PASSWORD: sre, POSTGRES_DB: shop }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U sre -d shop"], interval: 2s, retries: 30 }
+
+  users:
+    <<: *service
+    build: { context: ./services, dockerfile: Dockerfile, args: { SERVICE: users } }
+    environment: { <<: *service-env, PORT: "8001" }
+    ports: [ "8001:8001" ]
+
+  orders:
+    <<: *service
+    build: { context: ./services, dockerfile: Dockerfile, args: { SERVICE: orders } }
+    environment: { <<: *service-env, PORT: "8002" }
+    ports: [ "8002:8002" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      users: { condition: service_started }
+
+  payments:
+    <<: *service
+    build: { context: ./services, dockerfile: Dockerfile, args: { SERVICE: payments } }
+    environment: { <<: *service-env, PORT: "8003" }
+    ports: [ "8003:8003" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      users: { condition: service_started }
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: [ "--config.file=/etc/prometheus/prometheus.yml", "--web.enable-lifecycle" ]
+    volumes: [ "./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" ]
+    ports: [ "9090:9090" ]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/shop.json
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: [ "3000:3000" ]
+    depends_on: [ prometheus ]
+
+  k6:
+    image: grafana/k6:1.2.0
+    profiles: [ "load" ]
+    command: [ "run", "/scripts/k6.js" ]
+    environment: { BASE_ORDERS: http://orders:8002, BASE_USERS: http://users:8001, BASE_PAYMENTS: http://payments:8003 }
+    volumes: [ "./load:/scripts:ro" ]
+
+  eval:
+    build: { context: ., dockerfile: Dockerfile.tools }
+    profiles: [ "agent" ]
+    env_file: [ { path: .env, required: false } ]
+    environment:
+      USERS_HOST: users
+      ORDERS_HOST: orders
+      PAYMENTS_HOST: payments
+      PROMETHEUS_URL: http://prometheus:9090
+      LOG_DIR: /logs
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-admin-token}
+      OPS_TOKEN: ${OPS_TOKEN:-local-ops-token}
+    volumes: [ "logs:/logs:ro", "./results:/app/results" ]
+    depends_on: [ users, orders, payments, prometheus ]
+
+volumes:
+  logs:
