@@ -13,3 +13,4 @@ expected:
   root_cause_service: payments
   fault_type: bad_deploy
   action: rollback
+split: dev

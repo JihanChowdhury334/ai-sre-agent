@@ -16,3 +16,4 @@ expected:
   root_cause_service: users
   fault_type: service_down
   action: restart
+split: test

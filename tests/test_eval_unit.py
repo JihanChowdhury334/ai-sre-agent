@@ -74,3 +74,27 @@ def test_summarize():
            "trace": trace("users", "memory_leak", [])}] * 3
     s = summarize(rs)
     assert s["n"] == 3 and s["correct_pct"] == 100.0 and s["median_s"] == 1
+
+
+def test_split_is_frozen_balanced_and_covers_every_fault_type():
+    import gen_scenarios
+    scenarios = gen_scenarios.build()
+    gen_scenarios.assign_splits(scenarios)
+    on_disk = {p.stem: yaml.safe_load(p.read_text())["split"] for p in gen_scenarios.OUT.glob("*.yaml")}
+    assert {s["id"]: s["split"] for s in scenarios} == on_disk  # regenerating moves nothing
+    test = [s for s in scenarios if s["split"] == "test"]
+    assert abs(len(test) - (len(scenarios) - len(test))) <= 1
+    for ftype in {s["expected"]["fault_type"] for s in scenarios}:
+        assert {s["split"] for s in scenarios if s["expected"]["fault_type"] == ftype} == {"dev", "test"}
+
+
+def test_new_scenarios_never_move_frozen_ones(tmp_path):
+    import gen_scenarios
+    split_file = tmp_path / "test_split.txt"
+    base = gen_scenarios.build()
+    gen_scenarios.assign_splits(base, split_file)
+    before = split_file.read_text().split()
+    extra = [dict(base[0], id=f"new-{i}", difficulty="multi_fault") for i in range(4)]
+    gen_scenarios.assign_splits(base + extra, split_file)
+    after = split_file.read_text().split()
+    assert set(before) <= set(after) and len(set(after) - set(before)) == 2

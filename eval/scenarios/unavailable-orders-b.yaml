@@ -16,3 +16,4 @@ expected:
   root_cause_service: orders
   fault_type: service_down
   action: restart
+split: dev

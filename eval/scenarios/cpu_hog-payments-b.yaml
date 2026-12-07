@@ -17,3 +17,4 @@ expected:
   root_cause_service: payments
   fault_type: cpu_saturation
   action: restart
+split: test

@@ -7,7 +7,15 @@ Variants per (service, fault):
   b  misdirected: the alert is a customer-facing symptom on orders, and a harmless deploy lands on another
      service at the same time (red herring)
   c  subtle: weaker fault settings, alert on the faulty service or on orders
+
+Dev / held-out split: every scenario gets `split: dev` or `split: test`. Scenarios are sorted by
+(fault type, difficulty, hash of id) and alternate dev, test, dev, ... so both halves cover every
+fault type and difficulty. The held-out ids are then frozen in eval/test_split.txt: later scenarios
+are split among themselves the same way and never move an existing one. Prompts and agent
+logic are tuned only by looking at dev results; test is run once per change, to report.
 """
+import hashlib
+from collections import defaultdict
 from pathlib import Path
 
 import yaml
@@ -129,11 +137,41 @@ def build() -> list[dict]:
     return out
 
 
+SPLIT_FILE = Path(__file__).resolve().parent / "test_split.txt"
+
+
+def assign_splits(scenarios: list[dict], split_file: Path = SPLIT_FILE) -> None:
+    """Mark each scenario dev or test. The held-out ids are frozen in test_split.txt once written."""
+    frozen = set(split_file.read_text().split()) if split_file.exists() else None
+    new = [s for s in scenarios if frozen is None or s["id"] not in frozen and s["id"] not in _known_dev(scenarios, frozen)]
+    # Balanced and stratified: sort by (fault type, difficulty, hash of id), then alternate dev/test.
+    new.sort(key=lambda s: (s["expected"]["fault_type"], s["difficulty"], hashlib.sha256(s["id"].encode()).hexdigest()))
+    test = set(frozen or ())
+    test |= {s["id"] for i, s in enumerate(new) if i % 2 == 1}
+    for s in scenarios:
+        s["split"] = "test" if s["id"] in test else "dev"
+    if frozen is None or test != frozen:
+        split_file.write_text("".join(f"{i}\n" for i in sorted(test)))
+
+
+def _known_dev(scenarios: list[dict], frozen: set | None) -> set:
+    """Ids that already exist as dev scenarios (their YAML says so), so they stay dev."""
+    if frozen is None:
+        return set()
+    out = set()
+    for s in scenarios:
+        path = OUT / f"{s['id']}.yaml"
+        if path.exists() and yaml.safe_load(path.read_text()).get("split") == "dev":
+            out.add(s["id"])
+    return out
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
+    scenarios = build()
+    assign_splits(scenarios)  # before deleting: it reads the existing YAMLs to keep old dev ids dev
     for old in OUT.glob("*.yaml"):
         old.unlink()
-    scenarios = build()
     for s in scenarios:
         (OUT / f"{s['id']}.yaml").write_text(yaml.safe_dump(s, sort_keys=False))
     print(f"wrote {len(scenarios)} scenarios to {OUT}")
