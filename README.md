@@ -227,9 +227,3 @@ results/REPORT.md      latest eval report
   The subtle and hard tiers exist to show where fixed thresholds stop working.
 - LLM results come from one run per scenario. Models are not fully deterministic, so expect a few points of
   variation between runs.
-
-## How this was built
-
-Built with AI-assisted development. I designed the system, the fault catalog and the evaluation method,
-directed the build step by step, and reviewed and tested everything. Claude (Anthropic's coding agent) wrote
-most of the code under that direction.
