@@ -35,11 +35,24 @@ def summarize(results: list[dict]) -> dict:
     }
 
 
+TEST_IDS = set((ROOT / "eval" / "test_split.txt").read_text().split()) if (ROOT / "eval" / "test_split.txt").exists() else set()
+
+
+def run_label(run: dict) -> str:
+    label = run["agent"]
+    if run.get("model"):
+        label += f" ({run['model'].split('/')[-1]})"
+    if run.get("split", "all") != "all":
+        label += f" [{run['split']}]"
+    return label
+
+
 def latest_runs() -> dict[str, dict]:
+    """Latest run per (agent, model, split). File names carry the start time, so sorting by it works."""
     runs = {}
-    for p in sorted(RESULTS.glob("run_*.json")):
+    for p in sorted(RESULTS.glob("run_*.json"), key=lambda p: json.loads(p.read_text())["started"]):
         run = json.loads(p.read_text())
-        runs[run["agent"]] = run  # sorted by timestamp in the name, so the last one wins
+        runs[run_label(run)] = run
     return runs
 
 
@@ -47,12 +60,12 @@ def build() -> str:
     runs = latest_runs()
     if not runs:
         return "No runs yet. Run `python eval/run_eval.py --agent baseline` first.\n"
-    order = sorted(runs, key=lambda a: (a != "baseline", a))
+    order = sorted(runs, key=lambda a: (not a.startswith("baseline"), a))
     lines = ["# Eval results", ""]
     for a in order:
         r = runs[a]
-        lines.append(f"- **{a}**{' (' + r['model'] + ')' if r.get('model') else ''}: run {r['started']}, "
-                     f"{len(r['results'])} scenarios, load {r['rps']} rps")
+        lines.append(f"- **{a}**: run {r['started']}" + (f" at commit {r['commit']}" if r.get("commit") else "")
+                     + f", {len(r['results'])} scenarios, load {r['rps']} rps")
     lines += ["", "## Summary", "",
               "| agent | fully correct | root-cause service | fault type | right action | resolved | unsafe actions | errors | median time | tool calls | tokens |",
               "|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -74,6 +87,8 @@ def build() -> str:
                 cells.append(f"{ok}/{len(rs)}" if rs else "-")
             lines.append(f"| {gname} | " + " | ".join(cells) + " |")
 
+    if TEST_IDS:
+        breakdown("split (dev = tuned on, test = held out)", lambda r: "test" if r["scenario"] in TEST_IDS else "dev")
     breakdown("fault type", lambda r: r["expected"]["fault_type"])
     breakdown("difficulty", lambda r: r["difficulty"])
 
