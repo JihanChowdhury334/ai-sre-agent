@@ -51,7 +51,7 @@ public class AdminController {
 
     @GetMapping(value = "/metrics", produces = "text/plain; version=0.0.4; charset=utf-8")
     public String metrics() {
-        return tel.registry.scrape();
+        return tel.scrape();
     }
 
     @GetMapping("/admin/info")

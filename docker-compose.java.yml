@@ -1,0 +1,7 @@
+# Swap the Python orders service for the Java (Spring Boot + Micrometer) port:
+#   docker compose -f docker-compose.yml -f docker-compose.java.yml up -d --build
+services:
+  orders:
+    build: { context: ./services/orders-java, dockerfile: Dockerfile }
+    environment:
+      JDBC_URL: jdbc:postgresql://postgres:5432/shop

@@ -16,14 +16,17 @@ public class JsonLog {
     private final Writer file;
 
     public JsonLog() throws IOException {
-        Path dir = Path.of(System.getenv().getOrDefault("LOG_DIR", "./logs"));
+        this(Path.of(System.getenv().getOrDefault("LOG_DIR", "./logs")));
+    }
+
+    JsonLog(Path dir) throws IOException {
         Files.createDirectories(dir);
         this.file = new FileWriter(dir.resolve("orders.log").toFile(), true);
     }
 
     public synchronized void log(String level, String msg, Object... kv) {
         Map<String, Object> e = new LinkedHashMap<>();
-        e.put("ts", Math.round(System.currentTimeMillis()) / 1000.0);
+        e.put("ts", java.math.BigDecimal.valueOf(System.currentTimeMillis(), 3));  // epoch seconds, plain decimal like Python
         e.put("service", "orders");
         e.put("level", level);
         e.put("msg", msg);
