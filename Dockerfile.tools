@@ -1,0 +1,9 @@
+# Agent + eval harness image (used by the "agent" compose profile and CI).
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app/agent:/app/eval LOG_DIR=/logs
+WORKDIR /app
+COPY agent/requirements.txt agent/requirements.txt
+RUN pip install --no-cache-dir -r agent/requirements.txt
+COPY agent/ agent/
+COPY eval/ eval/
+CMD ["python", "eval/run_eval.py", "--agent", "baseline"]
