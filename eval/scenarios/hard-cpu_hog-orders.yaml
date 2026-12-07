@@ -12,3 +12,4 @@ expected:
   root_cause_service: orders
   fault_type: cpu_saturation
   action: restart
+split: test

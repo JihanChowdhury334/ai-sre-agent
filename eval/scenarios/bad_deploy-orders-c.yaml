@@ -14,3 +14,4 @@ expected:
   root_cause_service: orders
   fault_type: bad_deploy
   action: rollback
+split: dev

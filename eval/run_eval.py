@@ -30,8 +30,10 @@ from sre_agent.config import AgentConfig, load_dotenv  # noqa: E402
 from sre_agent.tools import Incident  # noqa: E402
 
 
-def load_scenarios(only: str | None) -> list[dict]:
+def load_scenarios(only: str | None, split: str | None = None) -> list[dict]:
     items = [yaml.safe_load(p.read_text()) for p in sorted((HERE / "scenarios").glob("*.yaml"))]
+    if split:
+        items = [s for s in items if s.get("split") == split]
     if only:
         pats = [p.strip() for p in only.split(",")]
         items = [s for s in items if any(fnmatch.fnmatch(s["id"], p) for p in pats)]
@@ -101,6 +103,7 @@ def main() -> int:
     ap.add_argument("--agent", choices=["baseline", "llm"], default="baseline")
     ap.add_argument("--provider")
     ap.add_argument("--only", help="comma-separated id globs")
+    ap.add_argument("--split", choices=["dev", "test"], help="run only the dev or the held-out test scenarios")
     ap.add_argument("--rps", type=float, default=20)
     ap.add_argument("--settle", type=float, default=4, help="seconds of clean traffic before each incident")
     ap.add_argument("--develop", type=float, default=12, help="seconds the fault runs before the agent is paged")
@@ -112,7 +115,7 @@ def main() -> int:
     ap.add_argument("--resume", help="a run_*.json to continue: keeps its finished scenarios")
     args = ap.parse_args()
 
-    scenarios = load_scenarios(args.only)
+    scenarios = load_scenarios(args.only, args.split)
     if not scenarios:
         print("no scenarios matched")
         return 1

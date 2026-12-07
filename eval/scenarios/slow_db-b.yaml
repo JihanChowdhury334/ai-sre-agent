@@ -24,3 +24,4 @@ expected:
   root_cause_service: postgres
   fault_type: db_slow
   action: escalate
+split: dev

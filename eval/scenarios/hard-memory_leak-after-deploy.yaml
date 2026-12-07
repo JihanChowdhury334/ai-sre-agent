@@ -17,3 +17,4 @@ expected:
   root_cause_service: users
   fault_type: memory_leak
   action: restart
+split: test

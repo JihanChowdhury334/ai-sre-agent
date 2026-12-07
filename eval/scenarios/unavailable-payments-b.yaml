@@ -16,3 +16,4 @@ expected:
   root_cause_service: payments
   fault_type: service_down
   action: restart
+split: dev
