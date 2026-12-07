@@ -1,0 +1,53 @@
+"""Postgres access through a small connection pool, with chaos hooks for slow queries and leaked connections."""
+import logging
+
+from psycopg_pool import ConnectionPool
+
+from .chaos import ChaosState
+from .logs import log
+
+
+class Database:
+    def __init__(self, dsn: str, max_size: int, timeout: float, chaos: ChaosState, logger: logging.Logger):
+        self.pool = ConnectionPool(dsn, min_size=1, max_size=max_size, timeout=timeout, open=True)
+        self.max_size = max_size
+        self.timeout = timeout
+        self.chaos = chaos
+        self.logger = logger
+
+    def _maybe_leak(self) -> None:
+        if self.chaos.is_("db_conn_leak"):
+            # Check a connection out and never give it back.
+            conn = self.pool.getconn(timeout=self.timeout)
+            self.chaos.leaked_conns.append(conn)
+            log(self.logger, logging.DEBUG, "connection checked out", pool_in_use=self.in_use())
+
+    def execute(self, sql: str, params: tuple = (), fetch: str | None = None):
+        self._maybe_leak()
+        with self.pool.connection(timeout=self.timeout) as conn:
+            if self.chaos.is_("slow_db"):
+                conn.execute("SELECT pg_sleep(%s)", (self.chaos.param("delay_s", 0.6),))
+            cur = conn.execute(sql, params)
+            if fetch == "one":
+                return cur.fetchone()
+            if fetch == "all":
+                return cur.fetchall()
+            return None
+
+    def release_leaked(self) -> int:
+        count = 0
+        while self.chaos.leaked_conns:
+            conn = self.chaos.leaked_conns.pop()
+            try:
+                self.pool.putconn(conn)
+                count += 1
+            except Exception:  # noqa: BLE001 - best effort during "restart"
+                pass
+        return count
+
+    def in_use(self) -> int:
+        stats = self.pool.get_stats()
+        return stats.get("pool_size", 0) - stats.get("pool_available", 0)
+
+    def waiting(self) -> int:
+        return self.pool.get_stats().get("requests_waiting", 0)
