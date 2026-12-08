@@ -131,6 +131,8 @@ def main() -> int:
     ap.add_argument("--out", default=str(ROOT / "results" / "ml"))
     ap.add_argument("--model", default=str(ROOT / "models" / "classifier.joblib"))
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--min-fault-acc", type=float, default=0, help="exit 1 if fault accuracy (all test windows) is below this (CI gate)")
+    ap.add_argument("--min-service-acc", type=float, default=0, help="the same for the service model")
     args = ap.parse_args()
 
     w = load_windows(args.data)
@@ -148,8 +150,6 @@ def main() -> int:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    Path(args.model).parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(clf, args.model)
     (out / "classifier.json").write_text(json.dumps(res, indent=1))
     plot_confusion(res["fault"], "Fault type (test episodes, row-normalized)", out / "confusion_fault.png")
     plot_confusion(res["service"], "Faulty service (test episodes, row-normalized)", out / "confusion_service.png")
@@ -159,7 +159,8 @@ def main() -> int:
           f"Data: {d['episodes']} episodes, {d['windows']} windows, {d['features']} features. "
           f"Split by episode: {d['train_episodes']} train / {d['test_episodes']} test episodes "
           f"({d['train_windows']} / {d['test_windows']} windows). One training run, seed {args.seed}.", "",
-          "Regenerate with `python ml/train_classifier.py`.", "",
+          "Regenerate with `python ml/train_classifier.py`. The numbers below are from the model trained on the "
+          "train episodes only; the saved model (models/classifier.joblib) is then refit on all episodes.", "",
           "| target | accuracy (all test windows) | macro-F1 (all test windows) | accuracy (incident windows only) |",
           "|---|---|---|---|"]
     for name in TARGETS:
@@ -173,6 +174,23 @@ def main() -> int:
         md += [f"| `{f}` | {v:.1%} |" for f, v in clf.top_features(name).items()] + [""]
     (out / "classifier.md").write_text("\n".join(md))
     print("\n".join(md[:12]))
+
+    # The model that gets deployed: same settings, refit on every episode now that it has been evaluated.
+    final = train_classifier.RootCauseClassifier().fit(X, w)
+    Path(args.model).parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(final, args.model)
+
+    from tracking import log_run
+    log_run("classifier", params={**PARAMS, "data": args.data, "split_seed": args.seed, **{f"n_{k}": v for k, v in d.items()}},
+            metrics={k: res[k] for k in ("service", "fault", "both_correct_incident_windows", "both_correct_all_windows")},
+            artifacts=[out / "classifier.md", out / "confusion_fault.png", out / "confusion_service.png", Path(args.model)])
+
+    failed = [f"{name} accuracy {res[name]['accuracy_all_windows']:.1%} < {floor:.1%}"
+              for name, floor in (("fault", args.min_fault_acc), ("service", args.min_service_acc))
+              if res[name]["accuracy_all_windows"] < floor]
+    if failed:
+        print("FAIL (accuracy gate): " + "; ".join(failed))
+        return 1
     return 0
 
 

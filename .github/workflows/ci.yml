@@ -33,6 +33,9 @@ jobs:
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-dev.txt -r ml/requirements.txt
       - run: python -m pytest tests/test_ml_*.py -q
+        env: { MLFLOW_DISABLE: "1" }
+      - name: Accuracy gate (classifier trained on the fixed 30-episode dataset in tests/fixtures/ml_small)
+        run: make gate PY=python
 
   eval-baseline:
     name: Eval (baseline agent, one scenario per fault)

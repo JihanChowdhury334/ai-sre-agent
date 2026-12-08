@@ -4,7 +4,7 @@
     python eval/run_eval.py --agent llm --provider anthropic
     python eval/run_eval.py --agent baseline --only "bad_deploy-*,control-a" --rps 15
     python eval/run_eval.py --agent ml                          # the ML model alone (needs models/)
-    python eval/run_eval.py --agent hybrid --provider nvidia --threshold 0.8
+    python eval/run_eval.py --agent hybrid --provider openai_compatible --threshold 0.8
 
 Needs the stack running (python eval/stack.py, or docker compose up) or pass --start-stack.
 The agent sees only the alert text and the time the alert window opened. The runner is the only
