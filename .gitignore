@@ -7,3 +7,6 @@ results/*.json
 .venv/
 results/traces/
 services/orders-java/target/
+results/old/
+data/
+models/

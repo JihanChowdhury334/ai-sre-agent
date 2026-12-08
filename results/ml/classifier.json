@@ -1,0 +1,141 @@
+{
+ "service": {
+  "accuracy_all_windows": 0.7090909090909091,
+  "macro_f1_all_windows": 0.5650579557428872,
+  "accuracy_incident_windows": 0.38461538461538464,
+  "labels": [
+   "none",
+   "orders",
+   "payments",
+   "postgres",
+   "users"
+  ],
+  "confusion": [
+   [
+    58,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    3,
+    10,
+    0,
+    0,
+    0
+   ],
+   [
+    18,
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    6,
+    0
+   ],
+   [
+    8,
+    2,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "fault": {
+  "accuracy_all_windows": 0.7636363636363637,
+  "macro_f1_all_windows": 0.44168516905089794,
+  "accuracy_incident_windows": 0.5,
+  "labels": [
+   "bad_deploy",
+   "cpu_saturation",
+   "db_connection_leak",
+   "db_slow",
+   "memory_leak",
+   "none",
+   "service_down"
+  ],
+  "confusion": [
+   [
+    5,
+    0,
+    0,
+    0,
+    0,
+    8,
+    0
+   ],
+   [
+    0,
+    13,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    8,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    7,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    58,
+    0
+   ],
+   [
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "both_correct_incident_windows": 0.2692307692307692,
+ "both_correct_all_windows": 0.6545454545454545,
+ "data": {
+  "episodes": 30,
+  "windows": 330,
+  "train_windows": 220,
+  "test_windows": 110,
+  "train_episodes": 20,
+  "test_episodes": 10,
+  "features": 130
+ }
+}
