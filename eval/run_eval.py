@@ -3,6 +3,8 @@
     python eval/run_eval.py --agent baseline
     python eval/run_eval.py --agent llm --provider anthropic
     python eval/run_eval.py --agent baseline --only "bad_deploy-*,control-a" --rps 15
+    python eval/run_eval.py --agent ml                          # the ML model alone (needs models/)
+    python eval/run_eval.py --agent hybrid --provider nvidia --threshold 0.8
 
 Needs the stack running (python eval/stack.py, or docker compose up) or pass --start-stack.
 The agent sees only the alert text and the time the alert window opened. The runner is the only
@@ -55,10 +57,31 @@ def make_runner(args):
     if args.agent == "baseline":
         from sre_agent.baseline import run_baseline
         return "baseline", None, lambda inc: run_baseline(inc, cfg)
+    if args.agent == "ml":
+        from sre_agent.ml_agent import run_ml_agent
+        predict = make_predict(args)
+        return "ml", None, lambda inc: run_ml_agent(inc, predict, cfg)
     from sre_agent.agent import run_llm_agent
     from sre_agent.llm import make_provider
     provider = make_provider(args.provider, args.model)
+    if args.agent == "hybrid":
+        from sre_agent.ml_agent import run_hybrid_agent
+        predict = make_predict(args)
+        return (f"hybrid@{args.threshold}:{provider.name}", provider.model,
+                lambda inc: run_hybrid_agent(inc, predict, lambda i: run_llm_agent(provider, i, cfg), args.threshold, cfg))
     return f"llm:{provider.name}", provider.model, lambda inc: run_llm_agent(provider, inc, cfg)
+
+
+def make_predict(args):
+    """The ML answer for 'right now': from the model service if MODEL_SERVICE_URL is set, else in-process."""
+    url = os.getenv("MODEL_SERVICE_URL")
+    if url:
+        import httpx
+        return lambda: httpx.post(f"{url.rstrip('/')}/predict", json={}, timeout=30).raise_for_status().json()
+    sys.path.insert(0, str(ROOT / "ml"))
+    from predict import Predictor
+    predictor = Predictor.load()
+    return predictor.predict_live
 
 
 def _commit() -> str | None:
@@ -117,7 +140,8 @@ def run_one(sc: dict, run_agent, args, retries_left: int | None = None) -> dict:
 def main() -> int:
     load_dotenv()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--agent", choices=["baseline", "llm"], default="baseline")
+    ap.add_argument("--agent", choices=["baseline", "llm", "ml", "hybrid"], default="baseline")
+    ap.add_argument("--threshold", type=float, default=0.8, help="hybrid: trust the ML answer at or above this confidence")
     ap.add_argument("--provider")
     ap.add_argument("--only", help="comma-separated id globs")
     ap.add_argument("--model", help="override the provider's model (e.g. nvidia/nemotron-3.5-super-vl-120b-a12b)")
