@@ -1,7 +1,9 @@
-pandas==2.3.3
-pyarrow==22.0.0
-scikit-learn==1.7.2
-xgboost==3.1.1
+# Training and evaluation. The model service needs less: see requirements-serve.txt.
+-r requirements-serve.txt
 matplotlib==3.10.7
+# Experiment tracking (local SQLite store in ./mlruns). MLflow 3.6 does not work with SQLAlchemy 2.1 yet.
+mlflow-skinny==3.6.0
+sqlalchemy==2.0.59
+alembic==1.20.1
 # The autoencoder (ml/anomaly.py). Locally the PyPI build works; CI installs the smaller CPU-only build.
 torch==2.15.0

@@ -1,0 +1,11 @@
+# Only what the model service needs at run time (no PyTorch: the autoencoder scores with numpy).
+pandas==2.3.3
+pyarrow==22.0.0
+scikit-learn==1.7.2
+# xgboost-cpu: same library and saved-model format, without the ~1.5 GB of GPU libraries.
+xgboost-cpu==3.1.1
+httpx==0.29.0
+joblib==1.6.0
+numpy==2.5.5
+fastapi==0.165.2
+uvicorn==0.55.0
