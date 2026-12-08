@@ -18,6 +18,7 @@ import json
 import sys
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -101,7 +102,15 @@ def main() -> int:
     for det in (IsolationForestDetector(), AutoencoderDetector()):
         det.fit(X[healthy_train])
         results[det.name] = detection_metrics(wt, det.flag(X[test]), det.score(X[test]))
-    results["Prometheus alert rules"] = detection_metrics(wt, prometheus_flags(w)[test])
+    # The autoencoder is the detector the hybrid router uses (ml/predict.py). The deployed copy is refit on
+    # the healthy windows of ALL episodes, now that it has been evaluated.
+    healthy_all = ~w["label_is_incident"].to_numpy() & ~(age > 0)
+    (ROOT / "models").mkdir(exist_ok=True)
+    joblib.dump(AutoencoderDetector().fit(X[healthy_all]), ROOT / "models" / "detector.joblib")
+    try:
+        results["Prometheus alert rules"] = detection_metrics(wt, prometheus_flags(w)[test])
+    except (FileNotFoundError, RuntimeError) as exc:
+        print(f"(skipping the Prometheus rules comparison: {exc})")
 
     out = ROOT / "results" / "ml"
     out.mkdir(parents=True, exist_ok=True)
@@ -118,6 +127,9 @@ def main() -> int:
         md.append(f"| {name} | {fmt(r['roc_auc'], 'auc')} | {fmt(r['precision'], 'pct')} | {fmt(r['recall'], 'pct')} | {fmt(r['false_alarms_per_hour'], 'f1')} "
                   f"| {r['detected_episodes']}/{r['fault_episodes']} | {fmt(r['ttd_median_s'], 's')} | {fmt(r['ttd_p90_s'], 's')} |")
     (out / "anomaly.md").write_text("\n".join(md) + "\n")
+    from tracking import log_run
+    log_run("anomaly", params={"quantile": 0.99, "test_episodes": n_test, "healthy_train_windows": int(healthy_train.sum())},
+            metrics={name.replace(" ", "_"): r for name, r in results.items()}, artifacts=[out / "anomaly.md"])
     print("\n".join(md))
     return 0
 

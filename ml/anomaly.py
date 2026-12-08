@@ -76,6 +76,7 @@ class AutoencoderDetector(Scaled):
 
     def fit(self, X_normal: pd.DataFrame) -> "AutoencoderDetector":
         import torch
+        import torch.nn as nn
         torch.manual_seed(self.seed)
         Z = torch.tensor(self._fit_scaler(X_normal), dtype=torch.float32)
         self.net = self._network(Z.shape[1])
@@ -90,12 +91,22 @@ class AutoencoderDetector(Scaled):
                 loss.backward()
                 opt.step()
         self.net.eval()
+        # Keep only the weights as numpy arrays: scoring is 4 matrix multiplies, so the saved model and the
+        # model service do not need PyTorch at all.
+        self.layers = [(m.weight.detach().numpy().T.copy(), m.bias.detach().numpy().copy())
+                       for m in self.net if isinstance(m, nn.Linear)]
+        del self.net
         self.set_threshold(self.score(X_normal), self.quantile)
         return self
 
+    def reconstruct(self, Z: np.ndarray) -> np.ndarray:
+        for k, (W, b) in enumerate(self.layers):
+            Z = Z @ W + b
+            if k < len(self.layers) - 1:
+                Z = np.maximum(Z, 0.0)   # ReLU between layers, none on the output
+        return Z
+
     def score(self, X: pd.DataFrame) -> np.ndarray:
         """Mean squared reconstruction error per window. Higher = less like the normal windows."""
-        import torch
-        with torch.no_grad():
-            Z = torch.tensor(self._transform(X), dtype=torch.float32)
-            return torch.mean((self.net(Z) - Z) ** 2, dim=1).numpy()
+        Z = self._transform(X).astype(np.float32)
+        return np.mean((self.reconstruct(Z) - Z) ** 2, axis=1)

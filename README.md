@@ -9,6 +9,11 @@ logs, deploy history and the dependency graph, finds the root cause, and propose
 or escalate) that a human approves. A rule-based baseline agent uses the same tools, so every LLM result has
 an honest point of comparison and the evals run without an API key.
 
+An ML layer (in progress) adds an anomaly detector and a root-cause classifier trained on generated incident
+data, and a hybrid router that answers from the model when it is confident and hands the rest to the LLM agent.
+How every part works: [LEARN.md](LEARN.md), and for the ML layer [LEARN_ML.md](LEARN_ML.md); the data is
+described in [DATA.md](DATA.md).
+
 ## Architecture
 
 ```mermaid

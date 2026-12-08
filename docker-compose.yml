@@ -69,6 +69,16 @@ services:
     ports: [ "3000:3000" ]
     depends_on: [ prometheus ]
 
+  # The ML model service: anomaly detector + root-cause classifier behind POST /predict (ml/service.py).
+  # Reads Prometheus and the logs only. Models come from ./models (make train); 503 until they exist.
+  model:
+    build: { context: ./ml, dockerfile: Dockerfile }
+    restart: unless-stopped
+    environment: { PROMETHEUS_URL: "http://prometheus:9090" }
+    volumes: [ "./models:/models:ro", "./logs:/logs:ro" ]
+    ports: [ "8100:8100" ]
+    depends_on: [ prometheus ]
+
   k6:
     image: grafana/k6:1.2.0
     profiles: [ "load" ]
@@ -91,6 +101,8 @@ services:
       # "restart" really restarts the service's container, through the Docker socket.
       REMEDIATION_BACKEND: docker
       COMPOSE_PROJECT_NAME: ai-sre-agent
+      # The ml and hybrid agents ask the model service (as a tool) instead of loading the models themselves.
+      MODEL_SERVICE_URL: http://model:8100
     volumes: [ "./logs:/logs:ro", "./results:/app/results", "/var/run/docker.sock:/var/run/docker.sock" ]
     depends_on: [ users, orders, payments, prometheus ]
 
