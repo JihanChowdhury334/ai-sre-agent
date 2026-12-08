@@ -56,6 +56,16 @@ def latest_runs() -> dict[str, dict]:
     return runs
 
 
+def held_out_rows(runs: dict, order: list[str]) -> list[tuple[str, dict]]:
+    """Summaries restricted to the held-out ids, for runs that cover all of them."""
+    rows = []
+    for a in order:
+        rs = [r for r in runs[a]["results"] if r["scenario"] in TEST_IDS]
+        if TEST_IDS and len(rs) == len(TEST_IDS):
+            rows.append((a.replace(" [test]", ""), summarize(rs)))
+    return rows
+
+
 def build() -> str:
     runs = latest_runs()
     if not runs:
@@ -74,6 +84,17 @@ def build() -> str:
         lines.append(f"| {a} | **{s['correct']}/{s['n']} ({s['correct_pct']}%)** | {s['service_pct']}% | {s['fault_pct']}% | "
                      f"{s['action_pct']}% | {s['resolved_pct']}% | {s['unsafe_actions']} | {s['errors']} | {s['median_s']}s | "
                      f"{s['mean_tool_calls']} | {s['tokens']:,} |")
+
+    held = held_out_rows(runs, order)
+    if held:
+        lines += ["", "## Held-out comparison (same 37 test scenarios, one run each)", "",
+                  "Only runs that cover every held-out scenario. Old runs with fewer scenarios are left out.", "",
+                  "| agent | fully correct | resolved | unsafe actions | median time | tokens per incident |",
+                  "|---|---|---|---|---|---|"]
+        for a, s in held:
+            tok = f"{s['tokens'] // s['n']:,}" if s["tokens"] else "0"
+            lines.append(f"| {a} | **{s['correct']}/{s['n']} ({s['correct_pct']}%)** | {s['resolved_pct']}% | "
+                         f"{s['unsafe_actions']} | {s['median_s']}s | {tok} |")
 
     def breakdown(title, key):
         lines.extend(["", f"## Fully correct by {title}", "", "| " + title + " | " + " | ".join(order) + " |",
