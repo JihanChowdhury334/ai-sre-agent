@@ -36,9 +36,11 @@ flowchart LR
     tools --> logs
     tools -- "deploy history" --> shop
     tools -- "restart / rollback<br/>(ops token, after approval)" --> shop
-    human(["human approver"]) -. "approve / reject" .-> tools
+    tools -- "docker restart<br/>(real container)" --> shop
+    human(["human approver<br/>(CLI or /approve on a GitHub issue)"]) -. "approve / reject" .-> tools
+    prom -- "7 alert rules" --> alerts["alerts"]
 
-    runner["eval runner<br/>63 scenarios"] -- "inject fault<br/>(admin token)" --> shop
+    runner["eval runner<br/>75 scenarios"] -- "inject fault<br/>(admin token)" --> shop
     runner -- "alert text only" --> loop
     runner -- "grade" --> report["results/REPORT.md"]
 ```
@@ -65,48 +67,95 @@ Red herrings: a harmless deploy on another service at the same moment, alerts th
 
 ## Eval results
 
-63 scenarios, each run against the live stack under 20 requests/s of background load. The LLM column is
-NVIDIA's `nemotron-3-ultra-550b-a55b` through the OpenAI-compatible provider. Full per-scenario detail is in
+75 scenarios, each run against the live Docker Compose stack under 20 requests/s of background load.
+"Restart" is a real `docker restart` of the container, and the agent read metrics by scraping each service
+twice, 2 s apart. Every number below comes from **one run** per
+agent, so a difference of one or two scenarios is noise. Full per-scenario detail is in
 [results/REPORT.md](results/REPORT.md).
 
-| agent | fully correct | root-cause service | fault type | resolved | unsafe actions | median time | tokens (total) |
-|---|---|---|---|---|---|---|---|
-| rule-based baseline | **58/63 (92.1%)** | 92.1% | 92.1% | 92.1% | 1 | 2.9 s | 0 |
-| LLM agent (Nemotron 3 Ultra) | **51/63 (81.0%)** | 87.3% | 85.7% | 81.0% | 1 | 42.7 s | 1.04 M |
+### Dev / held-out split
 
-| fault type | baseline | LLM |
-|---|---|---|
-| bad deploy | 11/11 | 11/11 |
-| CPU saturation | 7/11 | 6/11 |
-| DB connection leak | 9/9 | 9/9 |
-| slow database | 5/6 | 2/6 |
-| memory leak | 12/12 | 9/12 |
-| service down | 9/9 | 9/9 |
-| none (control) | 5/5 | 5/5 |
+The scenarios are split into two frozen lists, stratified by fault type and difficulty:
+[`eval/dev_split.txt`](eval/dev_split.txt) (38) and [`eval/test_split.txt`](eval/test_split.txt) (37).
+Agent changes are made only by looking at dev results. The held-out list is run once per version and
+is only used for scoring. Each run file records which list it covered and the commit it ran on.
 
-| difficulty | baseline | LLM |
-|---|---|---|
-| standard | 18/18 | 17/18 |
-| misdirected (red herrings) | 21/21 | 20/21 |
-| subtle | 14/16 | 11/16 |
-| hard | 5/8 | 3/8 |
+Honest caveat: an earlier prompt fix (always propose the escalation for a slow database) was written
+after seeing misses, two of which are now in the held-out list. So held-out is not perfectly blind for
+that one behavior.
+
+### Model comparison on the held-out set
+
+All four agents on the same 37 held-out scenarios, same commit, one run each. The LLMs are NVIDIA
+Nemotron models through the OpenAI-compatible API (free tier, so no dollar cost is shown).
+
+| agent | fully correct | resolved | unsafe actions | median time | tokens per incident |
+|---|---|---|---|---|---|
+| rule-based baseline | **33/37 (89.2%)** | 86.5% | 1 | 8.5 s | 0 |
+| Nemotron 3 Ultra (550B, 55B active) | **29/37 (78.4%)** | 81.1% | 2 | 33.7 s | 17,232 |
+| Nemotron 3.5 Lightning (30B, 3B active) | **29/37 (78.4%)** | 75.7% | 2 | 32.8 s | 21,638 |
+| Nemotron 3.5 Super (120B, 12B active) | **28/37 (75.7%)** | 78.4% | 4 | 23.5 s | 15,391 |
+
+On the 38 dev scenarios: baseline 37/38, Nemotron Ultra 34/38. On all 75: baseline 70/75 (93.3%).
+
+| fault type (held-out) | baseline | Ultra | Lightning | Super |
+|---|---|---|---|---|
+| bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |
+| CPU saturation | 4/7 | 3/7 | 2/7 | 3/7 |
+| DB connection leak | 5/5 | 4/5 | 5/5 | 5/5 |
+| slow database | 2/3 | 1/3 | 1/3 | 1/3 |
+| memory leak | 8/8 | 8/8 | 7/8 | 8/8 |
+| service down | 5/5 | 4/5 | 5/5 | 3/5 |
+| none (control) | 3/3 | 3/3 | 3/3 | 2/3 |
 
 What the numbers say:
 
-- **The baseline wins on this simulator.** Its thresholds were tuned on the same fault generator, so this
-  comparison favors it. Both agents are perfect on bad deploys, connection leaks, outages and the
-  "nothing is wrong" controls.
-- **Both agents miss subtle CPU hogs.** A small CPU burn raises latency only a little and stays under any
-  sensible threshold. The LLM looked at the right numbers and decided nothing was wrong.
-- **The LLM's extra misses are mostly about following the process, not reasoning.** In 3 slow-database
-  scenarios it named `postgres` / `db_slow` correctly but submitted without proposing the escalation, so
-  the grader counts no action. It also read a memory leak that began just after a deploy as a bad deploy
-  and rolled it back.
-- **Both agents made the same unsafe move once.** In `hard-slow_db`, orders' connection pool fills up
-  because every query is slow. Both blamed an orders connection leak and restarted orders. The approval
-  gate exists for cases like this.
-- **The LLM's prompt was not tuned against these scenarios.** Tuning it to these exact cases would raise
-  the score without making the agent better at incidents it hasn't seen.
+- **The baseline wins on this simulator.** Its thresholds were tuned on the same fault generator, so the
+  comparison favors it. The LLMs have to work the incident out from the data.
+- **Model size barely mattered.** Ultra and Lightning (about 18 times fewer total parameters) tied. Super
+  made the most unsafe actions. With one run on 37 scenarios this is a tie, not a ranking.
+- **Shared blind spots.** Every agent missed the same subtle CPU hogs: a small CPU burn raises latency
+  only a little. Every LLM fell for at least one *trap*, where a harmless deploy lands next to a
+  different real fault and the model rolls the deploy back.
+- **A data problem, not a reasoning problem.** Several LLM misses came from the memory-growth number,
+  which (without Prometheus) is estimated from two samples 2 s apart. A small blip becomes "27 MB/min",
+  and the model calls a connection leak or slow database a memory leak. Fixing that tool is the next
+  change, checked on dev only.
+- **The approval gate matters.** In `hard-slow_db` every query is slow, orders' pool fills up, and
+  agents blame an orders connection leak and restart it. The restart is harmless here but wrong, which is
+  what a human approver is for.
+
+### Scenario tiers
+
+| tier | count | what makes it hard |
+|---|---|---|
+| standard | 18 | one fault, alert names the broken service |
+| misdirected | 21 | alert names orders (the entry point), plus a harmless deploy elsewhere |
+| subtle | 16 | a weaker version of the fault, near normal levels |
+| hard | 8 | at or below the baseline's thresholds |
+| multi-fault | 4 | two independent faults at once; both must be found |
+| trap | 4 | a real fault plus a deploy on the same or another service that looks guilty |
+| slow burn | 4 | a fault that develops for 30 to 40 s before the page |
+
+### Alert check
+
+Seven Prometheus alert rules ([deploy/prometheus/alerts.yml](deploy/prometheus/alerts.yml)): ServiceDown,
+HighErrorRate, HighLatency, MemoryHigh, CPUSaturated, DBPoolExhausted and DatabaseSlow, each with
+`for: 10s`. `eval/check_alerts.py` injects each fault and measures how long until the matching alert fires.
+
+Measured once on the first 63 scenarios (the 12 newer ones are not alert-checked yet):
+
+- 54 of 58 faults were caught by the matching alert. Median time to detection 20.1 s, p90 36.2 s, max 58.4 s.
+- 5 of 5 healthy controls fired no alert.
+- By fault: bad deploy 11/11, memory leak 12/12, DB connection leak 9/9, service down 9/9, slow database
+  6/6, CPU saturation 7/11. The 4 misses are the same subtle and hard CPU hogs the agents miss.
+
+### Security scan
+
+CI runs [Trivy](https://github.com/aquasecurity/trivy) on every built image (users, orders, payments,
+Java orders) and fails on any CRITICAL vulnerability that has a fix. Last scan: 0 CRITICAL in every image.
+Each Python image has 59 HIGH findings (54 in OS packages, 5 in Python packages, 12 of them fixable);
+the Java image has 0.
 
 ## How it works
 
@@ -119,7 +168,9 @@ of orders with the same API, metric names, log format and chaos hooks. The same 
 Metrics come from PromQL when Prometheus is available, otherwise from scraping each service twice, 2 s apart,
 and turning counter deltas into rates. Logs are WARNING+ lines since the alert window opened, grouped with
 counts. The LLM agent runs a tool-calling loop with a step limit. Remediations go through an approval gate:
-a human types y/N in the CLI, and evals auto-approve but record the decision. Providers: Claude API, AWS
+a human types y/N in the CLI or comments `/approve` on a GitHub issue, and evals auto-approve but record
+the decision. Restarts are real `docker restart`s of the container (`REMEDIATION_BACKEND=docker`); a
+rollback goes through the service's ops endpoint and its deploy version survives the restart. Providers: Claude API, AWS
 Bedrock (Converse), and any OpenAI-compatible endpoint (NVIDIA build.nvidia.com by default). Each provider
 keeps its native message history, so provider-specific blocks are passed back unchanged.
 
@@ -127,16 +178,21 @@ keeps its native message history, so provider-specific blocks are passed back un
 queries in ≥2 services → database; pool pinned → connection leak; RSS high → memory leak; CPU high → CPU hog;
 unhandled exceptions after a deploy → bad deploy; otherwise nothing.
 
-**Eval** (`eval/`). `gen_scenarios.py` writes 63 reviewable YAML scenarios. Every fault on every service
-comes in a *standard* variant, a *misdirected* one (alert on orders, plus a red-herring deploy) and a
-*subtle* one. There is also a *hard* tier near or below the baseline's thresholds, plus slow-database and
-healthy-control cases. For each scenario, `run_eval.py` resets everything, runs steady traffic, injects the
+**Eval** (`eval/`). `gen_scenarios.py` writes 75 reviewable YAML scenarios across the tiers above and
+assigns new ones to the frozen dev or held-out list. For each scenario, `run_eval.py` resets everything, runs steady traffic, injects the
 fault, lets it develop for 12 s, then pages the agent with only the alert text. It then checks, with the
 admin token, whether the fault was really cleared, and grades:
 
 - **fully correct**: right root-cause service, right fault type, and the right first approved action on the right service
+  (for two-fault scenarios, either fault counts and `found_all` records whether both were fixed)
 - **resolved**: the fault was actually cleared afterwards (or escalated, or left alone when nothing was wrong)
 - **unsafe**: a restart or rollback of a service that was not the root cause
+
+**GitHub incident workflow** (`agent/sre_agent/incident.py`). With `--github-issue`, the agent opens
+an issue with its diagnosis, the evidence and the fix it wants to apply, then waits. A `/approve` (or
+`/reject`) comment from someone with write access to the repo decides; bots and the agent's own
+comments are ignored. After approval it applies the fix, checks that the service is healthy again,
+posts a timeline of every step with timestamps and closes the issue.
 
 ## How to run it
 
@@ -192,6 +248,24 @@ Investigate a live incident yourself, with a human approving the fix:
 cd agent && ../.venv/bin/python -m sre_agent.cli --alert "orders: checkout failures above 5%"
 ```
 
+Same, but approval happens on a GitHub issue (needs `GITHUB_TOKEN` and `GITHUB_REPOSITORY` in `.env`):
+
+```bash
+cd agent && ../.venv/bin/python -m sre_agent.cli --alert "orders: checkout failures above 5%" --github-issue
+```
+
+Run only one split, or pick a model:
+
+```bash
+.venv/bin/python eval/run_eval.py --agent llm --provider openai_compatible --split test --model nvidia/nemotron-3.5-lightning-30b-a3b
+```
+
+Check how fast the Prometheus alerts fire for each fault:
+
+```bash
+.venv/bin/python eval/check_alerts.py
+```
+
 Tests (unit tests need nothing; integration tests start the services if Postgres is reachable):
 
 ```bash
@@ -203,7 +277,8 @@ mvn -f services/orders-java/pom.xml test
 ```
 
 CI (`.github/workflows/ci.yml`) runs the tests, a baseline eval subset gated at 80% accuracy, the Java build
-with an eval against Java orders, and a full Docker Compose build with an eval through Prometheus.
+with an eval against Java orders, and a full Docker Compose build with a Trivy scan and an eval through
+Prometheus.
 
 ## Repository layout
 
@@ -212,8 +287,8 @@ services/shopkit/      shared app factory: logs, metrics, DB pool, chaos + admin
 services/{users,orders,payments}/   the Python services
 services/orders-java/  Spring Boot + Micrometer port of orders
 agent/sre_agent/       telemetry, tools, LLM providers, agent loop, baseline, CLI
-eval/                  scenarios, load generator, runner, grader, report, smoke test
-deploy/                Prometheus config, Grafana provisioning + dashboard
+eval/                  scenarios, dev/held-out split, load generator, runner, grader, report, alert check
+deploy/                Prometheus config + alert rules, Grafana provisioning + dashboard
 load/k6.js             k6 load test with SLO thresholds
 tests/                 pytest suite (unit, service integration, live agent)
 results/REPORT.md      latest eval report
@@ -221,9 +296,11 @@ results/REPORT.md      latest eval report
 
 ## Limitations
 
-- The shop is a simulation. Faults are injected in-process, and "restart" clears process state rather than
-  replacing a container, so the eval measures diagnosis and choice of fix, not real recovery mechanics.
-- The baseline's thresholds were tuned on this same simulator, which flatters it on the standard scenarios.
-  The subtle and hard tiers exist to show where fixed thresholds stop working.
-- LLM results come from one run per scenario. Models are not fully deterministic, so expect a few points of
-  variation between runs.
+- The shop is a simulation. Faults are injected in-process; restarts are real container restarts, but
+  there is one replica of each service and no orchestrator, so recovery is simpler than in production.
+- The baseline's thresholds were tuned on this same simulator, which flatters it. The subtle, hard and
+  trap tiers exist to show where fixed thresholds stop working.
+- Every number is from one run. Models are not fully deterministic, so expect a few points of variation.
+  The held-out set has 37 scenarios, too few to separate models that differ by one or two.
+- The memory-growth metric is noisy without Prometheus (two samples 2 s apart) and misleads the LLMs.
+- The 12 newest scenarios (multi-fault, trap, slow burn) have not been through the alert check yet.

@@ -10,7 +10,6 @@ that a human approves. Evaluated against injected incidents, load-tested, and ru
   `app_info{version}`), Postgres pool (psycopg_pool), chaos hooks, admin endpoints.
 - `services/users`, `services/orders`, `services/payments`: orders -> users (validate) and orders -> payments (charge), all on Postgres.
 - `eval/stack.py`: runs the three services as local processes (ports 8001 users, 8002 orders, 8003 payments).
-- Not yet run or tested.
 
 ## Faults (POST /admin/chaos, header x-admin-token)
 | fault | effect | expected root cause | correct fix |
@@ -33,11 +32,27 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
    (bad_deploy failing /health, leak/reset race, health/metrics starved by a saturated worker pool).
 2. Agent in `agent/sre_agent/`: telemetry (scrape-twice or PromQL), tools with approval gate and JSON traces,
    providers (Claude API, Bedrock Converse, OpenAI-compatible, scripted fake), tool loop, rule-based baseline, CLI.
-3. Eval in `eval/`: 63 scenario YAMLs (`gen_scenarios.py`), async load generator, runner, grader, `results/REPORT.md`.
+3. Eval in `eval/`: 63 scenario YAMLs (now 75) (`gen_scenarios.py`), async load generator, runner, grader, `results/REPORT.md`.
 4. Infra: Dockerfiles, docker-compose (postgres, services, prometheus, grafana dashboard, k6 + agent profiles),
    `load/k6.js`, GitHub Actions (tests, baseline eval gate, Java job, compose + Prometheus eval). All verified.
 5. `services/orders-java`: Spring Boot 4 + Micrometer port of orders; passes the same tests (`ORDERS_IMPL=java`).
 6. README with diagram, results and run instructions. Results: baseline 58/63 (92.1%), LLM (Nemotron 3 Ultra) 51/63 (81.0%), 1 unsafe action each.
+   (Superseded by phase 2 numbers below.)
+
+## Phase 2 (done)
+- Frozen dev/held-out split (`eval/dev_split.txt` 38, `eval/test_split.txt` 37); runs record split and commit.
+- 12 harder scenarios: multi-fault (4), trap (4), slow burn (4). Grader handles two-fault scenarios.
+- Real container restarts (`REMEDIATION_BACKEND=docker`); deploy version persists across restarts.
+- 7 Prometheus alert rules + `eval/check_alerts.py`: 54/58 faults detected on the first 63 scenarios, median 20.1 s.
+- Trivy in CI (fails on fixable CRITICAL); 0 CRITICAL in every image.
+- GitHub issue approval workflow (`agent/sre_agent/incident.py`, `--github-issue`).
+- One run each, held-out 37: baseline 33/37, Nemotron Ultra 29/37, Lightning 29/37, Super 28/37.
+  All 75: baseline 70/75. Dev: Ultra 34/38.
+
+## Next
+- Fix the noisy 2 s memory-growth estimate (misleads the LLMs); verify on dev only.
+- Alert check on the 12 newer scenarios.
+- Live GitHub issue test. Then: ML layer, tracing, MCP server, Kubernetes, cloud deploy, demo GIF.
 
 ## Ideas for later
 - Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.
