@@ -8,3 +8,4 @@ results/*.json
 results/traces/
 services/orders-java/target/
 results/old/
+data/
