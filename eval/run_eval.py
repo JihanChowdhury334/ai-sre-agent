@@ -181,7 +181,7 @@ def main() -> int:
 
     def save():
         run = {"agent": label, "model": model, "split": args.split or "all", "commit": COMMIT,
-               "started": started, "rps": args.rps, "results": results}
+               "started": started, "rps": args.rps, "settle": args.settle, "develop": args.develop, "results": results}
         path.write_text(json.dumps(run, indent=1, default=str))
 
     try:
