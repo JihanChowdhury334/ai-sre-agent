@@ -52,7 +52,7 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 ## Next
 - Fix the noisy 2 s memory-growth estimate (misleads the LLMs); verify on dev only.
 - Alert check on the 12 newer scenarios.
-- Live GitHub issue test. Then: ML layer, tracing, MCP server, Kubernetes, cloud deploy, demo GIF.
+- Then: ML layer, tracing, MCP server, Kubernetes, cloud deploy, demo GIF.
 
 ## Ideas for later
 - Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.

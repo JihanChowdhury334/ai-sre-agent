@@ -194,6 +194,14 @@ an issue with its diagnosis, the evidence and the fix it wants to apply, then wa
 comments are ignored. After approval it applies the fix, checks that the service is healthy again,
 posts a timeline of every step with timestamps and closes the issue.
 
+Tested live once, on this repo ([issue #6](https://github.com/JihanChowdhury334/ai-sre-agent/issues/6)): a
+connection leak injected into payments, diagnosed by the baseline agent and posted as an issue. The repo owner
+commented `/approve` 41 s after the issue opened. The agent restarted the payments container 7 s later and
+confirmed it healthy 2 s after that (0% errors, p95 10 ms), then closed the issue. In an earlier attempt
+([#4](https://github.com/JihanChowdhury334/ai-sre-agent/issues/4)) the approval came from an automated
+account whose comment was defused, so it never arrived. The agent changed nothing and left the issue open
+when its wait ran out, which is the intended behavior.
+
 ## How to run it
 
 You need Docker. For the local-process mode, also Python 3.13 and a Postgres you can reach.
