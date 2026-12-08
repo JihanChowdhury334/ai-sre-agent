@@ -58,6 +58,21 @@ def test_no_fault_episode_is_never_an_incident():
 def test_telemetry_export_never_touches_the_chaos_endpoint():
     """The export code may read Prometheus and logs only. /admin/chaos is for injecting, in run_episode."""
     import inspect
-    for fn in (g.export_windows, g.prom_range, g.prom_range_by, g.metric_queries, g.read_logs):
-        src = inspect.getsource(fn)
-        assert "/admin" not in src and "admin(" not in src
+    src = inspect.getsource(g.export_windows)
+    assert "/admin" not in src and "admin(" not in src
+
+
+def test_live_path_reads_only_telemetry():
+    """Everything the model service runs: no admin endpoints, no chaos state, no admin token, no labels."""
+    import ast
+    ml = Path(__file__).resolve().parents[1] / "ml"
+    for name in ("telemetry_export.py", "live.py", "predict.py", "service.py", "features.py", "anomaly.py"):
+        tree = ast.parse((ml / name).read_text())
+        for node in ast.walk(tree):   # drop docstrings; ast.unparse drops comments
+            body = getattr(node, "body", None)
+            if isinstance(body, list) and body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) \
+                    and isinstance(body[0].value.value, str):
+                node.body = body[1:] or [ast.Pass()]
+        src = ast.unparse(tree)
+        for bad in ("/admin", "admin(", "ADMIN_TOKEN", "chaos", "label_", "stack import"):
+            assert bad not in src, f"{name} contains {bad!r}"

@@ -4,7 +4,7 @@
     w = recent_windows()        # 11 windows, the last one ends now
 
 Only Prometheus and the service log files are read (what an SRE sees). The columns are produced by the same
-function the data generator uses (generate.telemetry_rows), so live features match training features.
+function the data generator uses (telemetry_export.telemetry_rows), so live features match training features.
 """
 import os
 import time
@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pandas as pd
 
-import generate
-from generate import SERVICES, STRIDE_S, telemetry_rows
+import telemetry_export
+from telemetry_export import SERVICES, STRIDE_S, telemetry_rows
 
 N_WINDOWS = 11          # same as one training episode: enough history for every rolling feature
 LOG_TAIL_BYTES = 4_000_000
@@ -31,8 +31,8 @@ def _log_offsets(log_dir: Path) -> dict[str, int]:
 def recent_windows(now: float | None = None, n: int = N_WINDOWS) -> pd.DataFrame:
     """Raw telemetry windows, oldest first, the last ending at `now` (default: a second ago)."""
     if os.getenv("PROMETHEUS_URL"):
-        generate.PROM = os.environ["PROMETHEUS_URL"]
-    log_dir = Path(os.getenv("LOG_DIR", str(generate.ROOT / "logs")))
+        telemetry_export.PROM = os.environ["PROMETHEUS_URL"]
+    log_dir = Path(os.getenv("LOG_DIR", str(telemetry_export.ROOT / "logs")))
     end = int((now or time.time()) - 1)
     ends, rows = telemetry_rows(end - (n - 1) * STRIDE_S, n, _log_offsets(log_dir), log_dir=log_dir)
     w = pd.DataFrame(rows)
