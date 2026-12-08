@@ -20,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import roc_auc_score
 
 ML = Path(__file__).resolve().parent
 sys.path.insert(0, str(ML))
@@ -32,8 +33,13 @@ ROOT = ML.parent
 STRIDE_S = 15
 
 
-def detection_metrics(w: pd.DataFrame, flags: np.ndarray) -> dict:
-    """All metrics for one detector's flags over the windows w (one boolean per row)."""
+def detection_metrics(w: pd.DataFrame, flags: np.ndarray, scores: np.ndarray | None = None) -> dict:
+    """All metrics for one detector's flags over the windows w (one boolean per row).
+
+    If the detector also gives a continuous score, ROC-AUC says how well it RANKS incident windows above
+    healthy ones, independent of where the threshold is. Low recall with high AUC means the threshold is
+    the problem, not the model.
+    """
     flags = np.asarray(flags, dtype=bool)
     inc = w["label_is_incident"].to_numpy()
     age = w["label_fault_age_s"].to_numpy()
@@ -52,7 +58,11 @@ def detection_metrics(w: pd.DataFrame, flags: np.ndarray) -> dict:
         if len(hits):
             detected += 1
             ttd.append(float(hits.min()))
+    auc = None
+    if scores is not None and inc[clear].any() and (~inc[clear]).any():
+        auc = float(roc_auc_score(inc[clear], np.asarray(scores)[clear]))
     return {
+        "roc_auc": auc,
         "precision": tp / (tp + fp) if tp + fp else None,
         "recall": tp / (tp + fn) if tp + fn else None,
         "false_alarms": fp,
@@ -76,7 +86,7 @@ def prometheus_flags(w: pd.DataFrame, path: Path = DATA / "prom_alerts.parquet")
 def fmt(v, kind):
     if v is None:
         return "-"
-    return {"pct": f"{v:.1%}", "f1": f"{v:.1f}", "s": f"{v:.0f} s"}[kind]
+    return {"pct": f"{v:.1%}", "auc": f"{v:.3f}", "f1": f"{v:.1f}", "s": f"{v:.0f} s"}[kind]
 
 
 def main() -> int:
@@ -90,7 +100,7 @@ def main() -> int:
     results = {}
     for det in (IsolationForestDetector(), AutoencoderDetector()):
         det.fit(X[healthy_train])
-        results[det.name] = detection_metrics(wt, det.flag(X[test]))
+        results[det.name] = detection_metrics(wt, det.flag(X[test]), det.score(X[test]))
     results["Prometheus alert rules"] = detection_metrics(wt, prometheus_flags(w)[test])
 
     out = ROOT / "results" / "ml"
@@ -100,11 +110,12 @@ def main() -> int:
     md = ["# Anomaly detection: is something wrong?", "",
           f"Test set: {n_test} held-out episodes, {len(wt)} windows. Detectors trained on "
           f"{int(healthy_train.sum())} healthy windows from the training episodes; threshold = the score that 1% of "
-          "those healthy windows exceed. One run, seed 0. Regenerate with `python ml/eval_anomaly.py`.", "",
-          "| detector | precision | recall | false alarms / hour | fault episodes detected | median time to detect | p90 time to detect |",
-          "|---|---|---|---|---|---|---|"]
+          "those healthy windows exceed. ROC-AUC ignores the threshold and measures ranking only (Prometheus rules "
+          "are on/off, so they have none). One run, seed 0. Regenerate with `python ml/eval_anomaly.py`.", "",
+          "| detector | ROC-AUC | precision | recall | false alarms / hour | fault episodes detected | median time to detect | p90 time to detect |",
+          "|---|---|---|---|---|---|---|---|"]
     for name, r in results.items():
-        md.append(f"| {name} | {fmt(r['precision'], 'pct')} | {fmt(r['recall'], 'pct')} | {fmt(r['false_alarms_per_hour'], 'f1')} "
+        md.append(f"| {name} | {fmt(r['roc_auc'], 'auc')} | {fmt(r['precision'], 'pct')} | {fmt(r['recall'], 'pct')} | {fmt(r['false_alarms_per_hour'], 'f1')} "
                   f"| {r['detected_episodes']}/{r['fault_episodes']} | {fmt(r['ttd_median_s'], 's')} | {fmt(r['ttd_p90_s'], 's')} |")
     (out / "anomaly.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
