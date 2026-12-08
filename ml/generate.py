@@ -233,10 +233,10 @@ LOG_COUNTERS = {
 DEP_FAIL = re.compile(r"^(?:call to (\w+) failed|(\w+) returned 5\d\d)$")
 
 
-def read_logs(service: str, offset: int, start: float, end: float) -> list[dict]:
+def read_logs(service: str, offset: int, start: float, end: float, log_dir: Path | None = None) -> list[dict]:
     """JSON log lines of one service with a timestamp in [start, end], reading from a byte offset."""
     rows = []
-    with open(DATA.parent / "logs" / f"{service}.log", "rb") as f:
+    with open((log_dir or ROOT / "logs") / f"{service}.log", "rb") as f:
         f.seek(offset)
         for line in f:
             try:
@@ -265,12 +265,15 @@ def window_labels(ep: dict, window_end: float) -> dict:
     }
 
 
-def export_windows(ep: dict) -> pd.DataFrame:
-    """One row per window: telemetry columns '<service>__<name>', then label_* and meta_* columns."""
-    first_end = ep["rec_start"] + WINDOW_S
-    ends = [first_end + k * STRIDE_S for k in range(int((RECORD_S - WINDOW_S) / STRIDE_S) + 1)]
-    q_start, q_end = round(ends[0]), round(ends[-1])
-    ends = [q_start + k * STRIDE_S for k in range(len(ends))]  # the timestamps Prometheus evaluates at
+def telemetry_rows(q_start: int, n: int, log_offsets: dict[str, int], log_dir: Path | None = None) -> tuple[list[int], list[dict]]:
+    """Raw telemetry for n windows ending at q_start, q_start + 15, ... : what an SRE could see, nothing else.
+
+    Used both by the generator (to record training data) and by ml/live.py (to score the present), so
+    training and live prediction see exactly the same columns computed the same way.
+    Returns (window end timestamps, one dict of '<service>__<name>' columns per window).
+    """
+    ends = [q_start + k * STRIDE_S for k in range(n)]  # the timestamps Prometheus evaluates at
+    q_end = ends[-1]
     rows = [{} for _ in ends]
 
     for s in SERVICES:
@@ -286,13 +289,21 @@ def export_windows(ep: dict) -> pd.DataFrame:
                 for row, t in zip(rows, ends):
                     row[f"{s}__call_{tgt}_{outcome}_rps"] = series.get(t, 0.0)
 
-        logs = read_logs(s, ep["log_offsets"][s], q_start - WINDOW_S, q_end)
+        logs = read_logs(s, log_offsets[s], q_start - WINDOW_S, q_end, log_dir)
         for row, t in zip(rows, ends):
             in_win = [r for r in logs if t - WINDOW_S < r["ts"] <= t]
             for name, match in LOG_COUNTERS.items():
                 row[f"{s}__{name}"] = sum(1 for r in in_win if match(r))
             for tgt in DOWNSTREAM[s]:
                 row[f"{s}__log_dep_{tgt}_fail"] = sum(1 for r in in_win if (m := DEP_FAIL.match(str(r.get("msg", "")))) and tgt in m.groups())
+
+    return ends, rows
+
+
+def export_windows(ep: dict) -> pd.DataFrame:
+    """One row per window: telemetry columns '<service>__<name>', then label_* and meta_* columns."""
+    n = int((RECORD_S - WINDOW_S) / STRIDE_S) + 1
+    ends, rows = telemetry_rows(round(ep["rec_start"] + WINDOW_S), n, ep["log_offsets"])
 
     # Labels: only from the generator's record of what it injected and when.
     for k, (row, t) in enumerate(zip(rows, ends)):

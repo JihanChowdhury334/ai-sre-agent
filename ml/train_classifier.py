@@ -136,7 +136,10 @@ def main() -> int:
     w = load_windows(args.data)
     X = build_features(w)
     train, test = episode_split(w, seed=args.seed)
-    clf = RootCauseClassifier().fit(X[train], w[train])
+    # Use the class through its module name so the saved model can be loaded from other scripts
+    # (run as a script, this file is '__main__', and pickle would record that name).
+    import train_classifier
+    clf = train_classifier.RootCauseClassifier().fit(X[train], w[train])
     res = evaluate(clf, X[test], w[test])
     n_eps = w.groupby("meta_episode").ngroups
     res["data"] = {"episodes": n_eps, "windows": len(w), "train_windows": int(train.sum()), "test_windows": int(test.sum()),

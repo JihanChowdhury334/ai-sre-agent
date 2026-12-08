@@ -18,6 +18,7 @@ import json
 import sys
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -101,6 +102,9 @@ def main() -> int:
     for det in (IsolationForestDetector(), AutoencoderDetector()):
         det.fit(X[healthy_train])
         results[det.name] = detection_metrics(wt, det.flag(X[test]), det.score(X[test]))
+    # The autoencoder is the detector the hybrid router uses (ml/predict.py).
+    (ROOT / "models").mkdir(exist_ok=True)
+    joblib.dump(det, ROOT / "models" / "detector.joblib")
     results["Prometheus alert rules"] = detection_metrics(wt, prometheus_flags(w)[test])
 
     out = ROOT / "results" / "ml"
