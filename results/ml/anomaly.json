@@ -1,38 +1,38 @@
 {
  "Isolation Forest": {
-  "roc_auc": 0.9793178519593614,
-  "precision": null,
-  "recall": 0.0,
+  "roc_auc": 0.9213106823214186,
+  "precision": 1.0,
+  "recall": 0.34080717488789236,
   "false_alarms": 0,
-  "healthy_hours": 0.22083333333333333,
+  "healthy_hours": 2.0083333333333333,
   "false_alarms_per_hour": 0.0,
-  "fault_episodes": 8,
-  "detected_episodes": 0,
-  "ttd_median_s": null,
-  "ttd_p90_s": null
+  "fault_episodes": 70,
+  "detected_episodes": 29,
+  "ttd_median_s": 17.029606580734253,
+  "ttd_p90_s": 29.59758839607239
  },
  "Autoencoder": {
-  "roc_auc": 0.9970972423802612,
-  "precision": 0.8813559322033898,
-  "recall": 1.0,
-  "false_alarms": 7,
-  "healthy_hours": 0.22083333333333333,
-  "false_alarms_per_hour": 31.69811320754717,
-  "fault_episodes": 8,
-  "detected_episodes": 8,
-  "ttd_median_s": 6.113226532936096,
-  "ttd_p90_s": 12.39751455783844
+  "roc_auc": 0.9906266862661184,
+  "precision": 0.9759036144578314,
+  "recall": 0.9080717488789237,
+  "false_alarms": 10,
+  "healthy_hours": 2.0083333333333333,
+  "false_alarms_per_hour": 4.979253112033195,
+  "fault_episodes": 70,
+  "detected_episodes": 70,
+  "ttd_median_s": 10.65993082523346,
+  "ttd_p90_s": 18.055740118026733
  },
  "Prometheus alert rules": {
   "roc_auc": null,
   "precision": 1.0,
-  "recall": 0.6346153846153846,
+  "recall": 0.8094170403587444,
   "false_alarms": 0,
-  "healthy_hours": 0.22083333333333333,
+  "healthy_hours": 2.0083333333333333,
   "false_alarms_per_hour": 0.0,
-  "fault_episodes": 8,
-  "detected_episodes": 7,
-  "ttd_median_s": 27.548907041549683,
-  "ttd_p90_s": 65.19820151329043
+  "fault_episodes": 70,
+  "detected_episodes": 65,
+  "ttd_median_s": 26.79939031600952,
+  "ttd_p90_s": 40.203832149505615
  }
 }
