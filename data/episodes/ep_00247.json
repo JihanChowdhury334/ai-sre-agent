@@ -1,0 +1,29 @@
+{
+ "episode": 247,
+ "seed": 7,
+ "fault": "slow_db",
+ "target": "postgres",
+ "params": {
+  "delay_s": 0.22
+ },
+ "intensity": 0.197,
+ "fault_at_s": 52,
+ "decoys": [],
+ "traffic": {
+  "base_rps": 25.6,
+  "drift": 0.11,
+  "period_s": 120,
+  "phase": 3.88,
+  "noise": 0.17,
+  "noise_seed": 419089
+ },
+ "rec_start": 1796813117.1843002,
+ "rec_end": 1796813297.1843002,
+ "fault_at": 1796813169.2239532,
+ "decoy_deploy_at": null,
+ "log_offsets": {
+  "users": 6532210,
+  "orders": 16182105,
+  "payments": 5280343
+ }
+}

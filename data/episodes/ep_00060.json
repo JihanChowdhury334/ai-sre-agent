@@ -1,0 +1,27 @@
+{
+ "episode": 60,
+ "seed": 7,
+ "fault": "db_conn_leak",
+ "target": "orders",
+ "params": {},
+ "intensity": null,
+ "fault_at_s": 81,
+ "decoys": [],
+ "traffic": {
+  "base_rps": 20.6,
+  "drift": 0.05,
+  "period_s": 180,
+  "phase": 1.67,
+  "noise": 0.11,
+  "noise_seed": 474603
+ },
+ "rec_start": 1796773254.9522588,
+ "rec_end": 1796773434.9522588,
+ "fault_at": 1796773335.96956,
+ "decoy_deploy_at": null,
+ "log_offsets": {
+  "users": 1607498,
+  "orders": 3369268,
+  "payments": 1730785
+ }
+}

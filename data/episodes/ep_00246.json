@@ -1,0 +1,29 @@
+{
+ "episode": 246,
+ "seed": 7,
+ "fault": "memory_leak",
+ "target": "orders",
+ "params": {
+  "chunk_mb": 2.11
+ },
+ "intensity": 0.83,
+ "fault_at_s": 63,
+ "decoys": [],
+ "traffic": {
+  "base_rps": 19.1,
+  "drift": 0.04,
+  "period_s": 90,
+  "phase": 0.9,
+  "noise": 0.15,
+  "noise_seed": 280
+ },
+ "rec_start": 1796812904.1094,
+ "rec_end": 1796813084.1094,
+ "fault_at": 1796812967.1174319,
+ "decoy_deploy_at": null,
+ "log_offsets": {
+  "users": 6532210,
+  "orders": 16182105,
+  "payments": 5280343
+ }
+}

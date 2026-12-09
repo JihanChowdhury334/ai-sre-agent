@@ -1,0 +1,27 @@
+{
+ "episode": 186,
+ "seed": 7,
+ "fault": "unavailable",
+ "target": "payments",
+ "params": {},
+ "intensity": null,
+ "fault_at_s": 46,
+ "decoys": [],
+ "traffic": {
+  "base_rps": 12.5,
+  "drift": 0.14,
+  "period_s": 180,
+  "phase": 2.17,
+  "noise": 0.11,
+  "noise_seed": 828641
+ },
+ "rec_start": 1796800122.7656581,
+ "rec_end": 1796800302.7656581,
+ "fault_at": 1796800168.7751632,
+ "decoy_deploy_at": null,
+ "log_offsets": {
+  "users": 4944423,
+  "orders": 11755954,
+  "payments": 4075042
+ }
+}

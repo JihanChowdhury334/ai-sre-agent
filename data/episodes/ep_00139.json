@@ -1,0 +1,37 @@
+{
+ "episode": 139,
+ "seed": 7,
+ "fault": "bad_deploy",
+ "target": "users",
+ "params": {
+  "error_rate": 0.41,
+  "version": "v1.5.4"
+ },
+ "intensity": 0.633,
+ "fault_at_s": 62,
+ "decoys": [
+  {
+   "kind": "deploy",
+   "service": "orders",
+   "at_s": 142,
+   "version": "v1.8.3"
+  }
+ ],
+ "traffic": {
+  "base_rps": 10.5,
+  "drift": 0.18,
+  "period_s": 60,
+  "phase": 0.82,
+  "noise": 0.09,
+  "noise_seed": 265662
+ },
+ "rec_start": 1796790112.613881,
+ "rec_end": 1796790292.613881,
+ "fault_at": 1796790174.6223342,
+ "decoy_deploy_at": 1796790254.6365204,
+ "log_offsets": {
+  "users": 4099386,
+  "orders": 9712477,
+  "payments": 3543136
+ }
+}

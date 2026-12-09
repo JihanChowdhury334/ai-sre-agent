@@ -1,0 +1,27 @@
+{
+ "episode": 133,
+ "seed": 7,
+ "fault": null,
+ "target": null,
+ "params": {},
+ "intensity": null,
+ "fault_at_s": null,
+ "decoys": [],
+ "traffic": {
+  "base_rps": 10.6,
+  "drift": 0.21,
+  "period_s": 180,
+  "phase": 3.56,
+  "noise": 0.19,
+  "noise_seed": 931311
+ },
+ "rec_start": 1796788834.4339635,
+ "rec_end": 1796789014.4339635,
+ "fault_at": null,
+ "decoy_deploy_at": null,
+ "log_offsets": {
+  "users": 4099386,
+  "orders": 9491205,
+  "payments": 3543021
+ }
+}

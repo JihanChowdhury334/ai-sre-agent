@@ -1,0 +1,34 @@
+{
+ "episode": 59,
+ "seed": 7,
+ "fault": null,
+ "target": null,
+ "params": {},
+ "intensity": null,
+ "fault_at_s": null,
+ "decoys": [
+  {
+   "kind": "deploy",
+   "service": "orders",
+   "at_s": 54,
+   "version": "v1.6.1"
+  }
+ ],
+ "traffic": {
+  "base_rps": 20.7,
+  "drift": 0.22,
+  "period_s": 180,
+  "phase": 3.96,
+  "noise": 0.13,
+  "noise_seed": 3501
+ },
+ "rec_start": 1796773041.839631,
+ "rec_end": 1796773221.839631,
+ "fault_at": null,
+ "decoy_deploy_at": 1796773095.8594608,
+ "log_offsets": {
+  "users": 1607498,
+  "orders": 3369155,
+  "payments": 1730785
+ }
+}

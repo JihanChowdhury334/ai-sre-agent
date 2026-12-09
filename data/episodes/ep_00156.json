@@ -1,0 +1,29 @@
+{
+ "episode": 156,
+ "seed": 7,
+ "fault": "cpu_hog",
+ "target": "payments",
+ "params": {
+  "burn_ms": 58
+ },
+ "intensity": 0.688,
+ "fault_at_s": 107,
+ "decoys": [],
+ "traffic": {
+  "base_rps": 13.9,
+  "drift": 0.21,
+  "period_s": 60,
+  "phase": 5.19,
+  "noise": 0.18,
+  "noise_seed": 361134
+ },
+ "rec_start": 1796793733.3443928,
+ "rec_end": 1796793913.3443928,
+ "fault_at": 1796793840.3535872,
+ "decoy_deploy_at": null,
+ "log_offsets": {
+  "users": 4330899,
+  "orders": 10249003,
+  "payments": 3779885
+ }
+}
