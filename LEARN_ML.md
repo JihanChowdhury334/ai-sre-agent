@@ -85,6 +85,18 @@ How to read it: high ROC-AUC with low recall means the model ranks well but the 
 place. That happened with Isolation Forest on the first 30 episodes: a few odd healthy windows set the
 threshold, because with ~100 healthy windows the "top 1%" is basically the single highest score.
 
+**Results on 300 episodes** (89 held-out episodes, one run, `results/ml/anomaly.md`):
+
+| detector | ROC-AUC | precision | recall | false alarms / hour | fault episodes caught | median time to detect |
+|---|---|---|---|---|---|---|
+| Isolation Forest | 0.921 | 100% | 34.1% | 0 | 29/70 | 17 s |
+| Autoencoder | 0.991 | 97.6% | 90.8% | 5.0 | 70/70 | 11 s |
+| Prometheus alert rules | - | 100% | 80.9% | 0 | 65/70 | 27 s |
+
+The autoencoder catches every fault episode and is faster than the alert rules, but it pays for that with 5
+false alarms an hour; the rules have none. Isolation Forest still ranks well (AUC 0.92) but its threshold is
+too strict. In a real setup you would page on the rules and use the autoencoder as an early hint.
+
 ## 4. Root cause: which service, what fault? (`ml/train_classifier.py`)
 
 Two **XGBoost** models on the same features: one predicts the service (users, orders, payments, postgres,
@@ -106,6 +118,11 @@ explain single predictions; gain is enough to check that the model uses sensible
 
 The saved model is refit on all episodes after it has been evaluated on the held-out episodes.
 
+**Results on 300 episodes** (211 train / 89 test episodes, one run, `results/ml/classifier.md`): service
+97.9% (macro-F1 0.979), fault type 98.2% (0.981); both right on 96.2% of incident windows. The most common
+mistakes: early windows of a memory leak or bad deploy called "none" (the fault has barely started), and
+healthy windows called service_down.
+
 ## 5. Leakage and the episode split (`ml/splits.py`)
 
 **Label leakage** is any way the answer reaches the model's input. Here: the models and the agent never read
@@ -121,13 +138,16 @@ both sides.
 ## 6. Unseen fault types (`ml/eval_unseen.py`)
 
 Leave one fault type out of training, then show the model that fault. It cannot name it (no such class), so
-the best it can do is be **unsure**. On the first 31 episodes it was mostly **confidently wrong**, often saying
-"nothing is wrong" with high confidence. That is a property of classifiers: probabilities are spread over the
+the best it can do is be **unsure**. On 300 episodes it is mostly **confidently wrong**: at a 0.8 threshold,
+81-100% of the windows of each unseen fault get a wrong answer with high confidence, often "nothing is wrong"
+(`results/ml/unseen.md`). That is a property of classifiers: probabilities are spread over the
 known classes only, and trees extrapolate flat.
 
 The fix is in the router, not the classifier: if the **anomaly detector** says something is wrong but the
 classifier says "none", the incident goes to the LLM agent. That catches the "confident none" case. A confident
-*wrong fault name* is not caught by this, which is why every fix still needs human approval. Other ways to make a
+*wrong fault name* is not caught by this, which is why every fix still needs human approval. With the router,
+an unseen CPU hog or memory leak goes to the LLM every time, but 96% of unseen connection-leak windows and
+79% of unseen slow-database windows still get a wrong ML answer. Other ways to make a
 model say "I don't know": conformal prediction, ensembles that disagree, or an out-of-distribution score.
 
 ## 7. The hybrid router (`ml/predict.py`, `agent/sre_agent/ml_agent.py`, `eval/hybrid_report.py`)
@@ -145,6 +165,12 @@ only, hybrid. Reported: root-cause accuracy, fully correct, unsafe actions, mean
 LLM and LLM calls per 100 incidents, tokens per 100 incidents. The **accuracy vs threshold** curve is computed
 by taking, for each scenario, the ML-only answer when the router would trust it and the LLM-only result
 otherwise; one real hybrid run checks that this matches.
+
+**Results** (one run per agent, `results/hybrid/REPORT.md`): baseline 33/37, ML only 26/37, LLM only 28/37,
+hybrid 37/37 with 35% of incidents sent to the LLM and a third of the LLM-only tokens. The curve built from the
+separate ML and LLM runs gives 35/37 at 0.8, and the live model gave the same answer in both of its runs on only
+28/37 scenarios, so the honest summary is "the hybrid beat each of its parts and matched or beat the baseline
+on this run", not "100%".
 
 The trade-off the threshold controls: a low threshold trusts the ML more (fast, cheap, but its mistakes go
 through); a high threshold sends more to the LLM (slower, costs tokens, better on unusual incidents).

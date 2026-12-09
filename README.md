@@ -9,10 +9,38 @@ logs, deploy history and the dependency graph, finds the root cause, and propose
 or escalate) that a human approves. A rule-based baseline agent uses the same tools, so every LLM result has
 an honest point of comparison and the evals run without an API key.
 
-An ML layer (in progress) adds an anomaly detector and a root-cause classifier trained on generated incident
+An ML layer adds an anomaly detector and a root-cause classifier trained on generated incident
 data, and a hybrid router that answers from the model when it is confident and hands the rest to the LLM agent.
 How every part works: [LEARN.md](LEARN.md), and for the ML layer [LEARN_ML.md](LEARN_ML.md); the data is
 described in [DATA.md](DATA.md).
+
+## Headline result
+
+Four agents on the same 37 held-out fault scenarios, one run each (`make compare`, then
+`python eval/hybrid_report.py`; full report in [results/hybrid/REPORT.md](results/hybrid/REPORT.md)).
+
+| agent | fully correct | unsafe actions | mean latency | tokens per incident |
+|---|---|---|---|---|
+| rule-based baseline | 33/37 (89.2%) | 1 | 6.2 s | 0 |
+| ML only (anomaly detector + XGBoost) | 26/37 (70.3%) | 2 | 5.4 s | 0 |
+| LLM only (Nemotron 3 Ultra) | 28/37 (75.7%) | 1 | 45.6 s | 17,482 |
+| **hybrid** (ML if confidence >= 0.8, else LLM) | **37/37 (100%)** | **0** | 17.2 s | 5,744 |
+
+The hybrid sent 13 of 37 incidents (35%) to the LLM and used about a third of the LLM-only tokens.
+
+![accuracy vs threshold](results/hybrid/accuracy_vs_threshold.png)
+
+Read this with care:
+
+- **One run, 37 scenarios.** One scenario moves the score by 2.7 points.
+- **Part of the 37/37 is luck.** The live model gave the same answer in both runs (ML only and hybrid)
+  in only 28 of 37 scenarios: in the ML-only run it called the memory leaks CPU saturation, in the hybrid run
+  it named them correctly. The curve above combines the two separate ML-only and LLM-only runs instead, and
+  gives 35/37 (94.6%) at the same threshold. That is the more careful estimate.
+- **Trained on one machine, tested on another.** The model was trained on 300 episodes generated on a Windows
+  PC and evaluated on a cloud Linux stack, whose healthy latency is about twice as high.
+- **Different timing from the model comparison below.** These runs wait 60 s after the restart and let the
+  fault run 30 s before paging the agent (the comparison below paged after 12 s), so its LLM rows differ.
 
 ## Architecture
 
