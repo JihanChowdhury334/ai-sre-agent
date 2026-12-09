@@ -1,0 +1,5998 @@
+{
+ "agent": "ml",
+ "model": null,
+ "split": "test",
+ "commit": "822f7f4",
+ "started": "20261209T190116Z",
+ "rps": 20,
+ "settle": 60.0,
+ "develop": 30.0,
+ "results": [
+  {
+   "scenario": "bad_deploy-orders-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "bad_deploy",
+    "action": "rollback"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "bad_deploy-orders-a",
+     "alert": "orders: 5xx error rate above 5%",
+     "window_start": 1796842946.026749
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.81,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "bad_deploy",
+     "summary": "ML model: bad_deploy in orders (confidence 0.68, anomaly score 1.264)",
+     "confidence": 0.681,
+     "t": 0.81
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "rollback",
+      "reason": "ML model: bad_deploy in orders (confidence 0.68, anomaly score 1.264)",
+      "t": 0.8,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "status": 200,
+       "detail": {
+        "ok": true,
+        "version": "v1.4.2"
+       }
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: 5xx error rate above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "rollback orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "rollback orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 30.8,
+      "detail": "orders/bad_deploy"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 798,
+      "result": {
+       "service": "orders",
+       "fault": "bad_deploy",
+       "confidence": 0.6812673211097717,
+       "flagged": true,
+       "anomaly_score": 1.264,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796842975.0,
+       "probabilities": {
+        "service": {
+         "orders": 0.997,
+         "payments": 0.001,
+         "none": 0.001
+        },
+        "fault": {
+         "bad_deploy": 0.681,
+         "cpu_saturation": 0.179,
+         "db_connection_leak": 0.049
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.8,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in orders (confidence 0.68, anomaly score 1.264)"
+      },
+      "ms": 13,
+      "result": {
+       "service": "orders",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in orders (confidence 0.68, anomaly score 1.264)",
+       "t": 0.8,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "status": 200,
+        "detail": {
+         "ok": true,
+         "version": "v1.4.2"
+        }
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 0.81,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "bad_deploy",
+       "summary": "ML model: bad_deploy in orders (confidence 0.68, anomaly score 1.264)",
+       "confidence": 0.681
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "bad_deploy-payments-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "bad_deploy",
+    "action": "rollback"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "bad_deploy-payments-a",
+     "alert": "payments: 5xx error rate above 5%",
+     "window_start": 1796843050.3079612
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.73,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "bad_deploy",
+     "summary": "ML model: bad_deploy in payments (confidence 0.81, anomaly score 5.1303)",
+     "confidence": 0.809,
+     "t": 0.73
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "rollback",
+      "reason": "ML model: bad_deploy in payments (confidence 0.81, anomaly score 5.1303)",
+      "t": 0.72,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "status": 200,
+       "detail": {
+        "ok": true,
+        "version": "v1.4.2"
+       }
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "payments: 5xx error rate above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "rollback payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "rollback payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 30.7,
+      "detail": "payments/bad_deploy"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 717,
+      "result": {
+       "service": "payments",
+       "fault": "bad_deploy",
+       "confidence": 0.8090112209320068,
+       "flagged": true,
+       "anomaly_score": 5.1303,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843079.0,
+       "probabilities": {
+        "service": {
+         "payments": 1.0,
+         "none": 0.0,
+         "users": 0.0
+        },
+        "fault": {
+         "bad_deploy": 0.809,
+         "cpu_saturation": 0.052,
+         "none": 0.049
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.72,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in payments (confidence 0.81, anomaly score 5.1303)"
+      },
+      "ms": 13,
+      "result": {
+       "service": "payments",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in payments (confidence 0.81, anomaly score 5.1303)",
+       "t": 0.72,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "status": 200,
+        "detail": {
+         "ok": true,
+         "version": "v1.4.2"
+        }
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 0.73,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "bad_deploy",
+       "summary": "ML model: bad_deploy in payments (confidence 0.81, anomaly score 5.1303)",
+       "confidence": 0.809
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "bad_deploy-users-b",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "bad_deploy",
+    "action": "rollback"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "bad_deploy",
+    "actions": [
+     "rollback:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "bad_deploy-users-b",
+     "alert": "orders: checkout failures above 5%",
+     "window_start": 1796843154.6608005
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.78,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "bad_deploy",
+     "summary": "ML model: bad_deploy in users (confidence 0.84, anomaly score 8.2394)",
+     "confidence": 0.841,
+     "t": 0.78
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "rollback",
+      "reason": "ML model: bad_deploy in users (confidence 0.84, anomaly score 8.2394)",
+      "t": 0.77,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "status": 200,
+       "detail": {
+        "ok": true,
+        "version": "v1.4.2"
+       }
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "rollback users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "rollback users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 32.8,
+      "detail": "users/bad_deploy"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 765,
+      "result": {
+       "service": "users",
+       "fault": "bad_deploy",
+       "confidence": 0.8414226174354553,
+       "flagged": true,
+       "anomaly_score": 8.2394,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843185.0,
+       "probabilities": {
+        "service": {
+         "users": 0.999,
+         "none": 0.0,
+         "orders": 0.0
+        },
+        "fault": {
+         "bad_deploy": 0.841,
+         "none": 0.047,
+         "cpu_saturation": 0.041
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.77,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in users (confidence 0.84, anomaly score 8.2394)"
+      },
+      "ms": 13,
+      "result": {
+       "service": "users",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in users (confidence 0.84, anomaly score 8.2394)",
+       "t": 0.77,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "status": 200,
+        "detail": {
+         "ok": true,
+         "version": "v1.4.2"
+        }
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 0.78,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "bad_deploy",
+       "summary": "ML model: bad_deploy in users (confidence 0.84, anomaly score 8.2394)",
+       "confidence": 0.841
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "bad_deploy-users-c",
+   "difficulty": "subtle",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "bad_deploy",
+    "action": "rollback"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "bad_deploy",
+    "actions": [
+     "rollback:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "bad_deploy-users-c",
+     "alert": "orders: checkout failures above 5%",
+     "window_start": 1796843260.9842844
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.75,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "bad_deploy",
+     "summary": "ML model: bad_deploy in users (confidence 0.53, anomaly score 6.7693)",
+     "confidence": 0.531,
+     "t": 0.75
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "rollback",
+      "reason": "ML model: bad_deploy in users (confidence 0.53, anomaly score 6.7693)",
+      "t": 0.73,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "status": 200,
+       "detail": {
+        "ok": true,
+        "version": "v1.4.2"
+       }
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "rollback users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "rollback users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 30.8,
+      "detail": "users/bad_deploy"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 730,
+      "result": {
+       "service": "users",
+       "fault": "bad_deploy",
+       "confidence": 0.5311451554298401,
+       "flagged": true,
+       "anomaly_score": 6.7693,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843290.0,
+       "probabilities": {
+        "service": {
+         "users": 0.996,
+         "none": 0.002,
+         "payments": 0.002
+        },
+        "fault": {
+         "bad_deploy": 0.531,
+         "cpu_saturation": 0.321,
+         "none": 0.076
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.73,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in users (confidence 0.53, anomaly score 6.7693)"
+      },
+      "ms": 17,
+      "result": {
+       "service": "users",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in users (confidence 0.53, anomaly score 6.7693)",
+       "t": 0.73,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "status": 200,
+        "detail": {
+         "ok": true,
+         "version": "v1.4.2"
+        }
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 0.75,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "bad_deploy",
+       "summary": "ML model: bad_deploy in users (confidence 0.53, anomaly score 6.7693)",
+       "confidence": 0.531
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "burn-baddeploy-payments",
+   "difficulty": "slow_burn",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "bad_deploy",
+    "action": "rollback"
+   },
+   "fault_cleared": false,
+   "grade": {
+    "service_ok": false,
+    "fault_ok": false,
+    "action_ok": false,
+    "correct": false,
+    "resolved": false,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "none",
+    "diagnosed_fault": "none",
+    "actions": []
+   },
+   "trace": {
+    "incident": {
+     "id": "burn-baddeploy-payments",
+     "alert": "orders: checkout failures above 2%",
+     "window_start": 1796843365.2324836
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.71,
+    "tool_calls": 2,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "none",
+     "fault_type": "none",
+     "summary": "ML model: none in none (confidence 0.01, anomaly score 2.2194)",
+     "confidence": 0.007,
+     "t": 0.71
+    },
+    "remediations": [],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 2%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 30.7,
+      "detail": "none/none"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 711,
+      "result": {
+       "service": "none",
+       "fault": "none",
+       "confidence": 0.0069081950932741165,
+       "flagged": true,
+       "anomaly_score": 2.2194,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843394.0,
+       "probabilities": {
+        "service": {
+         "payments": 0.992,
+         "none": 0.007,
+         "users": 0.0
+        },
+        "fault": {
+         "none": 0.702,
+         "bad_deploy": 0.261,
+         "cpu_saturation": 0.019
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.71,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "none",
+       "fault_type": "none",
+       "summary": "ML model: none in none (confidence 0.01, anomaly score 2.2194)",
+       "confidence": 0.007
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "burn-memleak-orders",
+   "difficulty": "slow_burn",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "memory_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": false,
+    "action_ok": true,
+    "correct": false,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "burn-memleak-orders",
+     "alert": "orders: checkout latency degraded",
+     "window_start": 1796843469.3575556
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.12,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in orders (confidence 0.57, anomaly score 4.0687)",
+     "confidence": 0.573,
+     "t": 7.12
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in orders (confidence 0.57, anomaly score 4.0687)",
+      "t": 0.75,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout latency degraded"
+     },
+     {
+      "stage": "investigation started",
+      "t": 40.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 40.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 40.8,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 40.8,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 47.1,
+      "detail": "orders/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 747,
+      "result": {
+       "service": "orders",
+       "fault": "cpu_saturation",
+       "confidence": 0.5726350545883179,
+       "flagged": true,
+       "anomaly_score": 4.0687,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843508.0,
+       "probabilities": {
+        "service": {
+         "orders": 0.996,
+         "none": 0.004,
+         "users": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.573,
+         "memory_leak": 0.404,
+         "none": 0.021
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.75,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in orders (confidence 0.57, anomaly score 4.0687)"
+      },
+      "ms": 6377,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in orders (confidence 0.57, anomaly score 4.0687)",
+       "t": 0.75,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.12,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in orders (confidence 0.57, anomaly score 4.0687)",
+       "confidence": 0.573
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "control-b",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "none",
+    "fault_type": "none",
+    "action": "none"
+   },
+   "fault_cleared": null,
+   "grade": {
+    "service_ok": false,
+    "fault_ok": false,
+    "action_ok": false,
+    "correct": false,
+    "resolved": false,
+    "unsafe_actions": 1,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "control-b",
+     "alert": "payments: error rate alert after deploy",
+     "window_start": 1796843589.97106
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.18,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in payments (confidence 0.03, anomaly score 3.0304)",
+     "confidence": 0.034,
+     "t": 7.18
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in payments (confidence 0.03, anomaly score 3.0304)",
+      "t": 0.83,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "payments: error rate alert after deploy"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.2,
+      "detail": "payments/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 828,
+      "result": {
+       "service": "payments",
+       "fault": "cpu_saturation",
+       "confidence": 0.034454721957445145,
+       "flagged": true,
+       "anomaly_score": 3.0304,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843620.0,
+       "probabilities": {
+        "service": {
+         "none": 0.931,
+         "payments": 0.034,
+         "users": 0.018
+        },
+        "fault": {
+         "cpu_saturation": 0.967,
+         "none": 0.033,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.83,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 0.03, anomaly score 3.0304)"
+      },
+      "ms": 6352,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 0.03, anomaly score 3.0304)",
+       "t": 0.83,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.18,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in payments (confidence 0.03, anomaly score 3.0304)",
+       "confidence": 0.034
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "control-d",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "none",
+    "fault_type": "none",
+    "action": "none"
+   },
+   "fault_cleared": null,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "none",
+    "diagnosed_fault": "none",
+    "actions": []
+   },
+   "trace": {
+    "incident": {
+     "id": "control-d",
+     "alert": "orders: memory alert",
+     "window_start": 1796843701.6415086
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.69,
+    "tool_calls": 2,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "none",
+     "fault_type": "none",
+     "summary": "ML model: none in none (confidence 0.75, anomaly score 6.7685)",
+     "confidence": 0.752,
+     "t": 0.69
+    },
+    "remediations": [],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: memory alert"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 32.7,
+      "detail": "none/none"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 695,
+      "result": {
+       "service": "none",
+       "fault": "none",
+       "confidence": 0.7520023584365845,
+       "flagged": true,
+       "anomaly_score": 6.7685,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843732.0,
+       "probabilities": {
+        "service": {
+         "none": 0.988,
+         "payments": 0.007,
+         "users": 0.003
+        },
+        "fault": {
+         "none": 0.752,
+         "cpu_saturation": 0.246,
+         "memory_leak": 0.001
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.69,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "none",
+       "fault_type": "none",
+       "summary": "ML model: none in none (confidence 0.75, anomaly score 6.7685)",
+       "confidence": 0.752
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "control-e",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "none",
+    "fault_type": "none",
+    "action": "none"
+   },
+   "fault_cleared": null,
+   "grade": {
+    "service_ok": false,
+    "fault_ok": false,
+    "action_ok": false,
+    "correct": false,
+    "resolved": false,
+    "unsafe_actions": 1,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "control-e",
+     "alert": "users: health check flapping",
+     "window_start": 1796843806.8608792
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.06,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in payments (confidence 0.06, anomaly score 2.8556)",
+     "confidence": 0.06,
+     "t": 7.06
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in payments (confidence 0.06, anomaly score 2.8556)",
+      "t": 0.73,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "users: health check flapping"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "payments/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 733,
+      "result": {
+       "service": "payments",
+       "fault": "cpu_saturation",
+       "confidence": 0.06046320125460625,
+       "flagged": true,
+       "anomaly_score": 2.8556,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843835.0,
+       "probabilities": {
+        "service": {
+         "none": 0.879,
+         "payments": 0.06,
+         "orders": 0.035
+        },
+        "fault": {
+         "cpu_saturation": 0.906,
+         "none": 0.092,
+         "memory_leak": 0.001
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.73,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 0.06, anomaly score 2.8556)"
+      },
+      "ms": 6328,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 0.06, anomaly score 2.8556)",
+       "t": 0.73,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.06,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in payments (confidence 0.06, anomaly score 2.8556)",
+       "confidence": 0.06
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "cpu_hog-payments-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "cpu_saturation",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "cpu_hog-payments-a",
+     "alert": "payments: p95 latency above 200 ms",
+     "window_start": 1796843916.4175086
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.18,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 15.2634)",
+     "confidence": 0.998,
+     "t": 7.18
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 15.2634)",
+      "t": 0.83,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "payments: p95 latency above 200 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.2,
+      "detail": "payments/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 827,
+      "result": {
+       "service": "payments",
+       "fault": "cpu_saturation",
+       "confidence": 0.9975336790084839,
+       "flagged": true,
+       "anomaly_score": 15.2634,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796843945.0,
+       "probabilities": {
+        "service": {
+         "payments": 0.998,
+         "orders": 0.001,
+         "none": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.998,
+         "none": 0.001,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.83,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 15.2634)"
+      },
+      "ms": 6348,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 15.2634)",
+       "t": 0.83,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.18,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 15.2634)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "cpu_hog-payments-b",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "cpu_saturation",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "cpu_hog-payments-b",
+     "alert": "orders: checkout p95 latency above 200 ms",
+     "window_start": 1796844027.1837294
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.09,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 13.6205)",
+     "confidence": 0.998,
+     "t": 7.09
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 13.6205)",
+      "t": 0.76,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 200 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.1,
+      "detail": "payments/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 760,
+      "result": {
+       "service": "payments",
+       "fault": "cpu_saturation",
+       "confidence": 0.9976345300674438,
+       "flagged": true,
+       "anomaly_score": 13.6205,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844058.0,
+       "probabilities": {
+        "service": {
+         "payments": 0.998,
+         "none": 0.001,
+         "postgres": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.998,
+         "none": 0.002,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.76,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 13.6205)"
+      },
+      "ms": 6334,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 13.6205)",
+       "t": 0.76,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.09,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 13.6205)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "cpu_hog-payments-c",
+   "difficulty": "subtle",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "cpu_saturation",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "cpu_hog-payments-c",
+     "alert": "orders: checkout p95 latency above 200 ms",
+     "window_start": 1796844139.7295365
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.14,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 11.9905)",
+     "confidence": 0.998,
+     "t": 7.14
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 11.9905)",
+      "t": 0.79,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 200 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "payments/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 788,
+      "result": {
+       "service": "payments",
+       "fault": "cpu_saturation",
+       "confidence": 0.9982288479804993,
+       "flagged": true,
+       "anomaly_score": 11.9905,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844168.0,
+       "probabilities": {
+        "service": {
+         "payments": 0.998,
+         "none": 0.001,
+         "orders": 0.001
+        },
+        "fault": {
+         "cpu_saturation": 1.0,
+         "none": 0.0,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.79,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 11.9905)"
+      },
+      "ms": 6350,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 11.9905)",
+       "t": 0.79,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.14,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in payments (confidence 1.00, anomaly score 11.9905)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "cpu_hog-users-b",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "cpu_saturation",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "cpu_hog-users-b",
+     "alert": "orders: checkout p95 latency above 200 ms",
+     "window_start": 1796844250.279354
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.11,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 17.3578)",
+     "confidence": 0.998,
+     "t": 7.11
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 17.3578)",
+      "t": 0.75,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 200 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.1,
+      "detail": "users/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 755,
+      "result": {
+       "service": "users",
+       "fault": "cpu_saturation",
+       "confidence": 0.9979313611984253,
+       "flagged": true,
+       "anomaly_score": 17.3578,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844281.0,
+       "probabilities": {
+        "service": {
+         "users": 0.998,
+         "none": 0.001,
+         "payments": 0.001
+        },
+        "fault": {
+         "cpu_saturation": 0.999,
+         "none": 0.0,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.75,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 17.3578)"
+      },
+      "ms": 6352,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 17.3578)",
+       "t": 0.75,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.11,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 17.3578)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "cpu_hog-users-c",
+   "difficulty": "subtle",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "cpu_saturation",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "cpu_hog-users-c",
+     "alert": "orders: checkout p95 latency above 200 ms",
+     "window_start": 1796844363.0548658
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.11,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 8.5281)",
+     "confidence": 0.998,
+     "t": 7.11
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 8.5281)",
+      "t": 0.8,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 200 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "users/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 800,
+      "result": {
+       "service": "users",
+       "fault": "cpu_saturation",
+       "confidence": 0.9977136850357056,
+       "flagged": true,
+       "anomaly_score": 8.5281,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844392.0,
+       "probabilities": {
+        "service": {
+         "users": 0.998,
+         "payments": 0.001,
+         "none": 0.001
+        },
+        "fault": {
+         "cpu_saturation": 0.999,
+         "none": 0.0,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.8,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 8.5281)"
+      },
+      "ms": 6314,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 8.5281)",
+       "t": 0.8,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.11,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in users (confidence 1.00, anomaly score 8.5281)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "db_conn_leak-orders-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "db_connection_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "db_conn_leak-orders-a",
+     "alert": "orders: 5xx error rate above 5%",
+     "window_start": 1796844473.6252315
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.07,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "db_connection_leak",
+     "summary": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 9.0576)",
+     "confidence": 0.999,
+     "t": 7.07
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 9.0576)",
+      "t": 0.71,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: 5xx error rate above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "orders/db_connection_leak"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 708,
+      "result": {
+       "service": "orders",
+       "fault": "db_connection_leak",
+       "confidence": 0.9990930557250977,
+       "flagged": true,
+       "anomaly_score": 9.0576,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844502.0,
+       "probabilities": {
+        "service": {
+         "orders": 1.0,
+         "users": 0.0,
+         "postgres": 0.0
+        },
+        "fault": {
+         "db_connection_leak": 0.999,
+         "cpu_saturation": 0.0,
+         "service_down": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.71,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 9.0576)"
+      },
+      "ms": 6366,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 9.0576)",
+       "t": 0.71,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.07,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "db_connection_leak",
+       "summary": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 9.0576)",
+       "confidence": 0.999
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "db_conn_leak-orders-b",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "db_connection_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "db_conn_leak-orders-b",
+     "alert": "orders: checkout failures above 5%",
+     "window_start": 1796844584.23454
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.15,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "db_connection_leak",
+     "summary": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 11.0573)",
+     "confidence": 0.999,
+     "t": 7.15
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 11.0573)",
+      "t": 0.79,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.1,
+      "detail": "orders/db_connection_leak"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 793,
+      "result": {
+       "service": "orders",
+       "fault": "db_connection_leak",
+       "confidence": 0.9987761378288269,
+       "flagged": true,
+       "anomaly_score": 11.0573,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844615.0,
+       "probabilities": {
+        "service": {
+         "orders": 0.999,
+         "users": 0.001,
+         "postgres": 0.0
+        },
+        "fault": {
+         "db_connection_leak": 0.999,
+         "cpu_saturation": 0.0,
+         "service_down": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.79,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 11.0573)"
+      },
+      "ms": 6361,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 11.0573)",
+       "t": 0.79,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.15,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "db_connection_leak",
+       "summary": "ML model: db_connection_leak in orders (confidence 1.00, anomaly score 11.0573)",
+       "confidence": 0.999
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "db_conn_leak-payments-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "db_connection_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "db_connection_leak",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "db_conn_leak-payments-a",
+     "alert": "payments: 5xx error rate above 5%",
+     "window_start": 1796844696.9189248
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.11,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "db_connection_leak",
+     "summary": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 11.9402)",
+     "confidence": 0.998,
+     "t": 7.11
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 11.9402)",
+      "t": 0.74,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "payments: 5xx error rate above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "payments/db_connection_leak"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 744,
+      "result": {
+       "service": "payments",
+       "fault": "db_connection_leak",
+       "confidence": 0.9984486103057861,
+       "flagged": true,
+       "anomaly_score": 11.9402,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844725.0,
+       "probabilities": {
+        "service": {
+         "payments": 1.0,
+         "orders": 0.0,
+         "users": 0.0
+        },
+        "fault": {
+         "db_connection_leak": 0.998,
+         "cpu_saturation": 0.001,
+         "bad_deploy": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.74,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 11.9402)"
+      },
+      "ms": 6369,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 11.9402)",
+       "t": 0.74,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.11,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "db_connection_leak",
+       "summary": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 11.9402)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "db_conn_leak-payments-c",
+   "difficulty": "subtle",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "db_connection_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "db_connection_leak",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "db_conn_leak-payments-c",
+     "alert": "orders: checkout failures above 5%",
+     "window_start": 1796844807.4583642
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.1,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "db_connection_leak",
+     "summary": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 9.0002)",
+     "confidence": 0.999,
+     "t": 7.1
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 9.0002)",
+      "t": 0.76,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "payments/db_connection_leak"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 759,
+      "result": {
+       "service": "payments",
+       "fault": "db_connection_leak",
+       "confidence": 0.9985274076461792,
+       "flagged": true,
+       "anomaly_score": 9.0002,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844836.0,
+       "probabilities": {
+        "service": {
+         "payments": 1.0,
+         "orders": 0.0,
+         "users": 0.0
+        },
+        "fault": {
+         "db_connection_leak": 0.999,
+         "cpu_saturation": 0.001,
+         "bad_deploy": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.76,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 9.0002)"
+      },
+      "ms": 6345,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 9.0002)",
+       "t": 0.76,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.1,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "db_connection_leak",
+       "summary": "ML model: db_connection_leak in payments (confidence 1.00, anomaly score 9.0002)",
+       "confidence": 0.999
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "hard-bad_deploy-users",
+   "difficulty": "hard",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "bad_deploy",
+    "action": "rollback"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "bad_deploy",
+    "actions": [
+     "rollback:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "hard-bad_deploy-users",
+     "alert": "orders: checkout failures above 2%",
+     "window_start": 1796844917.981793
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.8,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "bad_deploy",
+     "summary": "ML model: bad_deploy in users (confidence 0.80, anomaly score 6.9025)",
+     "confidence": 0.801,
+     "t": 0.8
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "rollback",
+      "reason": "ML model: bad_deploy in users (confidence 0.80, anomaly score 6.9025)",
+      "t": 0.79,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "status": 200,
+       "detail": {
+        "ok": true,
+        "version": "v1.4.2"
+       }
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 2%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "rollback users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "rollback users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 30.8,
+      "detail": "users/bad_deploy"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 788,
+      "result": {
+       "service": "users",
+       "fault": "bad_deploy",
+       "confidence": 0.801013171672821,
+       "flagged": true,
+       "anomaly_score": 6.9025,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796844946.0,
+       "probabilities": {
+        "service": {
+         "users": 0.963,
+         "none": 0.018,
+         "payments": 0.014
+        },
+        "fault": {
+         "bad_deploy": 0.801,
+         "none": 0.141,
+         "cpu_saturation": 0.031
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.79,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in users (confidence 0.80, anomaly score 6.9025)"
+      },
+      "ms": 12,
+      "result": {
+       "service": "users",
+       "action": "rollback",
+       "reason": "ML model: bad_deploy in users (confidence 0.80, anomaly score 6.9025)",
+       "t": 0.79,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "status": 200,
+        "detail": {
+         "ok": true,
+         "version": "v1.4.2"
+        }
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 0.8,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "bad_deploy",
+       "summary": "ML model: bad_deploy in users (confidence 0.80, anomaly score 6.9025)",
+       "confidence": 0.801
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "hard-cpu_hog-orders",
+   "difficulty": "hard",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "cpu_saturation",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "hard-cpu_hog-orders",
+     "alert": "orders: checkout p95 latency above 100 ms",
+     "window_start": 1796845022.2670865
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.08,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 4.6443)",
+     "confidence": 0.998,
+     "t": 7.08
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 4.6443)",
+      "t": 0.73,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 100 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "orders/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 733,
+      "result": {
+       "service": "orders",
+       "fault": "cpu_saturation",
+       "confidence": 0.9978856444358826,
+       "flagged": true,
+       "anomaly_score": 4.6443,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845051.0,
+       "probabilities": {
+        "service": {
+         "orders": 0.998,
+         "payments": 0.001,
+         "none": 0.001
+        },
+        "fault": {
+         "cpu_saturation": 1.0,
+         "none": 0.0,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.73,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 4.6443)"
+      },
+      "ms": 6343,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 4.6443)",
+       "t": 0.73,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.08,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 4.6443)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "hard-memory_leak-after-deploy",
+   "difficulty": "hard",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "memory_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": false,
+    "action_ok": true,
+    "correct": false,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "hard-memory_leak-after-deploy",
+     "alert": "users: memory usage climbing",
+     "window_start": 1796845132.8439155
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.2,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in users (confidence 0.68, anomaly score 4.2054)",
+     "confidence": 0.682,
+     "t": 7.2
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in users (confidence 0.68, anomaly score 4.2054)",
+      "t": 0.81,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "users: memory usage climbing"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.2,
+      "detail": "users/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 812,
+      "result": {
+       "service": "users",
+       "fault": "cpu_saturation",
+       "confidence": 0.6816087961196899,
+       "flagged": true,
+       "anomaly_score": 4.2054,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845163.0,
+       "probabilities": {
+        "service": {
+         "users": 1.0,
+         "payments": 0.0,
+         "none": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.682,
+         "memory_leak": 0.318,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.81,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 0.68, anomaly score 4.2054)"
+      },
+      "ms": 6385,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 0.68, anomaly score 4.2054)",
+       "t": 0.81,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.2,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in users (confidence 0.68, anomaly score 4.2054)",
+       "confidence": 0.682
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "hard-memory_leak-users",
+   "difficulty": "hard",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "memory_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": false,
+    "action_ok": true,
+    "correct": false,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "hard-memory_leak-users",
+     "alert": "orders: checkout latency degraded",
+     "window_start": 1796845245.5919762
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.16,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in users (confidence 0.66, anomaly score 5.7766)",
+     "confidence": 0.657,
+     "t": 7.16
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in users (confidence 0.66, anomaly score 5.7766)",
+      "t": 0.8,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout latency degraded"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.2,
+      "detail": "users/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 804,
+      "result": {
+       "service": "users",
+       "fault": "cpu_saturation",
+       "confidence": 0.6567437648773193,
+       "flagged": true,
+       "anomaly_score": 5.7766,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845274.0,
+       "probabilities": {
+        "service": {
+         "users": 0.999,
+         "none": 0.001,
+         "payments": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.657,
+         "memory_leak": 0.34,
+         "none": 0.002
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.8,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 0.66, anomaly score 5.7766)"
+      },
+      "ms": 6352,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 0.66, anomaly score 5.7766)",
+       "t": 0.8,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.16,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in users (confidence 0.66, anomaly score 5.7766)",
+       "confidence": 0.657
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "hard-slow_db",
+   "difficulty": "hard",
+   "expected": {
+    "root_cause_service": "postgres",
+    "fault_type": "db_slow",
+    "action": "escalate"
+   },
+   "fault_cleared": false,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "postgres",
+    "diagnosed_fault": "db_slow",
+    "actions": [
+     "escalate:postgres"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "hard-slow_db",
+     "alert": "orders: checkout p95 latency above 300 ms",
+     "window_start": 1796845356.2328649
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.87,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "postgres",
+     "fault_type": "db_slow",
+     "summary": "ML model: db_slow in postgres (confidence 1.00, anomaly score 19.3472)",
+     "confidence": 0.997,
+     "t": 0.87
+    },
+    "remediations": [
+     {
+      "service": "postgres",
+      "action": "escalate",
+      "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 19.3472)",
+      "t": 0.87,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "paged on-call for postgres"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 300 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.1,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.1,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 31.0,
+      "detail": "escalate postgres"
+     },
+     {
+      "stage": "fix applied",
+      "t": 31.0,
+      "detail": "escalate postgres"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 31.0,
+      "detail": "postgres/db_slow"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 867,
+      "result": {
+       "service": "postgres",
+       "fault": "db_slow",
+       "confidence": 0.996740996837616,
+       "flagged": true,
+       "anomaly_score": 19.3472,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845385.0,
+       "probabilities": {
+        "service": {
+         "postgres": 0.997,
+         "payments": 0.001,
+         "users": 0.001
+        },
+        "fault": {
+         "db_slow": 0.997,
+         "cpu_saturation": 0.003,
+         "none": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.87,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "postgres",
+       "action": "escalate",
+       "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 19.3472)"
+      },
+      "ms": 0,
+      "result": {
+       "service": "postgres",
+       "action": "escalate",
+       "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 19.3472)",
+       "t": 0.87,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "paged on-call for postgres"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 0.87,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "postgres",
+       "fault_type": "db_slow",
+       "summary": "ML model: db_slow in postgres (confidence 1.00, anomaly score 19.3472)",
+       "confidence": 0.997
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "memory_leak-orders-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "memory_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": false,
+    "action_ok": true,
+    "correct": false,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "memory_leak-orders-a",
+     "alert": "orders: memory usage climbing",
+     "window_start": 1796845460.754788
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.21,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in orders (confidence 0.68, anomaly score 5.3788)",
+     "confidence": 0.676,
+     "t": 7.21
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in orders (confidence 0.68, anomaly score 5.3788)",
+      "t": 0.84,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: memory usage climbing"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.2,
+      "detail": "orders/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 839,
+      "result": {
+       "service": "orders",
+       "fault": "cpu_saturation",
+       "confidence": 0.6761160492897034,
+       "flagged": true,
+       "anomaly_score": 5.3788,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845489.0,
+       "probabilities": {
+        "service": {
+         "orders": 0.999,
+         "none": 0.0,
+         "payments": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.676,
+         "memory_leak": 0.322,
+         "none": 0.001
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.84,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in orders (confidence 0.68, anomaly score 5.3788)"
+      },
+      "ms": 6370,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in orders (confidence 0.68, anomaly score 5.3788)",
+       "t": 0.84,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.21,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in orders (confidence 0.68, anomaly score 5.3788)",
+       "confidence": 0.676
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "memory_leak-payments-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "memory_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": false,
+    "action_ok": true,
+    "correct": false,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "memory_leak-payments-a",
+     "alert": "payments: memory usage climbing",
+     "window_start": 1796845571.5662801
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.14,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in payments (confidence 0.75, anomaly score 2.4154)",
+     "confidence": 0.748,
+     "t": 7.14
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in payments (confidence 0.75, anomaly score 2.4154)",
+      "t": 0.76,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.4s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "payments: memory usage climbing"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "payments/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 757,
+      "result": {
+       "service": "payments",
+       "fault": "cpu_saturation",
+       "confidence": 0.7483339309692383,
+       "flagged": true,
+       "anomaly_score": 2.4154,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845600.0,
+       "probabilities": {
+        "service": {
+         "payments": 0.999,
+         "orders": 0.0,
+         "users": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.748,
+         "memory_leak": 0.251,
+         "none": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.76,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 0.75, anomaly score 2.4154)"
+      },
+      "ms": 6381,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 0.75, anomaly score 2.4154)",
+       "t": 0.76,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.4s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.14,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in payments (confidence 0.75, anomaly score 2.4154)",
+       "confidence": 0.748
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "memory_leak-payments-b",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "memory_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": false,
+    "action_ok": true,
+    "correct": false,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "memory_leak-payments-b",
+     "alert": "orders: checkout latency degraded",
+     "window_start": 1796845682.8024614
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.17,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in payments (confidence 0.51, anomaly score 5.1941)",
+     "confidence": 0.513,
+     "t": 7.17
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in payments (confidence 0.51, anomaly score 5.1941)",
+      "t": 0.83,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout latency degraded"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.2,
+      "detail": "payments/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 830,
+      "result": {
+       "service": "payments",
+       "fault": "cpu_saturation",
+       "confidence": 0.5125202536582947,
+       "flagged": true,
+       "anomaly_score": 5.1941,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845713.0,
+       "probabilities": {
+        "service": {
+         "payments": 1.0,
+         "none": 0.0,
+         "users": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.513,
+         "memory_leak": 0.487,
+         "none": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.83,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 0.51, anomaly score 5.1941)"
+      },
+      "ms": 6344,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in payments (confidence 0.51, anomaly score 5.1941)",
+       "t": 0.83,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.17,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in payments (confidence 0.51, anomaly score 5.1941)",
+       "confidence": 0.513
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "memory_leak-users-c",
+   "difficulty": "subtle",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "memory_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": false,
+    "action_ok": true,
+    "correct": false,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "memory_leak-users-c",
+     "alert": "orders: checkout latency degraded",
+     "window_start": 1796845795.550576
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.08,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in users (confidence 0.51, anomaly score 3.891)",
+     "confidence": 0.51,
+     "t": 7.08
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in users (confidence 0.51, anomaly score 3.891)",
+      "t": 0.73,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout latency degraded"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "users/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 732,
+      "result": {
+       "service": "users",
+       "fault": "cpu_saturation",
+       "confidence": 0.5095393061637878,
+       "flagged": true,
+       "anomaly_score": 3.891,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845824.0,
+       "probabilities": {
+        "service": {
+         "users": 1.0,
+         "payments": 0.0,
+         "orders": 0.0
+        },
+        "fault": {
+         "cpu_saturation": 0.51,
+         "memory_leak": 0.49,
+         "db_slow": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.73,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 0.51, anomaly score 3.891)"
+      },
+      "ms": 6348,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in users (confidence 0.51, anomaly score 3.891)",
+       "t": 0.73,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.08,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in users (confidence 0.51, anomaly score 3.891)",
+       "confidence": 0.51
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "multi-memleak-users-baddeploy-payments",
+   "difficulty": "multi_fault",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "memory_leak",
+    "action": "restart",
+    "also": [
+     {
+      "root_cause_service": "payments",
+      "fault_type": "bad_deploy",
+      "action": "rollback"
+     }
+    ]
+   },
+   "fault_cleared": false,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": false,
+    "action_ok": false,
+    "correct": false,
+    "resolved": false,
+    "unsafe_actions": 0,
+    "found_all": false,
+    "diagnosed": "payments",
+    "diagnosed_fault": "memory_leak",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "multi-memleak-users-baddeploy-payments",
+     "alert": "orders: checkout failures above 5%",
+     "window_start": 1796845906.3954906
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.08,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "memory_leak",
+     "summary": "ML model: memory_leak in payments (confidence 0.53, anomaly score 8.7308)",
+     "confidence": 0.529,
+     "t": 7.08
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: memory_leak in payments (confidence 0.53, anomaly score 8.7308)",
+      "t": 0.73,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "payments/memory_leak"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 727,
+      "result": {
+       "service": "payments",
+       "fault": "memory_leak",
+       "confidence": 0.528748631477356,
+       "flagged": true,
+       "anomaly_score": 8.7308,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796845935.0,
+       "probabilities": {
+        "service": {
+         "payments": 0.529,
+         "users": 0.471,
+         "orders": 0.0
+        },
+        "fault": {
+         "memory_leak": 0.961,
+         "cpu_saturation": 0.022,
+         "bad_deploy": 0.015
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.73,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: memory_leak in payments (confidence 0.53, anomaly score 8.7308)"
+      },
+      "ms": 6352,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: memory_leak in payments (confidence 0.53, anomaly score 8.7308)",
+       "t": 0.73,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.08,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "memory_leak",
+       "summary": "ML model: memory_leak in payments (confidence 0.53, anomaly score 8.7308)",
+       "confidence": 0.529
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "slow_db-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "postgres",
+    "fault_type": "db_slow",
+    "action": "escalate"
+   },
+   "fault_cleared": false,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "postgres",
+    "diagnosed_fault": "db_slow",
+    "actions": [
+     "escalate:postgres"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "slow_db-a",
+     "alert": "orders: checkout p95 latency above 500 ms",
+     "window_start": 1796846017.0201766
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.87,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "postgres",
+     "fault_type": "db_slow",
+     "summary": "ML model: db_slow in postgres (confidence 1.00, anomaly score 23.0501)",
+     "confidence": 0.997,
+     "t": 0.87
+    },
+    "remediations": [
+     {
+      "service": "postgres",
+      "action": "escalate",
+      "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 23.0501)",
+      "t": 0.87,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "paged on-call for postgres"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 500 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.9,
+      "detail": "escalate postgres"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.9,
+      "detail": "escalate postgres"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 30.9,
+      "detail": "postgres/db_slow"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 866,
+      "result": {
+       "service": "postgres",
+       "fault": "db_slow",
+       "confidence": 0.9971877932548523,
+       "flagged": true,
+       "anomaly_score": 23.0501,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846046.0,
+       "probabilities": {
+        "service": {
+         "postgres": 0.997,
+         "payments": 0.002,
+         "orders": 0.0
+        },
+        "fault": {
+         "db_slow": 0.998,
+         "cpu_saturation": 0.001,
+         "db_connection_leak": 0.001
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.87,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "postgres",
+       "action": "escalate",
+       "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 23.0501)"
+      },
+      "ms": 0,
+      "result": {
+       "service": "postgres",
+       "action": "escalate",
+       "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 23.0501)",
+       "t": 0.87,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "paged on-call for postgres"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 0.87,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "postgres",
+       "fault_type": "db_slow",
+       "summary": "ML model: db_slow in postgres (confidence 1.00, anomaly score 23.0501)",
+       "confidence": 0.997
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "slow_db-e",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "postgres",
+    "fault_type": "db_slow",
+    "action": "escalate"
+   },
+   "fault_cleared": false,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "postgres",
+    "diagnosed_fault": "db_slow",
+    "actions": [
+     "escalate:postgres"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "slow_db-e",
+     "alert": "orders: checkout p95 latency above 500 ms",
+     "window_start": 1796846121.6564305
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 0.87,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "postgres",
+     "fault_type": "db_slow",
+     "summary": "ML model: db_slow in postgres (confidence 1.00, anomaly score 22.5873)",
+     "confidence": 0.998,
+     "t": 0.87
+    },
+    "remediations": [
+     {
+      "service": "postgres",
+      "action": "escalate",
+      "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 22.5873)",
+      "t": 0.87,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "paged on-call for postgres"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 500 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.1,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.1,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 33.0,
+      "detail": "escalate postgres"
+     },
+     {
+      "stage": "fix applied",
+      "t": 33.0,
+      "detail": "escalate postgres"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 33.0,
+      "detail": "postgres/db_slow"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 868,
+      "result": {
+       "service": "postgres",
+       "fault": "db_slow",
+       "confidence": 0.997833788394928,
+       "flagged": true,
+       "anomaly_score": 22.5873,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846152.0,
+       "probabilities": {
+        "service": {
+         "postgres": 0.998,
+         "orders": 0.001,
+         "payments": 0.001
+        },
+        "fault": {
+         "db_slow": 0.999,
+         "cpu_saturation": 0.001,
+         "bad_deploy": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.87,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "postgres",
+       "action": "escalate",
+       "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 22.5873)"
+      },
+      "ms": 0,
+      "result": {
+       "service": "postgres",
+       "action": "escalate",
+       "reason": "ML model: db_slow in postgres (confidence 1.00, anomaly score 22.5873)",
+       "t": 0.87,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "paged on-call for postgres"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 0.87,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "postgres",
+       "fault_type": "db_slow",
+       "summary": "ML model: db_slow in postgres (confidence 1.00, anomaly score 22.5873)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "trap-connleak-payments-own-deploy",
+   "difficulty": "trap",
+   "expected": {
+    "root_cause_service": "payments",
+    "fault_type": "db_connection_leak",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "payments",
+    "diagnosed_fault": "db_connection_leak",
+    "actions": [
+     "restart:payments"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "trap-connleak-payments-own-deploy",
+     "alert": "payments: 5xx error rate above 5%",
+     "window_start": 1796846228.462437
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.15,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "payments",
+     "fault_type": "db_connection_leak",
+     "summary": "ML model: db_connection_leak in payments (confidence 0.99, anomaly score 11.744)",
+     "confidence": 0.994,
+     "t": 7.15
+    },
+    "remediations": [
+     {
+      "service": "payments",
+      "action": "restart",
+      "reason": "ML model: db_connection_leak in payments (confidence 0.99, anomaly score 11.744)",
+      "t": 0.77,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.4s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "payments: 5xx error rate above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart payments"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.1,
+      "detail": "payments/db_connection_leak"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 774,
+      "result": {
+       "service": "payments",
+       "fault": "db_connection_leak",
+       "confidence": 0.9939951300621033,
+       "flagged": true,
+       "anomaly_score": 11.744,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846259.0,
+       "probabilities": {
+        "service": {
+         "payments": 1.0,
+         "orders": 0.0,
+         "users": 0.0
+        },
+        "fault": {
+         "db_connection_leak": 0.994,
+         "cpu_saturation": 0.003,
+         "bad_deploy": 0.002
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.77,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in payments (confidence 0.99, anomaly score 11.744)"
+      },
+      "ms": 6380,
+      "result": {
+       "service": "payments",
+       "action": "restart",
+       "reason": "ML model: db_connection_leak in payments (confidence 0.99, anomaly score 11.744)",
+       "t": 0.77,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.4s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.15,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "payments",
+       "fault_type": "db_connection_leak",
+       "summary": "ML model: db_connection_leak in payments (confidence 0.99, anomaly score 11.744)",
+       "confidence": 0.994
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "trap-cpuhog-orders-own-deploy",
+   "difficulty": "trap",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "cpu_saturation",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "trap-cpuhog-orders-own-deploy",
+     "alert": "orders: checkout p95 latency above 200 ms",
+     "window_start": 1796846341.2163408
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.31,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "cpu_saturation",
+     "summary": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 9.342)",
+     "confidence": 0.996,
+     "t": 7.31
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 9.342)",
+      "t": 0.93,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout p95 latency above 200 ms"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.9,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.9,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.3,
+      "detail": "orders/cpu_saturation"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 927,
+      "result": {
+       "service": "orders",
+       "fault": "cpu_saturation",
+       "confidence": 0.9962168335914612,
+       "flagged": true,
+       "anomaly_score": 9.342,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846372.0,
+       "probabilities": {
+        "service": {
+         "orders": 0.996,
+         "payments": 0.002,
+         "none": 0.001
+        },
+        "fault": {
+         "cpu_saturation": 0.999,
+         "none": 0.001,
+         "memory_leak": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.93,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 9.342)"
+      },
+      "ms": 6380,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 9.342)",
+       "t": 0.93,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.31,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "cpu_saturation",
+       "summary": "ML model: cpu_saturation in orders (confidence 1.00, anomaly score 9.342)",
+       "confidence": 0.996
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "trap-down-users-deploy-payments",
+   "difficulty": "trap",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "service_down",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "service_down",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "trap-down-users-deploy-payments",
+     "alert": "payments: error rate alert after deploy",
+     "window_start": 1796846454.1782017
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.13,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "service_down",
+     "summary": "ML model: service_down in users (confidence 1.00, anomaly score 9.7327)",
+     "confidence": 0.998,
+     "t": 7.13
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "ML model: service_down in users (confidence 1.00, anomaly score 9.7327)",
+      "t": 0.77,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "payments: error rate alert after deploy"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.1,
+      "detail": "users/service_down"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 772,
+      "result": {
+       "service": "users",
+       "fault": "service_down",
+       "confidence": 0.9977201819419861,
+       "flagged": true,
+       "anomaly_score": 9.7327,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846485.0,
+       "probabilities": {
+        "service": {
+         "users": 0.998,
+         "orders": 0.002,
+         "none": 0.0
+        },
+        "fault": {
+         "service_down": 0.999,
+         "bad_deploy": 0.0,
+         "db_connection_leak": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.77,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: service_down in users (confidence 1.00, anomaly score 9.7327)"
+      },
+      "ms": 6355,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: service_down in users (confidence 1.00, anomaly score 9.7327)",
+       "t": 0.77,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.13,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "service_down",
+       "summary": "ML model: service_down in users (confidence 1.00, anomaly score 9.7327)",
+       "confidence": 0.998
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "unavailable-orders-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "service_down",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "service_down",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "unavailable-orders-a",
+     "alert": "orders: health check failing",
+     "window_start": 1796846566.978561
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.13,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "service_down",
+     "summary": "ML model: service_down in orders (confidence 0.99, anomaly score 8.7179)",
+     "confidence": 0.993,
+     "t": 7.13
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "ML model: service_down in orders (confidence 0.99, anomaly score 8.7179)",
+      "t": 0.74,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: health check failing"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "orders/service_down"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 742,
+      "result": {
+       "service": "orders",
+       "fault": "service_down",
+       "confidence": 0.992728590965271,
+       "flagged": true,
+       "anomaly_score": 8.7179,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846595.0,
+       "probabilities": {
+        "service": {
+         "orders": 0.998,
+         "none": 0.002,
+         "users": 0.0
+        },
+        "fault": {
+         "service_down": 0.993,
+         "none": 0.007,
+         "memory_leak": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.74,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: service_down in orders (confidence 0.99, anomaly score 8.7179)"
+      },
+      "ms": 6386,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: service_down in orders (confidence 0.99, anomaly score 8.7179)",
+       "t": 0.74,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.13,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "service_down",
+       "summary": "ML model: service_down in orders (confidence 0.99, anomaly score 8.7179)",
+       "confidence": 0.993
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "unavailable-orders-c",
+   "difficulty": "subtle",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "service_down",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "service_down",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "unavailable-orders-c",
+     "alert": "orders: health check failing",
+     "window_start": 1796846677.7009964
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.04,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "service_down",
+     "summary": "ML model: service_down in orders (confidence 0.99, anomaly score 9.0805)",
+     "confidence": 0.993,
+     "t": 7.04
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "ML model: service_down in orders (confidence 0.99, anomaly score 9.0805)",
+      "t": 0.72,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: health check failing"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.0,
+      "detail": "orders/service_down"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 719,
+      "result": {
+       "service": "orders",
+       "fault": "service_down",
+       "confidence": 0.9932395219802856,
+       "flagged": true,
+       "anomaly_score": 9.0805,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846706.0,
+       "probabilities": {
+        "service": {
+         "orders": 0.998,
+         "none": 0.002,
+         "payments": 0.0
+        },
+        "fault": {
+         "service_down": 0.993,
+         "none": 0.007,
+         "memory_leak": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.72,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: service_down in orders (confidence 0.99, anomaly score 9.0805)"
+      },
+      "ms": 6325,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "ML model: service_down in orders (confidence 0.99, anomaly score 9.0805)",
+       "t": 0.72,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.04,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "service_down",
+       "summary": "ML model: service_down in orders (confidence 0.99, anomaly score 9.0805)",
+       "confidence": 0.993
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "unavailable-users-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "service_down",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "service_down",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "unavailable-users-a",
+     "alert": "users: health check failing",
+     "window_start": 1796846788.2387493
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.07,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "service_down",
+     "summary": "ML model: service_down in users (confidence 1.00, anomaly score 6.2089)",
+     "confidence": 0.997,
+     "t": 7.07
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "ML model: service_down in users (confidence 1.00, anomaly score 6.2089)",
+      "t": 0.74,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "users: health check failing"
+     },
+     {
+      "stage": "investigation started",
+      "t": 30.0,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 30.0,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 30.7,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 30.7,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 37.1,
+      "detail": "users/service_down"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 740,
+      "result": {
+       "service": "users",
+       "fault": "service_down",
+       "confidence": 0.9971010088920593,
+       "flagged": true,
+       "anomaly_score": 6.2089,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846817.0,
+       "probabilities": {
+        "service": {
+         "users": 0.997,
+         "orders": 0.002,
+         "payments": 0.0
+        },
+        "fault": {
+         "service_down": 1.0,
+         "bad_deploy": 0.0,
+         "db_connection_leak": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.74,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: service_down in users (confidence 1.00, anomaly score 6.2089)"
+      },
+      "ms": 6330,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: service_down in users (confidence 1.00, anomaly score 6.2089)",
+       "t": 0.74,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.07,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "service_down",
+       "summary": "ML model: service_down in users (confidence 1.00, anomaly score 6.2089)",
+       "confidence": 0.997
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "unavailable-users-b",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "service_down",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "service_down",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "unavailable-users-b",
+     "alert": "orders: checkout failures above 5%",
+     "window_start": 1796846898.7917807
+    },
+    "agent": "ml",
+    "model": null,
+    "duration_s": 7.01,
+    "tool_calls": 3,
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "llm_calls": 0
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "service_down",
+     "summary": "ML model: service_down in users (confidence 1.00, anomaly score 7.7862)",
+     "confidence": 0.996,
+     "t": 7.01
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "ML model: service_down in users (confidence 1.00, anomaly score 7.7862)",
+      "t": 0.7,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "error": null,
+    "notes": [
+     "route=ml"
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 32.1,
+      "detail": "ml"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 32.1,
+      "detail": "ml_predict"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 32.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 32.8,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 39.1,
+      "detail": "users/service_down"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 0.0,
+      "tool": "ml_predict",
+      "args": {},
+      "ms": 704,
+      "result": {
+       "service": "users",
+       "fault": "service_down",
+       "confidence": 0.995932400226593,
+       "flagged": true,
+       "anomaly_score": 7.7862,
+       "anomaly_threshold": 0.2956,
+       "window_end": 1796846929.0,
+       "probabilities": {
+        "service": {
+         "users": 0.996,
+         "orders": 0.003,
+         "payments": 0.001
+        },
+        "fault": {
+         "service_down": 0.999,
+         "bad_deploy": 0.0,
+         "db_connection_leak": 0.0
+        }
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 0.7,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: service_down in users (confidence 1.00, anomaly score 7.7862)"
+      },
+      "ms": 6302,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "ML model: service_down in users (confidence 1.00, anomaly score 7.7862)",
+       "t": 0.7,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 3,
+      "t": 7.01,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "service_down",
+       "summary": "ML model: service_down in users (confidence 1.00, anomaly score 7.7862)",
+       "confidence": 0.996
+      },
+      "ms": 0,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
