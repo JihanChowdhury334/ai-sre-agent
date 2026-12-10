@@ -126,4 +126,59 @@ almost nothing to see yet.
 
 ## Class balance
 
-To be filled in from `python ml/dataset.py --md` when the 300-episode run finishes.
+Generated on one Windows PC (Docker Desktop with WSL 2), 300 episodes, seed 7. The data is on the `ml-data` branch: `git archive origin/ml-data data | tar -x` puts it in `data/`. Regenerate this section with `python ml/dataset.py --md`.
+
+episodes: 300, windows: 3300, telemetry columns: 66
+incident windows: 1504 (45.6%), normal windows: 1796
+
+**episodes by injected fault**
+
+| value | count | share |
+|---|---|---|
+| none | 63 | 21.0% |
+| bad_deploy | 47 | 15.7% |
+| db_connection_leak | 44 | 14.7% |
+| memory_leak | 41 | 13.7% |
+| cpu_saturation | 37 | 12.3% |
+| db_slow | 34 | 11.3% |
+| service_down | 34 | 11.3% |
+
+**episodes by target**
+
+| value | count | share |
+|---|---|---|
+| payments | 74 | 24.7% |
+| orders | 69 | 23.0% |
+| none | 63 | 21.0% |
+| users | 60 | 20.0% |
+| postgres | 34 | 11.3% |
+
+**episodes by decoy**
+
+| value | count | share |
+|---|---|---|
+| none | 201 | 67.0% |
+| deploy | 55 | 18.3% |
+| spike | 44 | 14.7% |
+
+**windows by label_fault_type**
+
+| value | count | share |
+|---|---|---|
+| none | 1796 | 54.4% |
+| bad_deploy | 296 | 9.0% |
+| db_connection_leak | 283 | 8.6% |
+| memory_leak | 254 | 7.7% |
+| cpu_saturation | 233 | 7.1% |
+| db_slow | 219 | 6.6% |
+| service_down | 219 | 6.6% |
+
+**windows by label_faulty_service**
+
+| value | count | share |
+|---|---|---|
+| none | 1796 | 54.4% |
+| payments | 478 | 14.5% |
+| orders | 427 | 12.9% |
+| users | 380 | 11.5% |
+| postgres | 219 | 6.6% |

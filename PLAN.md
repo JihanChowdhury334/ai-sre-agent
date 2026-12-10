@@ -49,16 +49,27 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - One run each, held-out 37: baseline 33/37, Nemotron Ultra 29/37, Lightning 29/37, Super 28/37.
   All 75: baseline 70/75. Dev: Ultra 34/38.
 
+## Phase 3: ML layer (done)
+- `ml/generate.py`: 300 labelled episodes (k6 load, restart, fault, decoys), generated on a Windows PC; data on the
+  `ml-data` branch (see DATA.md). Chaos log used only for labels; a test checks the live path never reads it.
+- 130 features per 30 s window; anomaly detectors (Isolation Forest, autoencoder) vs the Prometheus rules;
+  XGBoost root-cause classifier (service 97.9%, fault 98.2% on 89 held-out episodes); unseen-fault test.
+- Hybrid router (ML when confident, else LLM). One run each on held-out 37: baseline 33, ML 26, LLM 28,
+  hybrid 37 (computed estimate from the separate runs: 35). See `results/hybrid/REPORT.md`.
+- MLOps: Makefile, MLflow (SQLite), FastAPI model service in compose, CI accuracy gate on a 30-episode fixture.
+
 ## Next
+- Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed
+  between runs in 9/37 scenarios).
 - Fix the noisy 2 s memory-growth estimate (misleads the LLMs); verify on dev only.
 - Alert check on the 12 newer scenarios.
-- Then: ML layer, tracing, MCP server, Kubernetes, cloud deploy, demo GIF.
+- Then: tracing (OpenTelemetry), MCP server (observe/propose tools only, never admin or chaos), Kubernetes,
+  cloud deploy, demo GIF.
 
 ## Ideas for later
 - Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.
-- Make the LLM loop refuse submit_diagnosis for a non-`none` fault until a remediation was proposed (3 slow_db misses).
-- Multi-fault scenarios (two things broken at once) and noisier traffic.
-- Real container restarts (Docker API) instead of in-process "restart".
+- Noisier traffic and time-of-day patterns in the generated data.
+- Make the classifier say "I don't know" for unseen faults (conformal prediction or an ensemble).
 
 ## Notes on build environments
 The first environment blocked Docker Hub and Maven Central; the second allowed both, so Docker and Java were built

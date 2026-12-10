@@ -137,7 +137,11 @@ def main() -> int:
         sim = {x["scenario"]: x for x in simulate(sub["ml"], sub["llm"], th)}
         same_route = sum(("route=ml" in (sub["hybrid"][s]["trace"].get("notes") or [""])[0]) == (sim[s]["route"] == "ml") for s in common)
         same_grade = sum(sub["hybrid"][s]["grade"]["correct"] == sim[s]["grade"]["correct"] for s in common)
-        agreement = {"same_route": same_route, "same_outcome": same_grade}
+        def label(r):
+            a = ml_answer(r)
+            return (a["service"], a["fault"]) if a else None
+        same_ml = sum(label(sub["hybrid"][s]) == label(sub["ml"][s]) for s in common)
+        agreement = {"same_route": same_route, "same_outcome": same_grade, "same_ml_answer": same_ml}
 
     refs = {"rule baseline": pct(rows["baseline"]["root_cause_correct"], n), "ML only": pct(rows["ml"]["root_cause_correct"], n),
             "LLM only": pct(rows["llm"]["root_cause_correct"], n)}
@@ -166,7 +170,11 @@ def main() -> int:
     if agreement:
         md += ["", f"Check against the real hybrid run: same route in {agreement['same_route']}/{n} scenarios, "
                    f"same pass/fail in {agreement['same_outcome']}/{n}. (LLM runs are not deterministic, so some "
-                   "difference is expected.)"]
+                   "difference is expected.)",
+               "",
+               f"Run-to-run variation of the live model: it gave the same answer (service and fault) in the ML-only "
+               f"and the hybrid run in {agreement['same_ml_answer']}/{n} scenarios. The telemetry differs a little "
+               "on every run, so one run is a sample, not a fixed score."]
     (folder / "REPORT.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
     return 0
