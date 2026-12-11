@@ -10,6 +10,7 @@ import json
 import os
 import re
 import time
+from collections import deque
 from dataclasses import dataclass
 
 import httpx
@@ -121,16 +122,48 @@ def summarize(service: str, a: Scrape | None, b: Scrape | None, version: str | N
     }
 
 
+def memory_growth(history: list[tuple[float, float]]) -> tuple[float, float]:
+    """Least-squares slope of RSS (MB/min) over (time, bytes) samples, and the seconds they span.
+
+    Two samples 2 s apart turn a few MB of buffering into "30 MB/min"; a straight line through every
+    sample of the last minute does not jump around like that."""
+    if len(history) < 2:
+        return 0.0, 0.0
+    ts = [t for t, _ in history]
+    mb = [v / 1e6 for _, v in history]
+    mt, mm = sum(ts) / len(ts), sum(mb) / len(mb)
+    var = sum((t - mt) ** 2 for t in ts)
+    slope = sum((t - mt) * (m - mm) for t, m in zip(ts, mb)) / var if var else 0.0
+    return round(slope * 60, 1), round(ts[-1] - ts[0], 1)
+
+
 class ScrapeMetrics:
-    """Metrics straight from each service's /metrics, sampled twice to get rates."""
+    """Metrics straight from each service's /metrics, sampled twice to get rates.
+
+    RSS readings are kept across calls (last `history_s` seconds) so memory growth is a trend over
+    up to a minute, not the difference of two readings. The first call samples until the readings span
+    `min_growth_s` seconds."""
 
     source = "scrape"
 
-    def __init__(self, cfg: AgentConfig, ttl: float = 8.0):
+    def __init__(self, cfg: AgentConfig, ttl: float = 8.0, history_s: float = 60.0, min_growth_s: float = 6.0):
         self.cfg = cfg
         self.ttl = ttl
+        self.history_s = history_s
+        self.min_growth_s = min_growth_s
         self._cache: dict[str, dict] = {}
         self._cached_at = 0.0
+        self._rss: dict[str, deque] = {s: deque() for s in SERVICES}
+
+    def _remember(self, service: str, scrape: Scrape | None) -> None:
+        if scrape is None:
+            return
+        hist, rss = self._rss[service], scrape.total("process_resident_memory_bytes")
+        if hist and rss < hist[-1][1] - 20e6:  # a big drop is a restart: the old trend no longer applies
+            hist.clear()
+        hist.append((scrape.at, rss))
+        while hist and hist[0][0] < scrape.at - self.history_s:
+            hist.popleft()
 
     def _scrape(self, service: str) -> Scrape | None:
         try:
@@ -144,9 +177,22 @@ class ScrapeMetrics:
     def _sample_all(self) -> None:
         with cf.ThreadPoolExecutor(len(SERVICES)) as pool:
             first = dict(zip(SERVICES, pool.map(self._scrape, SERVICES)))
-            time.sleep(self.cfg.sample_seconds)
-            second = dict(zip(SERVICES, pool.map(self._scrape, SERVICES)))
-        self._cache = {s: summarize(s, first[s], second[s]) for s in SERVICES}
+            for s in SERVICES:
+                self._remember(s, first[s])
+            while True:
+                time.sleep(self.cfg.sample_seconds)
+                second = dict(zip(SERVICES, pool.map(self._scrape, SERVICES)))
+                for s in SERVICES:
+                    self._remember(s, second[s])
+                spans = [memory_growth(list(self._rss[s]))[1] for s in SERVICES if second[s] is not None]
+                if not spans or min(spans) >= self.min_growth_s - 0.5 or self.cfg.sample_seconds <= 0:
+                    break
+        self._cache = {}
+        for s in SERVICES:
+            summary = summarize(s, first[s], second[s])
+            if "metrics_scrape" not in summary:
+                summary["memory_growth_mb_per_min"], summary["memory_growth_window_s"] = memory_growth(list(self._rss[s]))
+            self._cache[s] = summary
         self._cached_at = time.time()
 
     def summary(self, service: str) -> dict:

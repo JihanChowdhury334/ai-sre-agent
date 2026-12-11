@@ -37,6 +37,39 @@ jobs:
       - name: Accuracy gate (classifier trained on the fixed 30-episode dataset in tests/fixtures/ml_small)
         run: make gate PY=python
 
+  k8s:
+    name: Kubernetes (kubeconform + deploy to kind)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the manifests against the Kubernetes schemas
+        run: |
+          curl -sSfL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar -xz
+          kubectl kustomize deploy/ > rendered.yaml
+          ./kubeconform -strict -summary rendered.yaml
+      - name: Build the service images
+        run: docker compose build users orders payments
+      - uses: helm/kind-action@v1
+        with: { cluster_name: shop }
+      - name: Deploy and wait for every pod to be ready
+        run: |
+          for s in users orders payments; do kind load docker-image ai-sre-agent-$s:latest --name shop; done
+          kubectl apply -k deploy/
+          kubectl -n ai-sre-agent rollout status deploy --timeout=180s
+      - name: Smoke test (an order through all services, then Prometheus sees every target up)
+        run: |
+          kubectl -n ai-sre-agent port-forward svc/orders 8002:8002 >/dev/null 2>&1 &
+          kubectl -n ai-sre-agent port-forward svc/prometheus 9090:9090 >/dev/null 2>&1 &
+          sleep 5
+          curl -sf localhost:8002/health
+          curl -sf -X POST localhost:8002/orders -H 'content-type: application/json' -d '{"user_id": 1, "amount": 9.99}'
+          for i in $(seq 1 30); do
+            up=$(curl -s 'localhost:9090/api/v1/query?query=sum(up)' | python3 -c 'import json,sys; r=json.load(sys.stdin)["data"]["result"]; print(int(float(r[0]["value"][1])) if r else 0)')
+            [ "$up" = "3" ] && echo "all 3 targets up" && exit 0
+            sleep 2
+          done
+          echo "Prometheus targets up: $up (expected 3)"; kubectl -n ai-sre-agent get pods; exit 1
+
   eval-baseline:
     name: Eval (baseline agent, one scenario per fault)
     runs-on: ubuntu-latest

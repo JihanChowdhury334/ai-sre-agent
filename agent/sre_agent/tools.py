@@ -28,7 +28,9 @@ TOOL_SPECS = [
             "Current golden signals for one service, measured over the last few seconds: requests/s, 5xx error rate, "
             "p50/p95 latency, CPU cores used, memory RSS and its growth, DB connection pool usage, and the rate and error "
             "rate of its calls to downstream services. Healthy reference ranges for this shop: p95 < 100 ms, "
-            "CPU < 0.4 cores, RSS < 150 MB and flat, pool in_use well below max, error rate ~0. "
+            "CPU < 0.4 cores, RSS < 150 MB and flat (growth under ~25 MB/min; memory_growth_window_s says how many "
+            "seconds the growth trend covers), pool in_use well below max, error rate ~0. A few MB of growth while "
+            "requests queue (full pool, slow database) is buffering, not a leak. "
             "If the scrape fails, the service is not answering."
         ),
         "parameters": {

@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: users
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: users } }
+  template:
+    metadata:
+      labels: { app: users }
+    spec:
+      containers:
+        - name: users
+          # Built by docker compose (docker compose build users); load into kind with: kind load docker-image ai-sre-agent-users
+          image: ai-sre-agent-users:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: PORT, value: "8001" }
+            - { name: STATE_DIR, value: /state }
+            - { name: USERS_URL, value: "http://users:8001" }
+            - { name: PAYMENTS_URL, value: "http://payments:8003" }
+            - name: DB_DSN
+              valueFrom: { secretKeyRef: { name: shop-secrets, key: DB_DSN } }
+            - name: ADMIN_TOKEN
+              valueFrom: { secretKeyRef: { name: shop-secrets, key: ADMIN_TOKEN } }
+            - name: OPS_TOKEN
+              valueFrom: { secretKeyRef: { name: shop-secrets, key: OPS_TOKEN } }
+          ports: [ { name: http, containerPort: 8001 } ]
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+          # Liveness restarts a service that stops answering: Kubernetes' own version of the agent's "restart".
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 1Gi }
+          volumeMounts:
+            - { name: logs, mountPath: /logs }
+            # Survives container restarts (not pod deletion), so a restart does not undo a bad release.
+            - { name: state, mountPath: /state }
+      volumes:
+        - { name: logs, emptyDir: {} }
+        - { name: state, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: users
+spec:
+  selector: { app: users }
+  ports: [ { name: http, port: 8001, targetPort: http } ]
