@@ -201,3 +201,26 @@ def test_reminder_is_not_repeated_and_none_needs_no_remediation(tmp_path):
     quiet = ScriptedProvider([[("submit_diagnosis", {"root_cause_service": "none", "fault_type": "none"})]])
     tr = run_llm_agent(quiet, inc, cfg, metrics=FakeMetrics()).to_dict()
     assert tr["diagnosis"]["fault_type"] == "none" and len(tr["steps"]) == 1
+
+
+def test_memory_growth_is_a_trend_not_two_readings():
+    from sre_agent.telemetry import memory_growth
+    # 2 MB of buffering in one 2 s step, then flat: two readings say 60 MB/min, the trend far less.
+    flat_then_bump = [(0, 80e6), (2, 80e6), (4, 80e6), (6, 82e6), (8, 82e6), (10, 82e6)]
+    growth, span = memory_growth(flat_then_bump)
+    assert span == 10 and growth < 20
+    leak = [(t, 80e6 + t * 3e6) for t in range(0, 12, 2)]  # 3 MB/s = 180 MB/min
+    assert memory_growth(leak)[0] == 180.0
+    assert memory_growth([(0, 1e8)]) == (0.0, 0.0)
+
+
+def test_scrape_metrics_history_resets_on_restart():
+    from sre_agent.config import AgentConfig
+    from sre_agent.telemetry import Scrape, ScrapeMetrics
+    m = ScrapeMetrics(AgentConfig())
+    for t, mb in [(0, 300), (2, 320), (4, 340), (6, 70)]:  # restart at t=6 drops RSS
+        m._remember("orders", Scrape(t, [("process_resident_memory_bytes", {}, mb * 1e6)]))
+    assert list(m._rss["orders"]) == [(6, 70e6)]
+    for t in range(8, 140, 2):
+        m._remember("orders", Scrape(t, [("process_resident_memory_bytes", {}, 70e6)]))
+    assert m._rss["orders"][0][0] >= 138 - 60  # only the last minute is kept
