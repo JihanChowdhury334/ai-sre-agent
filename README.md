@@ -131,6 +131,15 @@ Nemotron models through the OpenAI-compatible API (free tier, so no dollar cost 
 
 On the 38 dev scenarios: baseline 37/38, Nemotron Ultra 34/38. On all 75: baseline 70/75 (93.3%).
 
+**Later agent version (two prompt and telemetry fixes, December 12).** Memory growth is now a trend over 6+ seconds instead of two readings 2 s apart, and the tool description's healthy CPU range was corrected from "< 0.4 cores" to 0.02-0.10. Both fixes were tuned on dev only. Same default timing as the table above, one run each:
+
+| Nemotron 3 Ultra | dev | held-out |
+|---|---|---|
+| before (commit 40783ed) | 34/38 | 29/37 (78.4%) |
+| after (commit 8a9167d) | 38/38 | **35/37 (94.6%)**, 0 unsafe |
+
+The held-out score is now above the rule-based baseline's 33/37, but this is a single run of a model whose answers changed between runs in 9/37 scenarios, so treat the gap as indicative. The two held-out misses: one CPU hog dismissed as a transient spike even though the service was at 0.43 cores, and a connection leak in a service that had also just been deployed, which was blamed on the deploy. Runs: `results/memfix/`, `results/cpufix/`. The four-way comparison above used the older version.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |
