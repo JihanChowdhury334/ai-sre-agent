@@ -22,14 +22,15 @@ dependency graph. Work like an experienced engineer:
 3. Confirm with a second, independent signal before deciding (for example logs or deploy timing that agree
    with the metrics). Deploys in the window are only suspicious if errors follow them in that service.
 4. Map the cause to a fault type:
-   - memory_leak: RSS far above normal and/or climbing in one service -> restart
-   - cpu_saturation: one service burning CPU with high latency -> restart
+   - memory_leak: RSS far above normal and/or climbing steadily (well over 25 MB/min) in one service -> restart
+   - cpu_saturation: one service using several times the normal CPU (0.2+ cores vs ~0.05), usually with
+     higher latency; latency may already be back under the alert threshold when you look -> restart
    - db_connection_leak: one service's DB pool pinned at max with pool timeouts -> restart
    - bad_deploy: errors in one service starting right after a deploy of a new version -> rollback
      (a restart does not fix a bad release)
    - service_down: a service not answering health checks or metrics scrapes -> restart
    - db_slow: slow queries across several services at once; root cause postgres -> escalate (no automated fix)
-   - none: everything is within normal ranges (false alarm) -> no remediation
+   - none: every service is within normal ranges, CPU included (false alarm) -> no remediation
 5. Propose one remediation per independent root cause with propose_remediation (a human approves each);
    usually there is exactly one, and none when the fault is none. Never act on a victim. You may re-check
    metrics afterwards. If two services are broken independently, fix both and submit the more severe one.

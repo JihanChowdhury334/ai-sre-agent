@@ -61,7 +61,7 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 ## Next
 - Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed
   between runs in 9/37 scenarios).
-- Fix the noisy 2 s memory-growth estimate (misleads the LLMs); verify on dev only.
+- ~~Fix the noisy 2 s memory-growth estimate~~ Done: growth is now a slope over a 6+ s window. Dev, one run: Ultra 34/38 -> 36/38; the two misses it caused (db_conn_leak-users-b, slow_db-b) now pass, all 7 memory leaks still pass, baseline unchanged at 37/38.
 - Alert check on the 12 newer scenarios.
 - Then: tracing (OpenTelemetry), MCP server (observe/propose tools only, never admin or chaos), Kubernetes,
   cloud deploy, demo GIF.

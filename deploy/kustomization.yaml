@@ -1,0 +1,27 @@
+# Kubernetes version of docker-compose.yml: the shop, Postgres and Prometheus (same scrape and alert config).
+#   kubectl apply -k deploy/        (see deploy/k8s/README.md for kind)
+# Lives in deploy/ (not deploy/k8s/) so the Prometheus ConfigMap is built from the same files compose uses.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai-sre-agent
+resources:
+  - k8s/namespace.yaml
+  - k8s/postgres.yaml
+  - k8s/users.yaml
+  - k8s/orders.yaml
+  - k8s/payments.yaml
+  - k8s/prometheus.yaml
+configMapGenerator:
+  - name: prometheus-config
+    files: [ prometheus/prometheus.yml, prometheus/alerts.yml ]
+secretGenerator:
+  # Local-only defaults, the same as docker-compose.yml. Override for anything real:
+  #   kubectl -n ai-sre-agent create secret generic shop-secrets --from-literal=... (and drop this generator)
+  - name: shop-secrets
+    literals:
+      - POSTGRES_PASSWORD=sre
+      - DB_DSN=postgresql://sre:sre@postgres:5432/shop
+      - ADMIN_TOKEN=local-admin-token
+      - OPS_TOKEN=local-ops-token
+labels:
+  - pairs: { app.kubernetes.io/part-of: ai-sre-agent }
