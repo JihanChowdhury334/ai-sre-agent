@@ -62,6 +62,8 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed
   between runs in 9/37 scenarios).
 - ~~Fix the noisy 2 s memory-growth estimate~~ Done: growth is now a slope over a 6+ s window. Dev, one run: Ultra 34/38 -> 36/38; the two misses it caused (db_conn_leak-users-b, slow_db-b) now pass, all 7 memory leaks still pass, baseline unchanged at 37/38.
+- ~~Missed CPU hogs called false alarms~~ Done: healthy CPU range in the tool description corrected from < 0.4 to 0.02-0.10 cores (from dev traces). Dev, one run: Ultra 36/38 -> 38/38, controls still none. Threshold was chosen on dev, so the fair number is one held-out run of this version (still to do).
+- Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
 - Alert check on the 12 newer scenarios.
 - Then: tracing (OpenTelemetry), MCP server (observe/propose tools only, never admin or chaos), Kubernetes,
   cloud deploy, demo GIF.
