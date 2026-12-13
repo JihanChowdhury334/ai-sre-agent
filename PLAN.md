@@ -66,7 +66,7 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
 - Alert check on the 12 newer scenarios.
 - Then: tracing (OpenTelemetry), MCP server (observe/propose tools only, never admin or chaos), Kubernetes,
-  cloud deploy, demo GIF.
+  cloud deploy. Demo GIF done (docs/demo.gif, make demo).
 
 ## Ideas for later
 - Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.
