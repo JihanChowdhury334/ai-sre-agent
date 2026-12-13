@@ -9,6 +9,14 @@ logs, deploy history and the dependency graph, finds the root cause, and propose
 or escalate) that a human approves. A rule-based baseline agent uses the same tools, so every LLM result has
 an honest point of comparison and the evals run without an API key.
 
+![Demo: a leaked database connection in orders is found and fixed by the LLM agent](docs/demo.gif)
+
+*One real run of `eval/demo.py` against the Docker stack (waits longer than 2 s are cut short in the
+GIF; the agent took 48 s). The test harness leaks database connections in orders; the agent sees only the
+alert text, checks every service, reads the pool timeouts in the logs, restarts orders, confirms the recovery
+and submits. Customer success goes 100% -> 31% -> 100%. Run it yourself with `make demo` (rule-based agent,
+no API key) or `make demo DEMO_AGENT=llm`.*
+
 An ML layer adds an anomaly detector and a root-cause classifier trained on generated incident
 data, and a hybrid router that answers from the model when it is confident and hands the rest to the LLM agent.
 How every part works: [LEARN.md](LEARN.md), and for the ML layer [LEARN_ML.md](LEARN_ML.md); the data is
