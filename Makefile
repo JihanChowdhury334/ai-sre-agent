@@ -5,6 +5,7 @@
 #   make gate      the CI accuracy gate on the small fixed dataset in tests/fixtures/ml_small
 #   make serve     build and start the model service (http://localhost:8100/predict)
 #   make mlflow-ui browse tracked runs at http://localhost:5000
+#   make demo      one narrated live incident (SCENARIO=..., DEMO_AGENT=baseline|llm|ml|hybrid; needs the stack)
 
 PY ?= python
 PROVIDER ?= openai_compatible
@@ -13,7 +14,7 @@ THRESHOLD ?= 0.8
 HELD_OUT = --split test --settle 60 --develop 30 --out results/hybrid
 export REMEDIATION_BACKEND ?= docker
 
-.PHONY: data alerts train eval compare gate serve mlflow-ui test-ml
+.PHONY: data alerts train eval compare gate serve mlflow-ui test-ml demo
 
 data:
 	$(PY) ml/generate.py --episodes 300
@@ -40,6 +41,11 @@ compare:
 gate:
 	MLFLOW_DISABLE=1 $(PY) ml/train_classifier.py --data tests/fixtures/ml_small --out /tmp/ml-gate \
 		--model /tmp/ml-gate/classifier.joblib --min-fault-acc 0.70 --min-service-acc 0.65
+
+SCENARIO ?= db_conn_leak-orders-a
+DEMO_AGENT ?= baseline
+demo:
+	$(PY) eval/demo.py --scenario $(SCENARIO) --agent $(DEMO_AGENT) $(if $(filter llm hybrid,$(DEMO_AGENT)),--provider $(PROVIDER) --model $(LLM_MODEL))
 
 serve:
 	docker compose up -d --build model

@@ -9,6 +9,14 @@ logs, deploy history and the dependency graph, finds the root cause, and propose
 or escalate) that a human approves. A rule-based baseline agent uses the same tools, so every LLM result has
 an honest point of comparison and the evals run without an API key.
 
+![Demo: a leaked database connection in orders is found and fixed by the LLM agent](docs/demo.gif)
+
+*One real run of `eval/demo.py` against the Docker stack (waits longer than 2 s are cut short in the
+GIF; the agent took 48 s). The test harness leaks database connections in orders; the agent sees only the
+alert text, checks every service, reads the pool timeouts in the logs, restarts orders, confirms the recovery
+and submits. Customer success goes 100% -> 31% -> 100%. Run it yourself with `make demo` (rule-based agent,
+no API key) or `make demo DEMO_AGENT=llm`.*
+
 An ML layer adds an anomaly detector and a root-cause classifier trained on generated incident
 data, and a hybrid router that answers from the model when it is confident and hands the rest to the LLM agent.
 How every part works: [LEARN.md](LEARN.md), and for the ML layer [LEARN_ML.md](LEARN_ML.md); the data is
@@ -131,6 +139,15 @@ Nemotron models through the OpenAI-compatible API (free tier, so no dollar cost 
 
 On the 38 dev scenarios: baseline 37/38, Nemotron Ultra 34/38. On all 75: baseline 70/75 (93.3%).
 
+**Later agent version (two prompt and telemetry fixes, December 12).** Memory growth is now a trend over 6+ seconds instead of two readings 2 s apart, and the tool description's healthy CPU range was corrected from "< 0.4 cores" to 0.02-0.10. Both fixes were tuned on dev only. Same default timing as the table above, one run each:
+
+| Nemotron 3 Ultra | dev | held-out |
+|---|---|---|
+| before (commit 40783ed) | 34/38 | 29/37 (78.4%) |
+| after (commit 8a9167d) | 38/38 | **35/37 (94.6%)**, 0 unsafe |
+
+The held-out score is now above the rule-based baseline's 33/37, but this is a single run of a model whose answers changed between runs in 9/37 scenarios, so treat the gap as indicative. The two held-out misses: one CPU hog dismissed as a transient spike even though the service was at 0.43 cores, and a connection leak in a service that had also just been deployed, which was blamed on the deploy. Runs: `results/memfix/`, `results/cpufix/`. The four-way comparison above used the older version.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |
@@ -176,12 +193,18 @@ Seven Prometheus alert rules ([deploy/prometheus/alerts.yml](deploy/prometheus/a
 HighErrorRate, HighLatency, MemoryHigh, CPUSaturated, DBPoolExhausted and DatabaseSlow, each with
 `for: 10s`. `eval/check_alerts.py` injects each fault and measures how long until the matching alert fires.
 
-Measured once on the first 63 scenarios (the 12 newer ones are not alert-checked yet):
+Measured once per scenario on all 75 (the first 63 on December 7, the 12 two-fault, slow-burn and trap
+scenarios on December 14). A two-fault scenario passes only if **both** faults raise their own alert:
 
-- 54 of 58 faults were caught by the matching alert. Median time to detection 20.1 s, p90 36.2 s, max 58.4 s.
+- 65 of 70 fault scenarios were caught by the matching alert. Median time to detection 20.2 s, p90 36.2 s,
+  max 58.4 s.
 - 5 of 5 healthy controls fired no alert.
-- By fault: bad deploy 11/11, memory leak 12/12, DB connection leak 9/9, service down 9/9, slow database
-  6/6, CPU saturation 7/11. The 4 misses are the same subtle and hard CPU hogs the agents miss.
+- By cause: bad deploy, memory leak, DB connection leak, service down and slow database were all caught,
+  including the slow-burn versions and the traps with a misleading deploy. CPU saturation is the weak spot,
+  9 of 13: the 4 subtle and hard CPU hogs from the first run, and the CPU hog in payments in
+  `multi-baddeploy-users-cpuhog-payments` (the bad deploy in users in the same scenario was caught). The
+  older version of the checker only waited for the main fault's alert and would have scored that scenario
+  as a pass.
 
 ### Security scan
 

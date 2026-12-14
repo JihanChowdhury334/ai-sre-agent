@@ -59,6 +59,18 @@ def matches(alert: dict, ftype: str, service: str) -> bool:
     return ftype == "db_slow" or alert["labels"].get("job") == service
 
 
+def causes(sc: dict) -> list[dict]:
+    """Every independent root cause the alerts should catch: the main one plus any listed under 'also'."""
+    exp = sc["expected"]
+    return [exp, *exp.get("also", [])]
+
+
+def newly_detected(alerts: list[dict], pending: list[dict]) -> list[dict]:
+    """The pending causes that one of these firing alerts matches."""
+    return [c for c in pending
+            if any(matches(a, c["fault_type"], c["root_cause_service"]) for a in alerts)]
+
+
 def run_one(sc: dict, timeout: float) -> dict:
     exp = sc["expected"]
     reset_all()
@@ -69,21 +81,25 @@ def run_one(sc: dict, timeout: float) -> dict:
         admin(f["service"], "POST", "/admin/chaos", {"fault": f["fault"], "params": f.get("params") or {}})
     start = time.time()
     seen: set[str] = set()
-    detected_after = None
-    while time.time() - start < timeout:
+    pending = [c for c in causes(sc) if c["fault_type"] != "none"]
+    per_cause: dict[str, float | None] = {f'{c["root_cause_service"]}/{c["fault_type"]}': None for c in pending}
+    # Faults: watch until every cause is caught. Controls (no causes): watch the whole window for false alarms.
+    while time.time() - start < timeout and (pending or not per_cause):
         alerts = firing()
         seen |= {f'{a["labels"]["alertname"]}:{a["labels"].get("job", "-")}' for a in alerts}
-        if exp["fault_type"] != "none" and any(matches(a, exp["fault_type"], exp["root_cause_service"]) for a in alerts):
-            detected_after = round(time.time() - start, 1)
-            break
+        for c in newly_detected(alerts, pending):
+            per_cause[f'{c["root_cause_service"]}/{c["fault_type"]}'] = round(time.time() - start, 1)
+            pending.remove(c)
         time.sleep(2)
     if exp["fault_type"] == "none":
-        ok = not seen
+        ok, detected_after = not seen, None
     else:
-        ok = detected_after is not None
+        # A scenario with two independent faults passes only if both were caught.
+        ok = all(t is not None for t in per_cause.values())
+        detected_after = max(per_cause.values()) if ok else None
     return {"id": sc["id"], "split": sc.get("split"), "difficulty": sc["difficulty"], "fault_type": exp["fault_type"],
             "service": exp["root_cause_service"], "ok": ok, "detected_after_s": detected_after,
-            "alerts_seen": sorted(seen), "started_quiet": quiet}
+            "detected_per_cause": per_cause, "alerts_seen": sorted(seen), "started_quiet": quiet}
 
 
 def main() -> None:

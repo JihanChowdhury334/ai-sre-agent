@@ -62,9 +62,11 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed
   between runs in 9/37 scenarios).
 - ~~Fix the noisy 2 s memory-growth estimate~~ Done: growth is now a slope over a 6+ s window. Dev, one run: Ultra 34/38 -> 36/38; the two misses it caused (db_conn_leak-users-b, slow_db-b) now pass, all 7 memory leaks still pass, baseline unchanged at 37/38.
-- Alert check on the 12 newer scenarios.
+- ~~Missed CPU hogs called false alarms~~ Done: healthy CPU range in the tool description corrected from < 0.4 to 0.02-0.10 cores (from dev traces). Dev, one run: Ultra 36/38 -> 38/38, controls still none. Threshold was chosen on dev, held-out, one run: 35/37 (was 29/37 at commit 40783ed); misses: cpu_hog-users-c (0.43 cores dismissed), trap-connleak-payments-own-deploy (blamed the deploy).
+- Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
+- ~~Alert check on the 12 newer scenarios~~ Done: 11/12 (a two-fault scenario now needs both alerts); all 75: 65/70 faults, 5/5 controls quiet. CPU saturation is the weak alert (9/13 causes): CPUSaturated/HighLatency thresholds could be revisited, tuned on dev only.
 - Then: tracing (OpenTelemetry), MCP server (observe/propose tools only, never admin or chaos), Kubernetes,
-  cloud deploy, demo GIF.
+  cloud deploy. Demo GIF done (docs/demo.gif, make demo).
 
 ## Ideas for later
 - Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.

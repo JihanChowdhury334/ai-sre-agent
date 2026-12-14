@@ -119,3 +119,40 @@ def test_new_tiers_exist_with_both_splits():
     for tier in ("multi_fault", "trap", "slow_burn"):
         assert {s["split"] for s in scs if s["difficulty"] == tier} == {"dev", "test"}
     assert all(s.get("develop_s", 0) >= 30 for s in scs if s["difficulty"] == "slow_burn")
+
+
+def test_demo_customer_success_share_uses_only_the_window():
+    from demo import ok_share
+    before = {"200": 100, "500": 50}
+    after = {"200": 130, "500": 60, "ReadTimeout": 10}
+    share, n = ok_share(before, after)
+    assert n == 50 and share == 30 / 50
+    assert ok_share({}, {}) == (1.0, 0)
+
+
+def test_demo_summary_lines_show_the_signals_an_engineer_reads():
+    from demo import summarize as line
+    m = line("get_service_metrics", {"service": "orders"},
+             {"latency_p95_ms": 4850, "error_rate_5xx": 1.0, "cpu_cores_used": 0.05, "memory_rss_mb": 69,
+              "memory_growth_mb_per_min": -17.3, "db_pool": {"in_use": 5, "max": 5, "waiting": 363}})
+    assert "p95 4850 ms" in m and "5xx 100%" in m and "(-17.3/min)" in m and "pool 5/5 waiting 363" in m
+    logs = line("get_error_logs", {}, {"matching_lines": 3, "groups": [
+        {"msg": "request failed", "count": 3, "example": {"error": "PoolTimeout: no connection"}}]})
+    assert logs.startswith("3 error lines") and "PoolTimeout" in logs
+    assert "deploys in window: none" in line("get_recent_deploys", {}, {"users": {"deploys_in_window": []}})
+    assert line("get_service_metrics", {}, {"error": "scrape failed"}).endswith("scrape failed")
+
+
+def test_alert_check_needs_every_independent_cause():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
+    from check_alerts import causes, newly_detected
+    sc = yaml.safe_load((SCEN / "multi-connleak-orders-cpuhog-users.yaml").read_text())
+    pending = causes(sc)
+    assert [(c["root_cause_service"], c["fault_type"]) for c in pending] == [
+        ("orders", "db_connection_leak"), ("users", "cpu_saturation")]
+    pool = {"labels": {"alertname": "DBPoolExhausted", "job": "orders"}}
+    cpu_wrong_service = {"labels": {"alertname": "CPUSaturated", "job": "orders"}}
+    assert [c["root_cause_service"] for c in newly_detected([pool, cpu_wrong_service], pending)] == ["orders"]
+    slow = {"labels": {"alertname": "DatabaseSlow"}}
+    db = {"fault_type": "db_slow", "root_cause_service": "postgres"}
+    assert newly_detected([slow], [db]) == [db]  # a stack-wide alert, no service label needed
