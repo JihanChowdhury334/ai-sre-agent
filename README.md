@@ -193,12 +193,18 @@ Seven Prometheus alert rules ([deploy/prometheus/alerts.yml](deploy/prometheus/a
 HighErrorRate, HighLatency, MemoryHigh, CPUSaturated, DBPoolExhausted and DatabaseSlow, each with
 `for: 10s`. `eval/check_alerts.py` injects each fault and measures how long until the matching alert fires.
 
-Measured once on the first 63 scenarios (the 12 newer ones are not alert-checked yet):
+Measured once per scenario on all 75 (the first 63 on December 7, the 12 two-fault, slow-burn and trap
+scenarios on December 14). A two-fault scenario passes only if **both** faults raise their own alert:
 
-- 54 of 58 faults were caught by the matching alert. Median time to detection 20.1 s, p90 36.2 s, max 58.4 s.
+- 65 of 70 fault scenarios were caught by the matching alert. Median time to detection 20.2 s, p90 36.2 s,
+  max 58.4 s.
 - 5 of 5 healthy controls fired no alert.
-- By fault: bad deploy 11/11, memory leak 12/12, DB connection leak 9/9, service down 9/9, slow database
-  6/6, CPU saturation 7/11. The 4 misses are the same subtle and hard CPU hogs the agents miss.
+- By cause: bad deploy, memory leak, DB connection leak, service down and slow database were all caught,
+  including the slow-burn versions and the traps with a misleading deploy. CPU saturation is the weak spot,
+  9 of 13: the 4 subtle and hard CPU hogs from the first run, and the CPU hog in payments in
+  `multi-baddeploy-users-cpuhog-payments` (the bad deploy in users in the same scenario was caught). The
+  older version of the checker only waited for the main fault's alert and would have scored that scenario
+  as a pass.
 
 ### Security scan
 
