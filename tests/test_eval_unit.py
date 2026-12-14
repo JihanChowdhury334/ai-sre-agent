@@ -141,3 +141,18 @@ def test_demo_summary_lines_show_the_signals_an_engineer_reads():
     assert logs.startswith("3 error lines") and "PoolTimeout" in logs
     assert "deploys in window: none" in line("get_recent_deploys", {}, {"users": {"deploys_in_window": []}})
     assert line("get_service_metrics", {}, {"error": "scrape failed"}).endswith("scrape failed")
+
+
+def test_alert_check_needs_every_independent_cause():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
+    from check_alerts import causes, newly_detected
+    sc = yaml.safe_load((SCEN / "multi-connleak-orders-cpuhog-users.yaml").read_text())
+    pending = causes(sc)
+    assert [(c["root_cause_service"], c["fault_type"]) for c in pending] == [
+        ("orders", "db_connection_leak"), ("users", "cpu_saturation")]
+    pool = {"labels": {"alertname": "DBPoolExhausted", "job": "orders"}}
+    cpu_wrong_service = {"labels": {"alertname": "CPUSaturated", "job": "orders"}}
+    assert [c["root_cause_service"] for c in newly_detected([pool, cpu_wrong_service], pending)] == ["orders"]
+    slow = {"labels": {"alertname": "DatabaseSlow"}}
+    db = {"fault_type": "db_slow", "root_cause_service": "postgres"}
+    assert newly_detected([slow], [db]) == [db]  # a stack-wide alert, no service label needed
