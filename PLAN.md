@@ -65,7 +65,8 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - ~~Missed CPU hogs called false alarms~~ Done: healthy CPU range in the tool description corrected from < 0.4 to 0.02-0.10 cores (from dev traces). Dev, one run: Ultra 36/38 -> 38/38, controls still none. Threshold was chosen on dev, held-out, one run: 35/37 (was 29/37 at commit 40783ed); misses: cpu_hog-users-c (0.43 cores dismissed), trap-connleak-payments-own-deploy (blamed the deploy).
 - Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
 - ~~Alert check on the 12 newer scenarios~~ Done: 11/12 (a two-fault scenario now needs both alerts); all 75: 65/70 faults, 5/5 controls quiet. CPU saturation is the weak alert (9/13 causes): CPUSaturated/HighLatency thresholds could be revisited, tuned on dev only.
-- Then: tracing (OpenTelemetry), MCP server (observe/propose tools only, never admin or chaos), Kubernetes,
+- ~~Tracing (OpenTelemetry)~~ Done: services export spans to Jaeger (docker-compose.tracing.yml), one order = one trace across 3 services + Postgres, trace_id in log lines, checked in CI by eval/check_tracing.py. Possible follow-up: a get_trace tool for the agent (judge on dev only).
+- Then: MCP server (observe/propose tools only, never admin or chaos), Kubernetes,
   cloud deploy. Demo GIF done (docs/demo.gif, make demo).
 
 ## Ideas for later
