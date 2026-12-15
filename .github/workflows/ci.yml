@@ -141,7 +141,13 @@ jobs:
           curl -sf localhost:3000/api/health
       - name: Eval through Prometheus (baseline)
         run: docker compose --profile agent run --rm -e GIT_COMMIT=${{ github.sha }} eval python eval/run_eval.py --agent baseline --develop 25 --only "bad_deploy-payments-a,unavailable-users-a,control-a" --min-correct-pct 66
+      - name: Tracing (one order is one trace across orders, users, payments and Postgres)
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.tracing.yml up -d users orders payments jaeger
+          for p in 8001 8002 8003; do timeout 90 sh -c "until curl -sf localhost:$p/health; do sleep 2; done"; done
+          timeout 60 sh -c 'until curl -sf localhost:16686/api/services; do sleep 2; done'
+          python3 eval/check_tracing.py
       - run: docker compose logs --tail 50
         if: failure()
-      - run: docker compose down -v
+      - run: docker compose -f docker-compose.yml -f docker-compose.tracing.yml down -v
         if: always()
