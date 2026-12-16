@@ -222,6 +222,26 @@ python eval/check_tracing.py   # places an order and checks the whole trace reac
 Jaeger UI: http://localhost:16686. CI runs the same check on every push. The agent does not read traces
 yet; that is a possible next tool.
 
+### MCP server
+
+`agent/sre_agent/mcp_server.py` exposes the agent's observation tools over the Model Context Protocol, so
+any MCP client (Claude Desktop, Claude Code, an IDE) can investigate the shop with the same view the agent
+has: `list_services`, `get_service_metrics`, `get_error_logs`, `get_recent_deploys`, `get_dependency_graph`,
+plus `propose_remediation` and `list_proposals`. It is **observe and propose only**: a proposal is recorded as
+pending for a human to approve elsewhere, nothing is restarted or rolled back, and the server has no chaos or
+admin access. Tests check the tool list, that a proposal never reaches the code that executes fixes, and that
+the server never references the admin token; a live run over stdio during an injected connection leak found
+the full pool and the timeouts, proposed a restart, and left the fault in place.
+
+```json
+{ "mcpServers": { "ai-sre-agent": {
+    "command": "/path/to/ai-sre-agent/.venv/bin/python",
+    "args": ["-m", "sre_agent.mcp_server"],
+    "cwd": "/path/to/ai-sre-agent/agent" } } }
+```
+
+Or over HTTP: `cd agent && python -m sre_agent.mcp_server --http --port 8200` (endpoint `/mcp`).
+
 ### Security scan
 
 CI runs [Trivy](https://github.com/aquasecurity/trivy) on every built image (users, orders, payments,

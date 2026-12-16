@@ -66,8 +66,8 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
 - ~~Alert check on the 12 newer scenarios~~ Done: 11/12 (a two-fault scenario now needs both alerts); all 75: 65/70 faults, 5/5 controls quiet. CPU saturation is the weak alert (9/13 causes): CPUSaturated/HighLatency thresholds could be revisited, tuned on dev only.
 - ~~Tracing (OpenTelemetry)~~ Done: services export spans to Jaeger (docker-compose.tracing.yml), one order = one trace across 3 services + Postgres, trace_id in log lines, checked in CI by eval/check_tracing.py. Possible follow-up: a get_trace tool for the agent (judge on dev only).
-- Then: MCP server (observe/propose tools only, never admin or chaos), Kubernetes,
-  cloud deploy. Demo GIF done (docs/demo.gif, make demo).
+- ~~MCP server~~ Done: agent/sre_agent/mcp_server.py, observe + propose only (proposals stay pending, no execution, no admin/chaos), tested in process and live over stdio.
+- Then: Kubernetes remediation backend (restart/rollback via the k8s API), cloud deploy. Demo GIF done (docs/demo.gif, make demo).
 
 ## Ideas for later
 - Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.
