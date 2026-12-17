@@ -5,6 +5,8 @@ import os
 import sys
 import time
 
+from .tracing import current_trace_id
+
 
 class JsonFormatter(logging.Formatter):
     def __init__(self, service: str):
@@ -18,6 +20,9 @@ class JsonFormatter(logging.Formatter):
             "level": record.levelname,
             "msg": record.getMessage(),
         }
+        trace_id = current_trace_id()
+        if trace_id:
+            entry["trace_id"] = trace_id
         extra = getattr(record, "fields", None)
         if extra:
             entry.update(extra)

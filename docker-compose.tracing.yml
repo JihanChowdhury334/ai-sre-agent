@@ -1,0 +1,21 @@
+# Turn on OpenTelemetry tracing and add Jaeger to collect and show the traces:
+#   docker compose -f docker-compose.yml -f docker-compose.tracing.yml up -d --build
+# Jaeger UI: http://localhost:16686 (pick service "orders", then a trace: orders -> users / payments -> postgres).
+# Off by default so the eval timings are measured without tracing overhead.
+x-traced: &traced
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+
+services:
+  jaeger:
+    image: jaegertracing/jaeger:2.14.0
+    ports: [ "16686:16686", "4318:4318" ]
+
+  users:
+    environment: *traced
+    depends_on: [ jaeger ]
+  orders:
+    environment: *traced
+    depends_on: [ jaeger ]
+  payments:
+    environment: *traced
+    depends_on: [ jaeger ]

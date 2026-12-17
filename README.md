@@ -206,6 +206,42 @@ scenarios on December 14). A two-fault scenario passes only if **both** faults r
   older version of the checker only waited for the main fault's alert and would have scored that scenario
   as a pass.
 
+### Tracing
+
+Each service can send OpenTelemetry traces to Jaeger: every incoming request, every call to another service
+(the trace context rides along in the `traceparent` header) and every database query. One customer order
+becomes one trace of about 20 spans across orders, users, payments and Postgres, and every log line written
+during a traced request carries its `trace_id`, so an error in the logs leads straight to the request that
+hit it. Tracing is off by default, so the eval timings are measured without its overhead. Turn it on with:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.tracing.yml up -d --build
+python eval/check_tracing.py   # places an order and checks the whole trace reached Jaeger
+```
+
+Jaeger UI: http://localhost:16686. CI runs the same check on every push. The agent does not read traces
+yet; that is a possible next tool.
+
+### MCP server
+
+`agent/sre_agent/mcp_server.py` exposes the agent's observation tools over the Model Context Protocol, so
+any MCP client (Claude Desktop, Claude Code, an IDE) can investigate the shop with the same view the agent
+has: `list_services`, `get_service_metrics`, `get_error_logs`, `get_recent_deploys`, `get_dependency_graph`,
+plus `propose_remediation` and `list_proposals`. It is **observe and propose only**: a proposal is recorded as
+pending for a human to approve elsewhere, nothing is restarted or rolled back, and the server has no chaos or
+admin access. Tests check the tool list, that a proposal never reaches the code that executes fixes, and that
+the server never references the admin token; a live run over stdio during an injected connection leak found
+the full pool and the timeouts, proposed a restart, and left the fault in place.
+
+```json
+{ "mcpServers": { "ai-sre-agent": {
+    "command": "/path/to/ai-sre-agent/.venv/bin/python",
+    "args": ["-m", "sre_agent.mcp_server"],
+    "cwd": "/path/to/ai-sre-agent/agent" } } }
+```
+
+Or over HTTP: `cd agent && python -m sre_agent.mcp_server --http --port 8200` (endpoint `/mcp`).
+
 ### Security scan
 
 CI runs [Trivy](https://github.com/aquasecurity/trivy) on every built image (users, orders, payments,

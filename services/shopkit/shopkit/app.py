@@ -24,6 +24,7 @@ from .chaos import ChaosState, DeployLog
 from .config import Settings
 from .db import Database
 from .logs import log, setup_logging
+from .tracing import instrument_app, setup_tracing
 
 BAD_VERSION = "v1.5.0"
 
@@ -94,9 +95,12 @@ def _route_label(request: Request) -> str:
 
 
 def create_app(settings: Settings, register: Callable[[FastAPI, Service], None]) -> FastAPI:
+    tracing = setup_tracing(settings.service, settings.version)  # before the DB pool and HTTP clients exist
     svc = Service(settings)
     app = FastAPI(title=f"{settings.service} service")
     app.state.svc = svc
+    if tracing:
+        instrument_app(app)
 
     def check_admin(token: str | None) -> None:
         if token != settings.admin_token:
