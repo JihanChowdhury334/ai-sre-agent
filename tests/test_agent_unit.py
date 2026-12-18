@@ -224,3 +224,63 @@ def test_scrape_metrics_history_resets_on_restart():
     for t in range(8, 140, 2):
         m._remember("orders", Scrape(t, [("process_resident_memory_bytes", {}, 70e6)]))
     assert m._rss["orders"][0][0] >= 138 - 60  # only the last minute is kept
+
+
+class FakeApps:
+    """A Deployment that rolls out over a few polls after its pod template is patched."""
+
+    def __init__(self, polls_to_ready=2, refuse=False):
+        self.generation, self.observed, self.polls_left = 3, 3, None
+        self.polls_to_ready, self.refuse, self.patches = polls_to_ready, refuse, []
+
+    def read_namespaced_deployment(self, name, ns):
+        from types import SimpleNamespace as NS
+        if self.polls_left is not None:
+            self.polls_left -= 1
+            if self.polls_left <= 0:
+                self.observed = self.generation
+        rolling = self.observed < self.generation
+        status = NS(observed_generation=self.observed, replicas=2 if rolling else 1,
+                    updated_replicas=0 if rolling else 1, ready_replicas=1)
+        return NS(metadata=NS(generation=self.generation), spec=NS(replicas=1), status=status)
+
+    def patch_namespaced_deployment(self, name, ns, body):
+        if self.refuse:
+            raise PermissionError("deployments.apps is forbidden")
+        self.patches.append((name, ns, body))
+        self.generation += 1
+        self.polls_left = self.polls_to_ready
+
+
+def test_k8s_restart_is_a_rollout_restart_and_waits_for_ready():
+    from sre_agent.config import AgentConfig
+    from sre_agent.tools import restart_deployment
+    api = FakeApps(polls_to_ready=3)
+    out = restart_deployment(AgentConfig(), "orders", api=api, poll_s=0)
+    assert out["ok"], out
+    (name, ns, body), = api.patches
+    assert (name, ns) == ("orders", "ai-sre-agent")
+    annotations = body["spec"]["template"]["metadata"]["annotations"]
+    assert list(annotations) == ["kubectl.kubernetes.io/restartedAt"]  # only the template stamp: image unchanged
+    assert api.observed == api.generation
+
+
+def test_k8s_restart_reports_refusal_and_timeout():
+    from sre_agent.config import AgentConfig
+    from sre_agent.tools import restart_deployment
+    refused = restart_deployment(AgentConfig(), "orders", api=FakeApps(refuse=True), poll_s=0)
+    assert not refused["ok"] and "forbidden" in refused["detail"]
+    stuck = restart_deployment(AgentConfig(), "orders", api=FakeApps(polls_to_ready=10**9), timeout=0.05, poll_s=0.01)
+    assert not stuck["ok"] and "not ready" in stuck["detail"]
+
+
+def test_k8s_backend_is_used_for_restart_only(monkeypatch):
+    from sre_agent import tools
+    from sre_agent.config import AgentConfig
+    calls = []
+    monkeypatch.setattr(tools, "restart_deployment", lambda cfg, s: calls.append(s) or {"ok": True})
+    monkeypatch.setenv("REMEDIATION_BACKEND", "k8s")
+    cfg = AgentConfig()
+    assert tools.execute_remediation(cfg, "payments", "restart") == {"ok": True}
+    assert tools.execute_remediation(cfg, "payments", "escalate")["ok"] and calls == ["payments"]
+    assert not tools.execute_remediation(cfg, "postgres", "restart")["ok"]  # not a managed service
