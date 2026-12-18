@@ -11,6 +11,7 @@ resources:
   - k8s/orders.yaml
   - k8s/payments.yaml
   - k8s/prometheus.yaml
+  - k8s/agent-rbac.yaml
 configMapGenerator:
   - name: prometheus-config
     files: [ prometheus/prometheus.yml, prometheus/alerts.yml ]

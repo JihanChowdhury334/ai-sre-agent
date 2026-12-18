@@ -69,6 +69,14 @@ jobs:
             sleep 2
           done
           echo "Prometheus targets up: $up (expected 3)"; kubectl -n ai-sre-agent get pods; exit 1
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: "**/requirements*.txt" }
+      - name: Agent restart on Kubernetes (RBAC, rollout restart as the agent, bad release survives, rollback)
+        run: |
+          pip install -r agent/requirements.txt
+          python eval/check_k8s_remediation.py
+      - run: kubectl -n ai-sre-agent get pods,pvc && kubectl -n ai-sre-agent describe deploy orders | tail -20
+        if: failure()
 
   eval-baseline:
     name: Eval (baseline agent, one scenario per fault)

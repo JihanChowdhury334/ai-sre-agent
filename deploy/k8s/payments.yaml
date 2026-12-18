@@ -4,6 +4,8 @@ metadata:
   name: payments
 spec:
   replicas: 1
+  # Recreate: the old pod lets go of the state volume before the new one mounts it (a ReadWriteOnce claim).
+  strategy: { type: Recreate }
   selector: { matchLabels: { app: payments } }
   template:
     metadata:
@@ -39,11 +41,11 @@ spec:
             limits: { memory: 1Gi }
           volumeMounts:
             - { name: logs, mountPath: /logs }
-            # Survives container restarts (not pod deletion), so a restart does not undo a bad release.
+            # On a claim, so it survives new pods: a restart (rollout restart) does not undo a bad release.
             - { name: state, mountPath: /state }
       volumes:
         - { name: logs, emptyDir: {} }
-        - { name: state, emptyDir: {} }
+        - { name: state, persistentVolumeClaim: { claimName: payments-state } }
 ---
 apiVersion: v1
 kind: Service
@@ -52,3 +54,12 @@ metadata:
 spec:
   selector: { app: payments }
   ports: [ { name: http, port: 8003, targetPort: http } ]
+---
+# What is deployed (and, for a bad release, the bad code itself) must outlive any one pod.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payments-state
+spec:
+  accessModes: [ ReadWriteOnce ]
+  resources: { requests: { storage: 64Mi } }
