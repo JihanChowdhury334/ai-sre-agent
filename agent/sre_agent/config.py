@@ -49,6 +49,8 @@ class AgentConfig:
     sample_seconds: float = field(default_factory=lambda: float(os.getenv("METRICS_SAMPLE_SECONDS", "2.0")))
     max_steps: int = field(default_factory=lambda: int(os.getenv("AGENT_MAX_STEPS", "16")))
     # How "restart" is carried out: "docker" restarts the service's container (Docker Compose stack);
-    # "http" calls the service's simulated in-process restart (plain-process stack used by tests).
+    # "http" calls the service's simulated in-process restart (plain-process stack used by tests);
+    # "k8s" does a rollout restart of the service's Deployment (deploy/k8s, needs a kubeconfig or in-cluster account).
     remediation_backend: str = field(default_factory=lambda: os.getenv("REMEDIATION_BACKEND", "http"))
+    k8s_namespace: str = field(default_factory=lambda: os.getenv("K8S_NAMESPACE", "ai-sre-agent"))
     compose_project: str = field(default_factory=lambda: os.getenv("COMPOSE_PROJECT_NAME", "ai-sre-agent"))

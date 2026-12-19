@@ -1,0 +1,26 @@
+# The agent's Kubernetes identity: restart the three shop Deployments, nothing else.
+# A restart is a patch of the pod template (kubectl rollout restart), so get + patch on those Deployments is
+# all it needs. No pods/exec, no secrets, no delete, no access to Postgres or Prometheus objects.
+# Rollback and fault injection are not Kubernetes operations here (rollback uses the service's ops endpoint).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sre-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sre-agent-restart
+rules:
+  - apiGroups: [ apps ]
+    resources: [ deployments ]
+    resourceNames: [ users, orders, payments ]
+    verbs: [ get, patch ]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sre-agent-restart
+subjects:
+  - { kind: ServiceAccount, name: sre-agent }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: sre-agent-restart }

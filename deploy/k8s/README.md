@@ -22,9 +22,15 @@ What maps to what:
 |---|---|
 | `restart: unless-stopped` | Deployment + liveness probe on `/health` (Kubernetes restarts a service that stops answering) |
 | `depends_on: postgres healthy` | readiness probes; a service only gets traffic once `/health` answers |
-| `state` volume | `emptyDir` at `/state`: survives container restarts, so a restart does not undo a bad release |
+| `state` volume | a PersistentVolumeClaim per service at `/state` (Recreate rollouts): survives new pods, so a restart does not undo a bad release |
 | env vars with tokens | a Secret (`shop-secrets`), local defaults from the kustomization |
 
-Not included yet: the agent, Grafana and the model service, and persistent storage (Postgres uses `emptyDir`,
-so its data goes when the pod is deleted). The agent's `restart` action still targets Docker
-(`REMEDIATION_BACKEND=docker`); a Kubernetes backend would do `kubectl rollout restart` instead.
+The agent can restart a service here too: with `REMEDIATION_BACKEND=k8s` its `restart` is a rollout restart
+of the service's Deployment (`kubectl rollout restart`: new pods, same image), and it waits until the new
+pods are ready. Its identity is the `sre-agent` ServiceAccount in `agent-rbac.yaml`, allowed only get and
+patch on the three shop Deployments. `python eval/check_k8s_remediation.py` (run in CI against kind)
+checks that RBAC, restarts orders with that account's token, and confirms a memory leak is cleared while a
+bad release survives the restart until it is rolled back.
+
+Not included yet: the agent itself as a pod (it runs outside the cluster with a kubeconfig), Grafana, the
+model service, and persistent storage for Postgres (`emptyDir`, so its data goes when the pod is deleted).

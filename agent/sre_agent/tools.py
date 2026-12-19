@@ -269,6 +269,8 @@ def execute_remediation(cfg: AgentConfig, service: str, action: str) -> dict:
         return {"ok": False, "detail": f"cannot {action} {service}: not a managed service"}
     if action == "restart" and cfg.remediation_backend == "docker":
         return restart_container(cfg, service)
+    if action == "restart" and cfg.remediation_backend == "k8s":
+        return restart_deployment(cfg, service)
     try:  # rollback is a deploy operation, so it always goes through the service's ops endpoint
         r = httpx.post(f"{cfg.service_urls[service]}/admin/{action}", headers={"x-admin-token": cfg.ops_token}, timeout=10)
         return {"ok": r.status_code == 200, "status": r.status_code, "detail": r.json()}
@@ -293,6 +295,37 @@ def restart_container(cfg: AgentConfig, service: str, health_timeout: float = 60
             return {"ok": True, "detail": f"restarted container {found[0].name}; healthy after {time.time() - t0:.1f}s"}
         time.sleep(1)
     return {"ok": False, "detail": f"restarted container {found[0].name} but it is not healthy after {health_timeout:.0f}s"}
+
+
+def restart_deployment(cfg: AgentConfig, service: str, timeout: float = 180, api=None, poll_s: float = 2.0) -> dict:
+    """Kubernetes restart: what `kubectl rollout restart` does. Stamping the pod template with the time makes the
+    Deployment replace its pods (fresh process, fresh memory); the image and the deployed-version state stay.
+    Done when the new pods are rolled out and ready. Needs get + patch on deployments, nothing else
+    (deploy/k8s/agent-rbac.yaml). api: tests pass a fake AppsV1Api."""
+    if api is None:
+        from kubernetes import client, config  # only needed for this backend
+        try:
+            config.load_incluster_config()
+        except config.ConfigException:
+            config.load_kube_config()
+        api = client.AppsV1Api()
+    ns = cfg.k8s_namespace
+    try:
+        before = api.read_namespaced_deployment(service, ns).metadata.generation
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        api.patch_namespaced_deployment(service, ns, {"spec": {"template": {"metadata": {
+            "annotations": {"kubectl.kubernetes.io/restartedAt": stamp}}}}})
+    except Exception as exc:  # noqa: BLE001 - an API refusal is a failed fix, reported to the agent
+        return {"ok": False, "detail": f"could not restart deployment {ns}/{service}: {type(exc).__name__}: {exc}"}
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        d = api.read_namespaced_deployment(service, ns)
+        st, want = d.status, d.spec.replicas or 1
+        if ((st.observed_generation or 0) > before and (st.updated_replicas or 0) == want
+                and (st.ready_replicas or 0) == want and (st.replicas or 0) == want):
+            return {"ok": True, "detail": f"rolled out new pods for deployment {ns}/{service}; ready after {time.time() - t0:.1f}s"}
+        time.sleep(poll_s)
+    return {"ok": False, "detail": f"restarted deployment {ns}/{service} but it is not ready after {timeout:.0f}s"}
 
 
 def render(result: dict, limit: int = 6000) -> str:
