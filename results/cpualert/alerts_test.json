@@ -1,0 +1,150 @@
+[
+ {
+  "id": "control-b",
+  "split": "test",
+  "difficulty": "misdirected",
+  "fault_type": "none",
+  "service": "none",
+  "ok": true,
+  "detected_after_s": null,
+  "detected_per_cause": {},
+  "alerts_seen": [],
+  "started_quiet": true
+ },
+ {
+  "id": "control-d",
+  "split": "test",
+  "difficulty": "misdirected",
+  "fault_type": "none",
+  "service": "none",
+  "ok": true,
+  "detected_after_s": null,
+  "detected_per_cause": {},
+  "alerts_seen": [],
+  "started_quiet": true
+ },
+ {
+  "id": "control-e",
+  "split": "test",
+  "difficulty": "standard",
+  "fault_type": "none",
+  "service": "none",
+  "ok": true,
+  "detected_after_s": null,
+  "detected_per_cause": {},
+  "alerts_seen": [],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-payments-a",
+  "split": "test",
+  "difficulty": "standard",
+  "fault_type": "cpu_saturation",
+  "service": "payments",
+  "ok": true,
+  "detected_after_s": 20.2,
+  "detected_per_cause": {
+   "payments/cpu_saturation": 20.2
+  },
+  "alerts_seen": [
+   "CPUSaturated:payments"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-payments-b",
+  "split": "test",
+  "difficulty": "misdirected",
+  "fault_type": "cpu_saturation",
+  "service": "payments",
+  "ok": true,
+  "detected_after_s": 20.1,
+  "detected_per_cause": {
+   "payments/cpu_saturation": 20.1
+  },
+  "alerts_seen": [
+   "CPUSaturated:payments"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-payments-c",
+  "split": "test",
+  "difficulty": "subtle",
+  "fault_type": "cpu_saturation",
+  "service": "payments",
+  "ok": true,
+  "detected_after_s": 26.2,
+  "detected_per_cause": {
+   "payments/cpu_saturation": 26.2
+  },
+  "alerts_seen": [
+   "CPUSaturated:payments"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-users-b",
+  "split": "test",
+  "difficulty": "misdirected",
+  "fault_type": "cpu_saturation",
+  "service": "users",
+  "ok": true,
+  "detected_after_s": 20.1,
+  "detected_per_cause": {
+   "users/cpu_saturation": 20.1
+  },
+  "alerts_seen": [
+   "CPUSaturated:users"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-users-c",
+  "split": "test",
+  "difficulty": "subtle",
+  "fault_type": "cpu_saturation",
+  "service": "users",
+  "ok": true,
+  "detected_after_s": 28.2,
+  "detected_per_cause": {
+   "users/cpu_saturation": 28.2
+  },
+  "alerts_seen": [
+   "CPUSaturated:users"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "hard-cpu_hog-orders",
+  "split": "test",
+  "difficulty": "hard",
+  "fault_type": "cpu_saturation",
+  "service": "orders",
+  "ok": true,
+  "detected_after_s": 24.2,
+  "detected_per_cause": {
+   "orders/cpu_saturation": 24.2
+  },
+  "alerts_seen": [
+   "CPUSaturated:orders"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "trap-cpuhog-orders-own-deploy",
+  "split": "test",
+  "difficulty": "trap",
+  "fault_type": "cpu_saturation",
+  "service": "orders",
+  "ok": true,
+  "detected_after_s": 18.1,
+  "detected_per_cause": {
+   "orders/cpu_saturation": 18.1
+  },
+  "alerts_seen": [
+   "CPUSaturated:orders"
+  ],
+  "started_quiet": true
+ }
+]

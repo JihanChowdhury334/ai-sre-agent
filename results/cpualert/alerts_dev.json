@@ -1,0 +1,145 @@
+[
+ {
+  "id": "control-a",
+  "split": "dev",
+  "difficulty": "standard",
+  "fault_type": "none",
+  "service": "none",
+  "ok": true,
+  "detected_after_s": null,
+  "detected_per_cause": {},
+  "alerts_seen": [],
+  "started_quiet": true
+ },
+ {
+  "id": "control-c",
+  "split": "dev",
+  "difficulty": "misdirected",
+  "fault_type": "none",
+  "service": "none",
+  "ok": true,
+  "detected_after_s": null,
+  "detected_per_cause": {},
+  "alerts_seen": [],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-orders-a",
+  "split": "dev",
+  "difficulty": "standard",
+  "fault_type": "cpu_saturation",
+  "service": "orders",
+  "ok": true,
+  "detected_after_s": 20.1,
+  "detected_per_cause": {
+   "orders/cpu_saturation": 20.1
+  },
+  "alerts_seen": [
+   "CPUSaturated:orders"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-orders-b",
+  "split": "dev",
+  "difficulty": "misdirected",
+  "fault_type": "cpu_saturation",
+  "service": "orders",
+  "ok": true,
+  "detected_after_s": 20.1,
+  "detected_per_cause": {
+   "orders/cpu_saturation": 20.1
+  },
+  "alerts_seen": [
+   "CPUSaturated:orders"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-orders-c",
+  "split": "dev",
+  "difficulty": "subtle",
+  "fault_type": "cpu_saturation",
+  "service": "orders",
+  "ok": true,
+  "detected_after_s": 20.1,
+  "detected_per_cause": {
+   "orders/cpu_saturation": 20.1
+  },
+  "alerts_seen": [
+   "CPUSaturated:orders"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "cpu_hog-users-a",
+  "split": "dev",
+  "difficulty": "standard",
+  "fault_type": "cpu_saturation",
+  "service": "users",
+  "ok": true,
+  "detected_after_s": 24.2,
+  "detected_per_cause": {
+   "users/cpu_saturation": 24.2
+  },
+  "alerts_seen": [
+   "CPUSaturated:users"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "hard-cpu_hog-users",
+  "split": "dev",
+  "difficulty": "hard",
+  "fault_type": "cpu_saturation",
+  "service": "users",
+  "ok": true,
+  "detected_after_s": 30.2,
+  "detected_per_cause": {
+   "users/cpu_saturation": 30.2
+  },
+  "alerts_seen": [
+   "CPUSaturated:users"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "multi-baddeploy-users-cpuhog-payments",
+  "split": "dev",
+  "difficulty": "multi_fault",
+  "fault_type": "bad_deploy",
+  "service": "users",
+  "ok": true,
+  "detected_after_s": 30.2,
+  "detected_per_cause": {
+   "users/bad_deploy": 30.2,
+   "payments/cpu_saturation": 24.2
+  },
+  "alerts_seen": [
+   "CPUSaturated:payments",
+   "HighErrorRate:orders",
+   "HighErrorRate:users"
+  ],
+  "started_quiet": true
+ },
+ {
+  "id": "multi-connleak-orders-cpuhog-users",
+  "split": "dev",
+  "difficulty": "multi_fault",
+  "fault_type": "db_connection_leak",
+  "service": "orders",
+  "ok": true,
+  "detected_after_s": 20.1,
+  "detected_per_cause": {
+   "orders/db_connection_leak": 16.1,
+   "users/cpu_saturation": 20.1
+  },
+  "alerts_seen": [
+   "CPUSaturated:users",
+   "DBPoolExhausted:orders",
+   "HighErrorRate:orders",
+   "HighLatency:orders"
+  ],
+  "started_quiet": true
+ }
+]

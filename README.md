@@ -206,6 +206,22 @@ scenarios on December 14). A two-fault scenario passes only if **both** faults r
   older version of the checker only waited for the main fault's alert and would have scored that scenario
   as a pass.
 
+**CPU threshold lowered (December 19).** CPUSaturated fired at 0.5 cores, above the weaker CPU hogs.
+`eval/cpu_levels.py` measured each service's peak CPU on the 38 dev scenarios at the default 20 requests
+per second: services without a CPU hog peaked at 0.076 cores, and the weakest CPU hog at 0.273. The
+threshold is now 0.15 cores, chosen from those dev numbers only. Alert check, one run each:
+
+| CPU scenarios | at 0.5 cores | at 0.15 cores | controls quiet |
+|---|---|---|---|
+| dev (7 faults) | 5/7 | 7/7 | 2/2 |
+| held-out (7 faults) | 3/7 | 7/7 | 3/3 |
+
+Median time to detection 20.1 s on dev and 20.2 s held-out, max 30.2 s. The other alerts were not changed,
+so with this rule all 70 fault scenarios in the set raise the matching alert. The caveat: the threshold sits
+about 2x above normal CPU at 20 requests per second. With much more traffic, healthy services would use more
+CPU and 0.15 could page falsely; a production rule would compare against each service's own baseline.
+Data: `results/cpualert/`.
+
 ### Tracing
 
 Each service can send OpenTelemetry traces to Jaeger: every incoming request, every call to another service
