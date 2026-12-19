@@ -36,7 +36,7 @@ groups:
           summary: "{{ $labels.job }}: memory high or climbing fast"
 
       - alert: CPUSaturated
-        expr: rate(process_cpu_seconds_total[30s]) > 0.5
+        expr: rate(process_cpu_seconds_total[30s]) > 0.15
         for: 10s
         labels: { severity: page }
         annotations:
