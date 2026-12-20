@@ -156,3 +156,66 @@ def test_alert_check_needs_every_independent_cause():
     slow = {"labels": {"alertname": "DatabaseSlow"}}
     db = {"fault_type": "db_slow", "root_cause_service": "postgres"}
     assert newly_detected([slow], [db]) == [db]  # a stack-wide alert, no service label needed
+
+
+def _result(sid, error=None):
+    t = trace("orders", "bad_deploy", [("rollback", "orders")])
+    t["error"] = error
+    return {"scenario": sid, "difficulty": "standard", "grade": {"correct": False, "diagnosed": None,
+            "diagnosed_fault": None, "actions": []}, "trace": t}
+
+
+def test_api_failure_streak_counts_only_the_latest_run_of_api_errors():
+    import run_eval
+    bad = "BadRequestError: Error code: 400 - DEGRADED function cannot be invoked"
+    assert run_eval.api_failure_streak([]) == 0
+    assert run_eval.api_failure_streak([_result("a", bad), _result("b"), _result("c", bad), _result("d", bad)]) == 2
+    assert run_eval.api_failure_streak([_result("a", bad), _result("b")]) == 0
+    # an agent bug inside a tool is not an API outage
+    assert not run_eval.is_api_error(_result("a", "KeyError: 'service'"))
+    assert run_eval.is_api_error(_result("a", "RateLimitError: slow down"))
+
+
+class _NoLoad:
+    def __init__(self, rps):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _fake_run(monkeypatch, tmp_path, errors):
+    import json
+
+    import run_eval
+    scs = [{"id": f"s{i}"} for i in range(len(errors))]
+    it = iter(errors)
+    monkeypatch.setattr(run_eval, "load_scenarios", lambda only, split: scs)
+    monkeypatch.setattr(run_eval, "make_runner", lambda args: ("llm:test", None, None))
+    monkeypatch.setattr(run_eval, "LoadGen", _NoLoad)
+    monkeypatch.setattr(run_eval.time, "sleep", lambda s: None)
+    monkeypatch.setattr(run_eval, "run_one", lambda sc, run_agent, args: _result(sc["id"], next(it)))
+    import report
+    monkeypatch.setattr(report, "summarize", lambda results: {"correct": 0, "n": len(results), "correct_pct": 0,
+                                                               "resolved_pct": 0, "unsafe_actions": 0})
+    monkeypatch.setattr(sys, "argv", ["run_eval.py", "--out", str(tmp_path)])
+    code = run_eval.main()
+    run = json.loads(next(tmp_path.glob("run_*.json")).read_text())
+    return code, [r["scenario"] for r in run["results"]]
+
+
+def test_run_stops_on_an_api_outage_and_keeps_the_scenarios_out(monkeypatch, tmp_path):
+    bad = "BadRequestError: Error code: 400"
+    code, kept = _fake_run(monkeypatch, tmp_path, [None, bad, bad, bad, None, None])
+    assert code == 2
+    assert kept == ["s0"]  # s1-s3 were outage failures, s4-s5 never ran; --resume reruns all of them
+
+
+def test_scattered_api_errors_do_not_stop_the_run(monkeypatch, tmp_path):
+    bad = "BadRequestError: Error code: 400"
+    code, kept = _fake_run(monkeypatch, tmp_path, [bad, None, bad, None, bad, None])
+    assert code == 0
+    assert len(kept) == 6
