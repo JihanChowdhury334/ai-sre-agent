@@ -61,6 +61,9 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 ## Next
 - Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed
   between runs in 9/37 scenarios).
+  Tried Dec 20: NVIDIA's Ultra endpoint was down (400 "DEGRADED function cannot be invoked"), and the eval scored
+  that as agent failures. Fixed: run_eval.py now stops after 3 API failures in a row (exit 2), leaves those
+  scenarios out of the file and tells you to --resume. No committed run had an API error. Repeat when the model is back.
 - ~~Fix the noisy 2 s memory-growth estimate~~ Done: growth is now a slope over a 6+ s window. Dev, one run: Ultra 34/38 -> 36/38; the two misses it caused (db_conn_leak-users-b, slow_db-b) now pass, all 7 memory leaks still pass, baseline unchanged at 37/38.
 - ~~Missed CPU hogs called false alarms~~ Done: healthy CPU range in the tool description corrected from < 0.4 to 0.02-0.10 cores (from dev traces). Dev, one run: Ultra 36/38 -> 38/38, controls still none. Threshold was chosen on dev, held-out, one run: 35/37 (was 29/37 at commit 40783ed); misses: cpu_hog-users-c (0.43 cores dismissed), trap-connleak-payments-own-deploy (blamed the deploy).
 - Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
