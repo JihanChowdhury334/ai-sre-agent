@@ -40,7 +40,7 @@ groups:
         for: 10s
         labels: { severity: page }
         annotations:
-          summary: "{{ $labels.job }}: using {{ $value | humanize }} CPU cores"
+          summary: "{{ $labels.job }}: using {{ printf \"%.2f\" $value }} CPU cores"
 
       - alert: DBPoolExhausted
         expr: db_pool_in_use >= db_pool_max and db_pool_waiting > 0
