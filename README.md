@@ -192,6 +192,9 @@ What the numbers say:
 Seven Prometheus alert rules ([deploy/prometheus/alerts.yml](deploy/prometheus/alerts.yml)): ServiceDown,
 HighErrorRate, HighLatency, MemoryHigh, CPUSaturated, DBPoolExhausted and DatabaseSlow, each with
 `for: 10s`. `eval/check_alerts.py` injects each fault and measures how long until the matching alert fires.
+The rules also have unit tests ([deploy/prometheus/alerts_test.yml](deploy/prometheus/alerts_test.yml)), which CI
+runs with `promtool test rules`. Each rule gets one made-up series that must page and one close-but-healthy series
+that must not, for example CPU at 0.27 cores (the weakest measured hog) against 0.08 (the busiest healthy service).
 
 Measured once per scenario on all 75 (the first 63 on December 7, the 12 two-fault, slow-burn and trap
 scenarios on December 14). A two-fault scenario passes only if **both** faults raise their own alert:
