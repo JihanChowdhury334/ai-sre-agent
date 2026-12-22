@@ -1,0 +1,395 @@
+{
+ "incident": {
+  "id": "db_conn_leak-users-b",
+  "alert": "orders: checkout failures above 5%",
+  "window_start": 1797971652.4862416
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 41.29,
+ "tool_calls": 11,
+ "usage": {
+  "input_tokens": 16439,
+  "output_tokens": 1390,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "users",
+  "fault_type": "db_connection_leak",
+  "summary": "Orders alerted with 63.5% 5xx errors and high latency. Metrics showed orders' downstream calls to users failing at 100% error rate. The users service had 100% 5xx error rate, 3.5s p50 latency, and its DB connection pool was exhausted (5/5 in use, 276 waiting) with PoolTimeout errors in logs. No recent deploy for users. Restarting users cleared the leaked connections; both users and orders returned to 0% error rate and normal latency.",
+  "confidence": 0.98,
+  "t": 41.29
+ },
+ "remediations": [
+  {
+   "service": "users",
+   "action": "restart",
+   "reason": "users service DB connection pool exhausted (5/5 in use, 276 waiting) with PoolTimeout errors. This is a db_connection_leak causing 100% error rate in users, which cascades to orders (63.5% 5xx) via failed downstream calls. No recent deploy for users. Restart will clear leaked connections.",
+   "t": 24.57,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout failures above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 14.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 15.3,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 38.6,
+   "detail": "restart users"
+  },
+  {
+   "stage": "fix applied",
+   "t": 38.6,
+   "detail": "restart users"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 55.3,
+   "detail": "users/db_connection_leak"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 1.28,
+   "tool": "list_services",
+   "args": {},
+   "ms": 41,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.3",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 4.91,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6102,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 12.19,
+    "error_rate_5xx": 0.635,
+    "latency_p50_ms": 2638,
+    "latency_p95_ms": 4764,
+    "cpu_cores_used": 0.05,
+    "memory_rss_mb": 73,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 7.74,
+      "error_rate": 1.0
+     },
+     "payments": {
+      "calls_per_s": 0.0,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 11.01,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 11.52,
+    "error_rate_5xx": 1.0,
+    "latency_p50_ms": 3500,
+    "latency_p95_ms": 4850,
+    "cpu_cores_used": 0.04,
+    "memory_rss_mb": 72,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 5,
+     "max": 5,
+     "waiting": 276
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 11.01,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.3",
+    "window_s": 6.1,
+    "requests_per_s": 3.13,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.01,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 17.18,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "users"
+   },
+   "ms": 46,
+   "result": {
+    "service": "users",
+    "since_s_ago": 31,
+    "matching_lines": 321,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "request failed",
+      "count": 321,
+      "example": {
+       "path": "/users/189",
+       "error": "PoolTimeout: couldn't get a connection after 2.00 sec"
+      },
+      "first_seen_s_ago": 27,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 17.23,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 48,
+   "result": {
+    "service": "orders",
+    "since_s_ago": 31,
+    "matching_lines": 232,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "call to users failed",
+      "count": 210,
+      "example": {
+       "target": "users",
+       "error": "ReadTimeout: timed out"
+      },
+      "first_seen_s_ago": 27,
+      "last_seen_s_ago": 0
+     },
+     {
+      "level": "ERROR",
+      "msg": "users returned 500",
+      "count": 22,
+      "example": {
+       "target": "users",
+       "status": 500
+      },
+      "first_seen_s_ago": 23,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "t": 17.28,
+   "tool": "get_recent_deploys",
+   "args": {},
+   "ms": 42,
+   "result": {
+    "users": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "orders": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "payments": {
+     "current_version": "v1.4.3",
+     "deploys_in_window": [
+      {
+       "version": "v1.4.3",
+       "note": "config change: raise log retention",
+       "s_ago": 31
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 24.57,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "users",
+    "action": "restart",
+    "reason": "users service DB connection pool exhausted (5/5 in use, 276 waiting) with PoolTimeout errors. This is a db_connection_leak causing 100% error rate in users, which cascades to orders (63.5% 5xx) via failed downstream calls. No recent deploy for users. Restart will clear leaked connections."
+   },
+   "ms": 6431,
+   "result": {
+    "service": "users",
+    "action": "restart",
+    "reason": "users service DB connection pool exhausted (5/5 in use, 276 waiting) with PoolTimeout errors. This is a db_connection_leak causing 100% error rate in users, which cascades to orders (63.5% 5xx) via failed downstream calls. No recent deploy for users. Restart will clear leaked connections.",
+    "t": 24.57,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+    }
+   }
+  },
+  {
+   "n": 9,
+   "t": 33.58,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 2053,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 14.34,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 9,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": -15.3,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 30.7
+   }
+  },
+  {
+   "n": 10,
+   "t": 35.63,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 14.81,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 8,
+    "latency_p95_ms": 23,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 73,
+    "memory_growth_mb_per_min": 0.1,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 9.87,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 9.87,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 30.7
+   }
+  },
+  {
+   "n": 11,
+   "t": 41.29,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "users",
+    "fault_type": "db_connection_leak",
+    "summary": "Orders alerted with 63.5% 5xx errors and high latency. Metrics showed orders' downstream calls to users failing at 100% error rate. The users service had 100% 5xx error rate, 3.5s p50 latency, and its DB connection pool was exhausted (5/5 in use, 276 waiting) with PoolTimeout errors in logs. No recent deploy for users. Restarting users cleared the leaked connections; both users and orders returned to 0% error rate and normal latency.",
+    "confidence": 0.98
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

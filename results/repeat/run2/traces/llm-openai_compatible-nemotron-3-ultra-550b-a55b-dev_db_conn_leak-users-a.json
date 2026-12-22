@@ -1,0 +1,346 @@
+{
+ "incident": {
+  "id": "db_conn_leak-users-a",
+  "alert": "users: 5xx error rate above 5%",
+  "window_start": 1797968361.0706868
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 54.05,
+ "tool_calls": 10,
+ "usage": {
+  "input_tokens": 26408,
+  "output_tokens": 1417,
+  "llm_calls": 10
+ },
+ "diagnosis": {
+  "root_cause_service": "users",
+  "fault_type": "db_connection_leak",
+  "summary": "The users service had a DB connection leak: its connection pool was pinned at max (5/5) with 246 waiters, causing 100% 5xx errors and PoolTimeout log entries. No deploy occurred in the alert window. Restarting the users service cleared the leaked connections; metrics now show 0% error rate, normal latency (5 ms p50), and an empty pool.",
+  "confidence": 0.98,
+  "t": 54.05
+ },
+ "remediations": [
+  {
+   "service": "users",
+   "action": "restart",
+   "reason": "users service has a DB connection leak: pool pinned at max (5/5) with 246 waiters, 100% error rate, and logs show PoolTimeout errors. No recent deploy. Restart will clear leaked connections.",
+   "t": 37.23,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "users: 5xx error rate above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 13.0,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 49.2,
+   "detail": "restart users"
+  },
+  {
+   "stage": "fix applied",
+   "t": 49.2,
+   "detail": "restart users"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 66.0,
+   "detail": "users/db_connection_leak"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 0.97,
+   "tool": "list_services",
+   "args": {},
+   "ms": 53,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 2.89,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 6119,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 10.51,
+    "error_rate_5xx": 1.0,
+    "latency_p50_ms": 3500,
+    "latency_p95_ms": 4850,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 72,
+    "memory_growth_mb_per_min": 8.5,
+    "db_pool": {
+     "in_use": 5,
+     "max": 5,
+     "waiting": 246
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 12.65,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 15.11,
+    "error_rate_5xx": 0.511,
+    "latency_p50_ms": 2064,
+    "latency_p95_ms": 4706,
+    "cpu_cores_used": 0.05,
+    "memory_rss_mb": 72,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 7.72,
+      "error_rate": 1.0
+     },
+     "payments": {
+      "calls_per_s": 0.0,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 14.47,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 1.97,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.01,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 1.5,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 17.66,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "users"
+   },
+   "ms": 71,
+   "result": {
+    "service": "users",
+    "since_s_ago": 30,
+    "matching_lines": 318,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "request failed",
+      "count": 318,
+      "example": {
+       "path": "/users/125",
+       "error": "PoolTimeout: couldn't get a connection after 2.00 sec"
+      },
+      "first_seen_s_ago": 27,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 21.12,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 78,
+   "result": {
+    "service": "orders",
+    "since_s_ago": 33,
+    "matching_lines": 279,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "call to users failed",
+      "count": 262,
+      "example": {
+       "target": "users",
+       "error": "ReadTimeout: timed out"
+      },
+      "first_seen_s_ago": 31,
+      "last_seen_s_ago": 0
+     },
+     {
+      "level": "ERROR",
+      "msg": "users returned 500",
+      "count": 17,
+      "example": {
+       "target": "users",
+       "status": 500
+      },
+      "first_seen_s_ago": 26,
+      "last_seen_s_ago": 5
+     }
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "t": 23.17,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "users"
+   },
+   "ms": 16,
+   "result": {
+    "users": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 37.23,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "users",
+    "action": "restart",
+    "reason": "users service has a DB connection leak: pool pinned at max (5/5) with 246 waiters, 100% error rate, and logs show PoolTimeout errors. No recent deploy. Restart will clear leaked connections."
+   },
+   "ms": 6405,
+   "result": {
+    "service": "users",
+    "action": "restart",
+    "reason": "users service has a DB connection leak: pool pinned at max (5/5) with 246 waiters, 100% error rate, and logs show PoolTimeout errors. No recent deploy. Restart will clear leaked connections.",
+    "t": 37.23,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+    }
+   }
+  },
+  {
+   "n": 9,
+   "t": 44.87,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 2053,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 12.88,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.04,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": -10.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 44.0
+   }
+  },
+  {
+   "n": 10,
+   "t": 54.05,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "users",
+    "fault_type": "db_connection_leak",
+    "summary": "The users service had a DB connection leak: its connection pool was pinned at max (5/5) with 246 waiters, causing 100% 5xx errors and PoolTimeout log entries. No deploy occurred in the alert window. Restarting the users service cleared the leaked connections; metrics now show 0% error rate, normal latency (5 ms p50), and an empty pool.",
+    "confidence": 0.98
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

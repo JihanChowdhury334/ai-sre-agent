@@ -1,0 +1,360 @@
+{
+ "incident": {
+  "id": "bad_deploy-payments-c",
+  "alert": "orders: checkout failures above 5%",
+  "window_start": 1797967511.4835558
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 27.29,
+ "tool_calls": 10,
+ "usage": {
+  "input_tokens": 15709,
+  "output_tokens": 956,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "payments",
+  "fault_type": "bad_deploy",
+  "summary": "Orders checkout failures (10.5% 5xx) were caused by downstream payments service returning 19.4% 5xx errors. Payments v1.4.3 was deployed 24 seconds before the alert and introduced a TypeError: 'unsupported operand type(s) for +: Decimal and float'. Rolling back payments to v1.4.2 eliminated errors in both services.",
+  "confidence": 0.98,
+  "t": 27.29
+ },
+ "remediations": [
+  {
+   "service": "payments",
+   "action": "rollback",
+   "reason": "Payments v1.4.3 deployed 24s ago introduced a TypeError (Decimal + float) causing ~19% 5xx errors. Orders failures are downstream of this. Rollback to previous version will fix the bug.",
+   "t": 18.74,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "status": 200,
+    "detail": {
+     "ok": true,
+     "version": "v1.4.2"
+    }
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout failures above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 13.2,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 30.7,
+   "detail": "rollback payments"
+  },
+  {
+   "stage": "fix applied",
+   "t": 30.7,
+   "detail": "rollback payments"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 39.3,
+   "detail": "payments/bad_deploy"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 1.22,
+   "tool": "list_services",
+   "args": {},
+   "ms": 50,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.3",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 2.95,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6104,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 15.64,
+    "error_rate_5xx": 0.105,
+    "latency_p50_ms": 6,
+    "latency_p95_ms": 20,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 8.89,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 8.89,
+      "error_rate": 0.185
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 9.06,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 11.2,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 9,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 9.06,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.3",
+    "window_s": 6.1,
+    "requests_per_s": 11.01,
+    "error_rate_5xx": 0.194,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.02,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 12.35,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 53,
+   "result": {
+    "service": "payments",
+    "since_s_ago": 24,
+    "matching_lines": 54,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "unhandled exception in request handler",
+      "count": 54,
+      "example": {
+       "path": "/payments/231",
+       "version": "v1.4.3",
+       "error": "TypeError: unsupported operand type(s) for +: 'Decimal' and 'float'"
+      },
+      "first_seen_s_ago": 24,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 12.4,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 18,
+   "result": {
+    "payments": {
+     "current_version": "v1.4.3",
+     "deploys_in_window": [
+      {
+       "version": "v1.4.3",
+       "note": "release 1.4.3",
+       "s_ago": 24
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 18.74,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "payments",
+    "action": "rollback",
+    "reason": "Payments v1.4.3 deployed 24s ago introduced a TypeError (Decimal + float) causing ~19% 5xx errors. Orders failures are downstream of this. Rollback to previous version will fix the bug."
+   },
+   "ms": 13,
+   "result": {
+    "service": "payments",
+    "action": "rollback",
+    "reason": "Payments v1.4.3 deployed 24s ago introduced a TypeError (Decimal + float) causing ~19% 5xx errors. Orders failures are downstream of this. Rollback to previous version will fix the bug.",
+    "t": 18.74,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "status": 200,
+     "detail": {
+      "ok": true,
+      "version": "v1.4.2"
+     }
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 20.96,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 2069,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 10.84,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 20.0
+   }
+  },
+  {
+   "n": 9,
+   "t": 23.03,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 14.81,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 14,
+    "latency_p95_ms": 24,
+    "cpu_cores_used": 0.07,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.5,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 10.37,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 10.37,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 20.0
+   }
+  },
+  {
+   "n": 10,
+   "t": 27.29,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "payments",
+    "fault_type": "bad_deploy",
+    "summary": "Orders checkout failures (10.5% 5xx) were caused by downstream payments service returning 19.4% 5xx errors. Payments v1.4.3 was deployed 24 seconds before the alert and introduced a TypeError: 'unsupported operand type(s) for +: Decimal and float'. Rolling back payments to v1.4.2 eliminated errors in both services.",
+    "confidence": 0.98
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

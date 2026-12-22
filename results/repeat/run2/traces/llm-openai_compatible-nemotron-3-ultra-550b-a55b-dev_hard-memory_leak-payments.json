@@ -1,0 +1,296 @@
+{
+ "incident": {
+  "id": "hard-memory_leak-payments",
+  "alert": "payments: memory usage climbing",
+  "window_start": 1797968692.0886252
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 82.92,
+ "tool_calls": 9,
+ "usage": {
+  "input_tokens": 15086,
+  "output_tokens": 898,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "payments",
+  "fault_type": "memory_leak",
+  "summary": "Alert fired for payments memory climbing. Metrics showed payments RSS at 140 MB growing at 165 MB/min (far above 25 MB/min threshold), while CPU, latency, error rate, and DB pool were normal. No error logs or recent deploys. Orders and users services were healthy. Restart cleared the leak; post-restart RSS is 66 MB with 1.2 MB/min growth.",
+  "confidence": 0.95,
+  "t": 82.92
+ },
+ "remediations": [
+  {
+   "service": "payments",
+   "action": "restart",
+   "reason": "Memory leak detected: payments service RSS at 140 MB growing at 165 MB/min (far above 25 MB/min threshold). No errors in logs, no recent deploys, CPU and latency normal. Restart will clear leaked memory.",
+   "t": 65.12,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "payments: memory usage climbing"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 18.4,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 77.1,
+   "detail": "restart payments"
+  },
+  {
+   "stage": "fix applied",
+   "t": 77.1,
+   "detail": "restart payments"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 94.9,
+   "detail": "payments/memory_leak"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 6.45,
+   "tool": "list_services",
+   "args": {},
+   "ms": 43,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 8.96,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 6114,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 10.68,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 140,
+    "memory_growth_mb_per_min": 165.1,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 15.08,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 15.95,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 10,
+    "latency_p95_ms": 24,
+    "cpu_cores_used": 0.07,
+    "memory_rss_mb": 71,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 8.88,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 8.88,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 15.08,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 11.02,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 60.46,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 50,
+   "result": {
+    "service": "payments",
+    "since_s_ago": 73,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 6,
+   "t": 60.51,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 18,
+   "result": {
+    "payments": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 65.12,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "payments",
+    "action": "restart",
+    "reason": "Memory leak detected: payments service RSS at 140 MB growing at 165 MB/min (far above 25 MB/min threshold). No errors in logs, no recent deploys, CPU and latency normal. Restart will clear leaked memory."
+   },
+   "ms": 6375,
+   "result": {
+    "service": "payments",
+    "action": "restart",
+    "reason": "Memory leak detected: payments service RSS at 140 MB growing at 165 MB/min (far above 25 MB/min threshold). No errors in logs, no recent deploys, CPU and latency normal. Restart will clear leaked memory.",
+    "t": 65.12,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.3s"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 73.25,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 6101,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 9.88,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 9,
+   "t": 82.92,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "payments",
+    "fault_type": "memory_leak",
+    "summary": "Alert fired for payments memory climbing. Metrics showed payments RSS at 140 MB growing at 165 MB/min (far above 25 MB/min threshold), while CPU, latency, error rate, and DB pool were normal. No error logs or recent deploys. Orders and users services were healthy. Restart cleared the leak; post-restart RSS is 66 MB with 1.2 MB/min growth.",
+    "confidence": 0.95
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

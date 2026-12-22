@@ -1,0 +1,517 @@
+{
+ "incident": {
+  "id": "multi-baddeploy-users-cpuhog-payments",
+  "alert": "orders: checkout p95 latency above 200 ms",
+  "window_start": 1797969169.2545447
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 96.52,
+ "tool_calls": 15,
+ "usage": {
+  "input_tokens": 28693,
+  "output_tokens": 2247,
+  "llm_calls": 9
+ },
+ "diagnosis": {
+  "root_cause_service": "users",
+  "fault_type": "bad_deploy",
+  "summary": "The alert (orders p95 >200ms) had two independent root causes. 1) users v1.5.0 deployed 30s before alert introduced a KeyError: 'currency' in serialize_response(), causing 30.7% 5xx errors. This broke orders' dependency calls (28.3% error rate to users), driving orders latency and errors. Fixed by rollback to v1.4.2. 2) payments showed CPU saturation (0.74 cores vs normal ~0.05) with p95 232ms, no recent deploy. Fixed by restart. Both fixes verified: orders p95 now 22ms, error rate 0%.",
+  "confidence": 0.95,
+  "t": 96.52
+ },
+ "remediations": [
+  {
+   "service": "users",
+   "action": "rollback",
+   "reason": "users v1.5.0 deployed 30s ago introduced a KeyError: 'currency' in serialize_response(), causing 30.7% 5xx error rate. This breaks orders' dependency calls (28.3% error rate to users), driving orders p95 latency to 197ms and 17.6% 5xx. Rollback will revert the bad release.",
+   "t": 26.0,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "status": 200,
+    "detail": {
+     "ok": true,
+     "version": "v1.4.2"
+    }
+   }
+  },
+  {
+   "service": "payments",
+   "action": "restart",
+   "reason": "payments shows CPU saturation: 0.74 cores (vs normal ~0.05-0.10) with p95 latency 232ms. No recent deploy. High CPU indicates runaway work or stuck loop. Restart will clear the CPU-bound state. This is an independent root cause from the users bad deploy.",
+   "t": 66.72,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.4s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout p95 latency above 200 ms"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 14.7,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 38.0,
+   "detail": "rollback users"
+  },
+  {
+   "stage": "fix applied",
+   "t": 38.0,
+   "detail": "rollback users"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 78.7,
+   "detail": "restart payments"
+  },
+  {
+   "stage": "fix applied",
+   "t": 78.7,
+   "detail": "restart payments"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 108.5,
+   "detail": "users/bad_deploy"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 2.7,
+   "tool": "list_services",
+   "args": {},
+   "ms": 46,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.5.0",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 5.13,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6380,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.2,
+    "requests_per_s": 13.79,
+    "error_rate_5xx": 0.176,
+    "latency_p50_ms": 9,
+    "latency_p95_ms": 197,
+    "cpu_cores_used": 0.05,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 8.6,
+      "error_rate": 0.283
+     },
+     "payments": {
+      "calls_per_s": 6.17,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.2
+   }
+  },
+  {
+   "n": 3,
+   "t": 11.51,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.5.0",
+    "window_s": 6.2,
+    "requests_per_s": 12.17,
+    "error_rate_5xx": 0.307,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 2.3,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.2
+   }
+  },
+  {
+   "n": 4,
+   "t": 11.51,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.2,
+    "requests_per_s": 8.76,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 86,
+    "latency_p95_ms": 226,
+    "cpu_cores_used": 0.53,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.2
+   }
+  },
+  {
+   "n": 5,
+   "t": 17.94,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "users"
+   },
+   "ms": 44,
+   "result": {
+    "service": "users",
+    "since_s_ago": 30,
+    "matching_lines": 137,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "unhandled exception in request handler",
+      "count": 137,
+      "example": {
+       "path": "/users/74",
+       "version": "v1.5.0",
+       "error": "KeyError: 'currency' in serialize_response()"
+      },
+      "first_seen_s_ago": 30,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 17.98,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 49,
+   "result": {
+    "service": "payments",
+    "since_s_ago": 30,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 7,
+   "t": 18.03,
+   "tool": "get_recent_deploys",
+   "args": {},
+   "ms": 38,
+   "result": {
+    "users": {
+     "current_version": "v1.5.0",
+     "deploys_in_window": [
+      {
+       "version": "v1.5.0",
+       "note": "release 1.5.0",
+       "s_ago": 30
+      }
+     ]
+    },
+    "orders": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "payments": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 26.0,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "users",
+    "action": "rollback",
+    "reason": "users v1.5.0 deployed 30s ago introduced a KeyError: 'currency' in serialize_response(), causing 30.7% 5xx error rate. This breaks orders' dependency calls (28.3% error rate to users), driving orders p95 latency to 197ms and 17.6% 5xx. Rollback will revert the bad release."
+   },
+   "ms": 15,
+   "result": {
+    "service": "users",
+    "action": "rollback",
+    "reason": "users v1.5.0 deployed 30s ago introduced a KeyError: 'currency' in serialize_response(), causing 30.7% 5xx error rate. This breaks orders' dependency calls (28.3% error rate to users), driving orders p95 latency to 197ms and 17.6% 5xx. Rollback will revert the bad release.",
+    "t": 26.0,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "status": 200,
+     "detail": {
+      "ok": true,
+      "version": "v1.4.2"
+     }
+    }
+   }
+  },
+  {
+   "n": 9,
+   "t": 27.64,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 2774,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 2.1,
+    "requests_per_s": 13.13,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.04,
+    "memory_rss_mb": 67,
+    "memory_growth_mb_per_min": 2.1,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 24.6
+   }
+  },
+  {
+   "n": 10,
+   "t": 30.42,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 16.6,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 77,
+    "latency_p95_ms": 227,
+    "cpu_cores_used": 0.07,
+    "memory_rss_mb": 71,
+    "memory_growth_mb_per_min": 0.7,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 10.74,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 10.74,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 24.6
+   }
+  },
+  {
+   "n": 11,
+   "t": 32.22,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 2.1,
+    "requests_per_s": 12.61,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 93,
+    "latency_p95_ms": 232,
+    "cpu_cores_used": 0.74,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.1,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 24.6
+   }
+  },
+  {
+   "n": 12,
+   "t": 66.72,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "payments",
+    "action": "restart",
+    "reason": "payments shows CPU saturation: 0.74 cores (vs normal ~0.05-0.10) with p95 latency 232ms. No recent deploy. High CPU indicates runaway work or stuck loop. Restart will clear the CPU-bound state. This is an independent root cause from the users bad deploy."
+   },
+   "ms": 6413,
+   "result": {
+    "service": "payments",
+    "action": "restart",
+    "reason": "payments shows CPU saturation: 0.74 cores (vs normal ~0.05-0.10) with p95 latency 232ms. No recent deploy. High CPU indicates runaway work or stuck loop. Restart will clear the CPU-bound state. This is an independent root cause from the users bad deploy.",
+    "t": 66.72,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.4s"
+    }
+   }
+  },
+  {
+   "n": 13,
+   "t": 75.92,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 2548,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 2.1,
+    "requests_per_s": 11.7,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": -0.7,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 50.3
+   }
+  },
+  {
+   "n": 14,
+   "t": 78.47,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.1,
+    "requests_per_s": 16.09,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 7,
+    "latency_p95_ms": 22,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 71,
+    "memory_growth_mb_per_min": 0.7,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 10.24,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 10.24,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 50.3
+   }
+  },
+  {
+   "n": 15,
+   "t": 96.52,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "users",
+    "fault_type": "bad_deploy",
+    "summary": "The alert (orders p95 >200ms) had two independent root causes. 1) users v1.5.0 deployed 30s before alert introduced a KeyError: 'currency' in serialize_response(), causing 30.7% 5xx errors. This broke orders' dependency calls (28.3% error rate to users), driving orders latency and errors. Fixed by rollback to v1.4.2. 2) payments showed CPU saturation (0.74 cores vs normal ~0.05) with p95 232ms, no recent deploy. Fixed by restart. Both fixes verified: orders p95 now 22ms, error rate 0%.",
+    "confidence": 0.95
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,360 @@
+{
+ "incident": {
+  "id": "trap-baddeploy-payments-two-deploys",
+  "alert": "orders: checkout failures above 5%",
+  "window_start": 1797973694.4200883
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 25.85,
+ "tool_calls": 10,
+ "usage": {
+  "input_tokens": 15713,
+  "output_tokens": 904,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "payments",
+  "fault_type": "bad_deploy",
+  "summary": "Orders alerted on 20% 5xx errors, but its own metrics were healthy. The errors came from downstream calls to payments (32% error rate). Payments v1.5.0 was deployed 26s before the alert and logs showed KeyError: 'currency' in serialize_response(). Rolling back payments to v1.4.2 eliminated errors in both services.",
+  "confidence": 0.98,
+  "t": 25.85
+ },
+ "remediations": [
+  {
+   "service": "payments",
+   "action": "rollback",
+   "reason": "payments v1.5.0 deployed 26s ago introduced a KeyError: 'currency' in serialize_response(), causing 32% 5xx errors. Orders fails because its downstream calls to payments fail. Rolling back payments to previous version will fix the root cause.",
+   "t": 18.52,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "status": 200,
+    "detail": {
+     "ok": true,
+     "version": "v1.4.2"
+    }
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout failures above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 14.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 16.2,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 32.5,
+   "detail": "rollback payments"
+  },
+  {
+   "stage": "fix applied",
+   "t": 32.5,
+   "detail": "rollback payments"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 39.9,
+   "detail": "payments/bad_deploy"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 2.23,
+   "tool": "list_services",
+   "args": {},
+   "ms": 40,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.3",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.5.0",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 5.45,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6147,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 15.26,
+    "error_rate_5xx": 0.204,
+    "latency_p50_ms": 9,
+    "latency_p95_ms": 23,
+    "cpu_cores_used": 0.08,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 9.52,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 9.52,
+      "error_rate": 0.328
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 11.6,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.3",
+    "window_s": 6.1,
+    "requests_per_s": 11.82,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 11.6,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.5.0",
+    "window_s": 6.1,
+    "requests_per_s": 11.83,
+    "error_rate_5xx": 0.319,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 2.7,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 14.22,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 43,
+   "result": {
+    "service": "payments",
+    "since_s_ago": 28,
+    "matching_lines": 114,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "unhandled exception in request handler",
+      "count": 114,
+      "example": {
+       "path": "/payments",
+       "version": "v1.5.0",
+       "error": "KeyError: 'currency' in serialize_response()"
+      },
+      "first_seen_s_ago": 26,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 14.26,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 13,
+   "result": {
+    "payments": {
+     "current_version": "v1.5.0",
+     "deploys_in_window": [
+      {
+       "version": "v1.5.0",
+       "note": "release 1.5.0",
+       "s_ago": 26
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 18.52,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "payments",
+    "action": "rollback",
+    "reason": "payments v1.5.0 deployed 26s ago introduced a KeyError: 'currency' in serialize_response(), causing 32% 5xx errors. Orders fails because its downstream calls to payments fail. Rolling back payments to previous version will fix the root cause."
+   },
+   "ms": 20,
+   "result": {
+    "service": "payments",
+    "action": "rollback",
+    "reason": "payments v1.5.0 deployed 26s ago introduced a KeyError: 'currency' in serialize_response(), causing 32% 5xx errors. Orders fails because its downstream calls to payments fail. Rolling back payments to previous version will fix the root cause.",
+    "t": 18.52,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "status": 200,
+     "detail": {
+      "ok": true,
+      "version": "v1.4.2"
+     }
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 20.76,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 2099,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 9.81,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.04,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.9,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 17.4
+   }
+  },
+  {
+   "n": 9,
+   "t": 22.86,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 15.81,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 11,
+    "latency_p95_ms": 24,
+    "cpu_cores_used": 0.07,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 8.89,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 8.89,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 17.3
+   }
+  },
+  {
+   "n": 10,
+   "t": 25.85,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "payments",
+    "fault_type": "bad_deploy",
+    "summary": "Orders alerted on 20% 5xx errors, but its own metrics were healthy. The errors came from downstream calls to payments (32% error rate). Payments v1.5.0 was deployed 26s before the alert and logs showed KeyError: 'currency' in serialize_response(). Rolling back payments to v1.4.2 eliminated errors in both services.",
+    "confidence": 0.98
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

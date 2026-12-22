@@ -1,0 +1,332 @@
+{
+ "incident": {
+  "id": "bad_deploy-orders-b",
+  "alert": "orders: checkout failures above 5%",
+  "window_start": 1797967327.9890227
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 31.38,
+ "tool_calls": 9,
+ "usage": {
+  "input_tokens": 23019,
+  "output_tokens": 1070,
+  "llm_calls": 9
+ },
+ "diagnosis": {
+  "root_cause_service": "orders",
+  "fault_type": "bad_deploy",
+  "summary": "Orders v1.5.0 deployed 31s before alert; within 2s error logs showed KeyError: 'currency' in serialize_response() causing 39% 5xx rate. Users and payments remained healthy with 0% errors. Rollback to v1.4.2 immediately restored 0% error rate.",
+  "confidence": 0.99,
+  "t": 31.38
+ },
+ "remediations": [
+  {
+   "service": "orders",
+   "action": "rollback",
+   "reason": "Orders v1.5.0 deployed 31s ago; errors (KeyError: 'currency' in serialize_response) started 29s ago with 39% 5xx rate. Users and payments are healthy. This is a bad deploy in orders; rollback to previous version will fix the code bug.",
+   "t": 23.74,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "status": 200,
+    "detail": {
+     "ok": true,
+     "version": "v1.4.2"
+    }
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout failures above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 14.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 15.5,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 37.7,
+   "detail": "rollback orders"
+  },
+  {
+   "stage": "fix applied",
+   "t": 37.7,
+   "detail": "rollback orders"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 45.4,
+   "detail": "orders/bad_deploy"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 1.47,
+   "tool": "list_services",
+   "args": {},
+   "ms": 46,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.3",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.5.0",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 3.03,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6315,
+   "result": {
+    "service": "orders",
+    "version": "v1.5.0",
+    "window_s": 6.1,
+    "requests_per_s": 15.36,
+    "error_rate_5xx": 0.394,
+    "latency_p50_ms": 7,
+    "latency_p95_ms": 22,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 2.7,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 4.41,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 4.41,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 12.09,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.3",
+    "window_s": 6.1,
+    "requests_per_s": 7.51,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 9,
+    "cpu_cores_used": 0.02,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 12.88,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 5.88,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.02,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 16.38,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 229,
+   "result": {
+    "service": "orders",
+    "since_s_ago": 31,
+    "matching_lines": 196,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "unhandled exception in request handler",
+      "count": 196,
+      "example": {
+       "path": "/orders",
+       "version": "v1.5.0",
+       "error": "KeyError: 'currency' in serialize_response()"
+      },
+      "first_seen_s_ago": 29,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 19.05,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 18,
+   "result": {
+    "orders": {
+     "current_version": "v1.5.0",
+     "deploys_in_window": [
+      {
+       "version": "v1.5.0",
+       "note": "release 1.5.0",
+       "s_ago": 31
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 23.74,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "orders",
+    "action": "rollback",
+    "reason": "Orders v1.5.0 deployed 31s ago; errors (KeyError: 'currency' in serialize_response) started 29s ago with 39% 5xx rate. Users and payments are healthy. This is a bad deploy in orders; rollback to previous version will fix the code bug."
+   },
+   "ms": 16,
+   "result": {
+    "service": "orders",
+    "action": "rollback",
+    "reason": "Orders v1.5.0 deployed 31s ago; errors (KeyError: 'currency' in serialize_response) started 29s ago with 39% 5xx rate. Users and payments are healthy. This is a bad deploy in orders; rollback to previous version will fix the code bug.",
+    "t": 23.74,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "status": 200,
+     "detail": {
+      "ok": true,
+      "version": "v1.4.2"
+     }
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 26.82,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 2391,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.1,
+    "requests_per_s": 13.65,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 9,
+    "latency_p95_ms": 23,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 71,
+    "memory_growth_mb_per_min": 2.3,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 7.31,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 7.31,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 25.8
+   }
+  },
+  {
+   "n": 9,
+   "t": 31.38,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "orders",
+    "fault_type": "bad_deploy",
+    "summary": "Orders v1.5.0 deployed 31s before alert; within 2s error logs showed KeyError: 'currency' in serialize_response() causing 39% 5xx rate. Users and payments remained healthy with 0% errors. Rollback to v1.4.2 immediately restored 0% error rate.",
+    "confidence": 0.99
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

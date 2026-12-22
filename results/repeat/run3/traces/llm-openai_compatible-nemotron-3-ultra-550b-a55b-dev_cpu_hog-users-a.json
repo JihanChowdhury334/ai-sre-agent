@@ -1,0 +1,296 @@
+{
+ "incident": {
+  "id": "cpu_hog-users-a",
+  "alert": "users: p95 latency above 200 ms",
+  "window_start": 1797971261.1957753
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 47.11,
+ "tool_calls": 9,
+ "usage": {
+  "input_tokens": 15212,
+  "output_tokens": 1148,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "users",
+  "fault_type": "cpu_saturation",
+  "summary": "Alert fired on users p95 latency >200ms. Metrics showed users service consuming 0.68 CPU cores (normal ~0.03) with p95 237ms, while orders and payments were healthy. No error logs, no recent deploys, memory stable, DB pool idle. High CPU with elevated latency indicates CPU saturation (runaway work/stuck thread). Restart cleared the condition; post-restart metrics show p95 10ms and CPU 0.03 cores.",
+  "confidence": 0.95,
+  "t": 47.11
+ },
+ "remediations": [
+  {
+   "service": "users",
+   "action": "restart",
+   "reason": "users service shows CPU saturation: 0.68 cores used (normal ~0.02-0.10) with p95 latency 237ms (threshold 200ms). No errors in logs, no recent deploys, memory stable, DB pool idle. High CPU indicates runaway work or stuck goroutine/thread; restart will clear process state.",
+   "t": 33.44,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "users: p95 latency above 200 ms"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 13.3,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 45.4,
+   "detail": "restart users"
+  },
+  {
+   "stage": "fix applied",
+   "t": 45.4,
+   "detail": "restart users"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 59.1,
+   "detail": "users/cpu_saturation"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 1.31,
+   "tool": "list_services",
+   "args": {},
+   "ms": 77,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 3.94,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 6163,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 11.56,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 120,
+    "latency_p95_ms": 237,
+    "cpu_cores_used": 0.68,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 10.1,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 15.66,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 69,
+    "latency_p95_ms": 228,
+    "cpu_cores_used": 0.08,
+    "memory_rss_mb": 71,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 9.3,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 9.3,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 10.1,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 11.25,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 27.45,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "users"
+   },
+   "ms": 69,
+   "result": {
+    "service": "users",
+    "since_s_ago": 40,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 6,
+   "t": 27.52,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "users"
+   },
+   "ms": 16,
+   "result": {
+    "users": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 33.44,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "users",
+    "action": "restart",
+    "reason": "users service shows CPU saturation: 0.68 cores used (normal ~0.02-0.10) with p95 latency 237ms (threshold 200ms). No errors in logs, no recent deploys, memory stable, DB pool idle. High CPU indicates runaway work or stuck goroutine/thread; restart will clear process state."
+   },
+   "ms": 6383,
+   "result": {
+    "service": "users",
+    "action": "restart",
+    "reason": "users service shows CPU saturation: 0.68 cores used (normal ~0.02-0.10) with p95 latency 237ms (threshold 200ms). No errors in logs, no recent deploys, memory stable, DB pool idle. High CPU indicates runaway work or stuck goroutine/thread; restart will clear process state.",
+    "t": 33.44,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 40.67,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 2052,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 12.81,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": -0.8,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 38.8
+   }
+  },
+  {
+   "n": 9,
+   "t": 47.11,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "users",
+    "fault_type": "cpu_saturation",
+    "summary": "Alert fired on users p95 latency >200ms. Metrics showed users service consuming 0.68 CPU cores (normal ~0.03) with p95 237ms, while orders and payments were healthy. No error logs, no recent deploys, memory stable, DB pool idle. High CPU with elevated latency indicates CPU saturation (runaway work/stuck thread). Restart cleared the condition; post-restart metrics show p95 10ms and CPU 0.03 cores.",
+    "confidence": 0.95
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

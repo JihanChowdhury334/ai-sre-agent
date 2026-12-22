@@ -148,6 +148,13 @@ On the 38 dev scenarios: baseline 37/38, Nemotron Ultra 34/38. On all 75: baseli
 
 The held-out score is now above the rule-based baseline's 33/37, but this is a single run of a model whose answers changed between runs in 9/37 scenarios, so treat the gap as indicative. The two held-out misses: one CPU hog dismissed as a transient spike even though the service was at 0.43 cores, and a connection leak in a service that had also just been deployed, which was blamed on the deploy. Runs: `results/memfix/`, `results/cpufix/`. The four-way comparison above used the older version.
 
+**Repeat runs of that version on dev (December 22).** Two more dev runs, with the prompt and tools unchanged: 37/38
+and 37/38, against 38/38 on December 12, so a mean of 37.3/38 over three runs (range 37-38), with 0 unsafe actions in
+every run. Only one scenario's pass/fail changed: `hard-cpu_hog-users` passed once and failed twice. In both
+failures the agent saw users at 0.27 cores and called it "slightly elevated", a transient spike, even though the
+prompt says 0.2+ cores is a CPU problem. So the 38/38 was partly luck on the weakest CPU hog. Compare runs with
+`python eval/repeat_report.py <run files>`; data in `results/repeat/`.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |

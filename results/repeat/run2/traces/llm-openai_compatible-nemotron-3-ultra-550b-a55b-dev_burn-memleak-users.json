@@ -1,0 +1,296 @@
+{
+ "incident": {
+  "id": "burn-memleak-users",
+  "alert": "users: memory usage climbing",
+  "window_start": 1797967630.2620306
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 37.98,
+ "tool_calls": 9,
+ "usage": {
+  "input_tokens": 15085,
+  "output_tokens": 896,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "users",
+  "fault_type": "memory_leak",
+  "summary": "The users service showed RSS at 310 MB (normal < 150 MB) growing at 292 MB/min, far above the ~25 MB/min leak threshold. CPU, latency, error rate, and DB pool were all normal; no errors in logs and no recent deploy. Orders and payments were unaffected. Restarting users cleared the leak, dropping RSS to 65 MB with growth at 1.2 MB/min.",
+  "confidence": 0.98,
+  "t": 37.98
+ },
+ "remediations": [
+  {
+   "service": "users",
+   "action": "restart",
+   "reason": "Memory leak detected: users service RSS at 310 MB (normal < 150 MB) growing at 292 MB/min (threshold ~25 MB/min). No errors in logs, no recent deploy, CPU and latency normal. Restart will clear leaked memory.",
+   "t": 19.75,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "users: memory usage climbing"
+  },
+  {
+   "stage": "investigation started",
+   "t": 40.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 41.2,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 59.8,
+   "detail": "restart users"
+  },
+  {
+   "stage": "fix applied",
+   "t": 59.8,
+   "detail": "restart users"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 78.0,
+   "detail": "users/memory_leak"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 1.2,
+   "tool": "list_services",
+   "args": {},
+   "ms": 36,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 2.87,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 6102,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 11.52,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.04,
+    "memory_rss_mb": 310,
+    "memory_growth_mb_per_min": 292.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 8.97,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 13.98,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 10,
+    "latency_p95_ms": 24,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 7.73,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 7.73,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 8.97,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 10.04,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 14.15,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "users"
+   },
+   "ms": 48,
+   "result": {
+    "service": "users",
+    "since_s_ago": 54,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 6,
+   "t": 14.2,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "users"
+   },
+   "ms": 18,
+   "result": {
+    "users": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 19.75,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "users",
+    "action": "restart",
+    "reason": "Memory leak detected: users service RSS at 310 MB (normal < 150 MB) growing at 292 MB/min (threshold ~25 MB/min). No errors in logs, no recent deploy, CPU and latency normal. Restart will clear leaked memory."
+   },
+   "ms": 6416,
+   "result": {
+    "service": "users",
+    "action": "restart",
+    "reason": "Memory leak detected: users service RSS at 310 MB (normal < 150 MB) growing at 292 MB/min (threshold ~25 MB/min). No errors in logs, no recent deploy, CPU and latency normal. Restart will clear leaked memory.",
+    "t": 19.75,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-users-1; healthy after 6.4s"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 27.17,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 6107,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 12.18,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 9,
+   "t": 37.98,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "users",
+    "fault_type": "memory_leak",
+    "summary": "The users service showed RSS at 310 MB (normal < 150 MB) growing at 292 MB/min, far above the ~25 MB/min leak threshold. CPU, latency, error rate, and DB pool were all normal; no errors in logs and no recent deploy. Orders and payments were unaffected. Restarting users cleared the leak, dropping RSS to 65 MB with growth at 1.2 MB/min.",
+    "confidence": 0.98
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

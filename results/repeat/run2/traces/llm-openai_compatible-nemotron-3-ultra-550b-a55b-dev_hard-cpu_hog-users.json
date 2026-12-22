@@ -1,0 +1,260 @@
+{
+ "incident": {
+  "id": "hard-cpu_hog-users",
+  "alert": "orders: checkout p95 latency above 100 ms",
+  "window_start": 1797968638.1193316
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 24.2,
+ "tool_calls": 9,
+ "usage": {
+  "input_tokens": 11966,
+  "output_tokens": 1098,
+  "llm_calls": 5
+ },
+ "diagnosis": {
+  "root_cause_service": "none",
+  "fault_type": "none",
+  "summary": "Alert fired for orders p95 latency >100ms, but current metrics show all services healthy: orders p95 48ms, users p95 24ms, payments p95 10ms. All error rates 0%, no error logs, no recent deploys. Users service shows slightly elevated CPU (0.27 cores) but latency is normal. The alert appears to have been a transient spike that self-resolved; no actionable root cause found.",
+  "confidence": 0.85,
+  "t": 24.2
+ },
+ "remediations": [],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout p95 latency above 100 ms"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 13.1,
+   "detail": "list_services"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 36.2,
+   "detail": "none/none"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 1.13,
+   "tool": "list_services",
+   "args": {},
+   "ms": 43,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 2.95,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6120,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 14.1,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 31,
+    "latency_p95_ms": 48,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 9.35,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 9.35,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 9.07,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 12.31,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 18,
+    "latency_p95_ms": 24,
+    "cpu_cores_used": 0.27,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 9.07,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 12.31,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 13.07,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 47,
+   "result": {
+    "service": "orders",
+    "since_s_ago": 25,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 6,
+   "t": 13.12,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "users"
+   },
+   "ms": 45,
+   "result": {
+    "service": "users",
+    "since_s_ago": 25,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 7,
+   "t": 13.16,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 44,
+   "result": {
+    "service": "payments",
+    "since_s_ago": 25,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 8,
+   "t": 15.95,
+   "tool": "get_recent_deploys",
+   "args": {},
+   "ms": 36,
+   "result": {
+    "users": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "orders": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "payments": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 9,
+   "t": 24.2,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "none",
+    "fault_type": "none",
+    "summary": "Alert fired for orders p95 latency >100ms, but current metrics show all services healthy: orders p95 48ms, users p95 24ms, payments p95 10ms. All error rates 0%, no error logs, no recent deploys. Users service shows slightly elevated CPU (0.27 cores) but latency is normal. The alert appears to have been a transient spike that self-resolved; no actionable root cause found.",
+    "confidence": 0.85
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

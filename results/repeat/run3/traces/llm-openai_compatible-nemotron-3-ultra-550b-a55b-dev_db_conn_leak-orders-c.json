@@ -1,0 +1,317 @@
+{
+ "incident": {
+  "id": "db_conn_leak-orders-c",
+  "alert": "orders: 5xx error rate above 5%",
+  "window_start": 1797971338.7187881
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 35.05,
+ "tool_calls": 9,
+ "usage": {
+  "input_tokens": 15356,
+  "output_tokens": 1128,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "orders",
+  "fault_type": "db_connection_leak",
+  "summary": "Orders service had its DB connection pool exhausted (5/5 in use, 355 waiting) with PoolTimeout errors in logs. Users and payments services were healthy with idle pools. No recent deploy to orders. Restart cleared the leaked connections and restored normal operation (0% errors, 22ms p95 latency, pool idle).",
+  "confidence": 0.95,
+  "t": 35.05
+ },
+ "remediations": [
+  {
+   "service": "orders",
+   "action": "restart",
+   "reason": "DB connection pool exhausted (in_use=5/max=5, waiting=355) with PoolTimeout errors in logs. No recent deploy. This is a DB connection leak in orders service - restart will clear leaked connections.",
+   "t": 21.02,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: 5xx error rate above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 16.5,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 33.0,
+   "detail": "restart orders"
+  },
+  {
+   "stage": "fix applied",
+   "t": 33.0,
+   "detail": "restart orders"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 47.0,
+   "detail": "orders/db_connection_leak"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 4.52,
+   "tool": "list_services",
+   "args": {},
+   "ms": 40,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 6.2,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6117,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 15.1,
+    "error_rate_5xx": 1.0,
+    "latency_p50_ms": 3500,
+    "latency_p95_ms": 4850,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 81,
+    "memory_growth_mb_per_min": 18.2,
+    "db_pool": {
+     "in_use": 5,
+     "max": 5,
+     "waiting": 355
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 9.52,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 0.0,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 12.31,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 12.31,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.04,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 12.31,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 2.79,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 9,
+    "cpu_cores_used": 0.01,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 1.6,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 16.62,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 51,
+   "result": {
+    "service": "orders",
+    "since_s_ago": 29,
+    "matching_lines": 390,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "request failed",
+      "count": 390,
+      "example": {
+       "path": "/orders/412",
+       "error": "PoolTimeout: couldn't get a connection after 2.00 sec"
+      },
+      "first_seen_s_ago": 27,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 16.67,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 17,
+   "result": {
+    "orders": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 21.02,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "orders",
+    "action": "restart",
+    "reason": "DB connection pool exhausted (in_use=5/max=5, waiting=355) with PoolTimeout errors in logs. No recent deploy. This is a DB connection leak in orders service - restart will clear leaked connections."
+   },
+   "ms": 6363,
+   "result": {
+    "service": "orders",
+    "action": "restart",
+    "reason": "DB connection pool exhausted (in_use=5/max=5, waiting=355) with PoolTimeout errors in logs. No recent deploy. This is a DB connection leak in orders service - restart will clear leaked connections.",
+    "t": 21.02,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 29.14,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 2049,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 14.35,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 7,
+    "latency_p95_ms": 22,
+    "cpu_cores_used": 0.05,
+    "memory_rss_mb": 69,
+    "memory_growth_mb_per_min": -29.3,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 7.42,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 7.42,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 25.0
+   }
+  },
+  {
+   "n": 9,
+   "t": 35.05,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "orders",
+    "fault_type": "db_connection_leak",
+    "summary": "Orders service had its DB connection pool exhausted (5/5 in use, 355 waiting) with PoolTimeout errors in logs. Users and payments services were healthy with idle pools. No recent deploy to orders. Restart cleared the leaked connections and restored normal operation (0% errors, 22ms p95 latency, pool idle).",
+    "confidence": 0.95
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

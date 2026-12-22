@@ -1,0 +1,360 @@
+{
+ "incident": {
+  "id": "bad_deploy-payments-c",
+  "alert": "orders: checkout failures above 5%",
+  "window_start": 1797970380.6917007
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 43.77,
+ "tool_calls": 10,
+ "usage": {
+  "input_tokens": 26765,
+  "output_tokens": 1310,
+  "llm_calls": 10
+ },
+ "diagnosis": {
+  "root_cause_service": "payments",
+  "fault_type": "bad_deploy",
+  "summary": "Alert fired on orders checkout failures (14% 5xx). Orders metrics showed 23% error rate on downstream calls to payments. Payments itself had 18% 5xx with TypeError: unsupported operand type(s) for +: 'Decimal' and 'float' in logs. A deploy of payments v1.4.3 occurred ~30s before errors started. Rollback to v1.4.2 restored 0% error rates in both payments and orders.",
+  "confidence": 0.98,
+  "t": 43.77
+ },
+ "remediations": [
+  {
+   "service": "payments",
+   "action": "rollback",
+   "reason": "payments v1.4.3 deployed ~30s ago immediately started throwing TypeError: unsupported operand type(s) for +: 'Decimal' and 'float' on every request (18% 5xx). This is a code bug in the new release. orders fails because its calls to payments fail (23% error rate). Rollback to v1.4.2 will restore the working version.",
+   "t": 21.6,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "status": 200,
+    "detail": {
+     "ok": true,
+     "version": "v1.4.2"
+    }
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout failures above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 12.9,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 33.6,
+   "detail": "rollback payments"
+  },
+  {
+   "stage": "fix applied",
+   "t": 33.6,
+   "detail": "rollback payments"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 55.8,
+   "detail": "payments/bad_deploy"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 0.91,
+   "tool": "list_services",
+   "args": {},
+   "ms": 45,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.3",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 2.17,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6150,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 14.11,
+    "error_rate_5xx": 0.14,
+    "latency_p50_ms": 11,
+    "latency_p95_ms": 24,
+    "cpu_cores_used": 0.07,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 8.53,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 8.53,
+      "error_rate": 0.231
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 9.95,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.3",
+    "window_s": 6.1,
+    "requests_per_s": 11.82,
+    "error_rate_5xx": 0.181,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 11.86,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 10.81,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 15.72,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 51,
+   "result": {
+    "service": "payments",
+    "since_s_ago": 28,
+    "matching_lines": 60,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "unhandled exception in request handler",
+      "count": 60,
+      "example": {
+       "path": "/payments",
+       "version": "v1.4.3",
+       "error": "TypeError: unsupported operand type(s) for +: 'Decimal' and 'float'"
+      },
+      "first_seen_s_ago": 28,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 17.74,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 17,
+   "result": {
+    "payments": {
+     "current_version": "v1.4.3",
+     "deploys_in_window": [
+      {
+       "version": "v1.4.3",
+       "note": "release 1.4.3",
+       "s_ago": 30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 21.6,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "payments",
+    "action": "rollback",
+    "reason": "payments v1.4.3 deployed ~30s ago immediately started throwing TypeError: unsupported operand type(s) for +: 'Decimal' and 'float' on every request (18% 5xx). This is a code bug in the new release. orders fails because its calls to payments fail (23% error rate). Rollback to v1.4.2 will restore the working version."
+   },
+   "ms": 18,
+   "result": {
+    "service": "payments",
+    "action": "rollback",
+    "reason": "payments v1.4.3 deployed ~30s ago immediately started throwing TypeError: unsupported operand type(s) for +: 'Decimal' and 'float' on every request (18% 5xx). This is a code bug in the new release. orders fails because its calls to payments fail (23% error rate). Rollback to v1.4.2 will restore the working version.",
+    "t": 21.6,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "status": 200,
+     "detail": {
+      "ok": true,
+      "version": "v1.4.2"
+     }
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 22.94,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 2071,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 11.35,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 9,
+    "cpu_cores_used": 0.04,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.8,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 22.8
+   }
+  },
+  {
+   "n": 9,
+   "t": 36.83,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 2087,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 16.69,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 13,
+    "latency_p95_ms": 24,
+    "cpu_cores_used": 0.08,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": 0.5,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 10.31,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 10.31,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 36.7
+   }
+  },
+  {
+   "n": 10,
+   "t": 43.77,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "payments",
+    "fault_type": "bad_deploy",
+    "summary": "Alert fired on orders checkout failures (14% 5xx). Orders metrics showed 23% error rate on downstream calls to payments. Payments itself had 18% 5xx with TypeError: unsupported operand type(s) for +: 'Decimal' and 'float' in logs. A deploy of payments v1.4.3 occurred ~30s before errors started. Rollback to v1.4.2 restored 0% error rates in both payments and orders.",
+    "confidence": 0.98
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

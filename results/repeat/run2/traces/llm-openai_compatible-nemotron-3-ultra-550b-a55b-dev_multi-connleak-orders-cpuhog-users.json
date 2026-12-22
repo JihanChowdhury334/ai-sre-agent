@@ -1,0 +1,338 @@
+{
+ "incident": {
+  "id": "multi-connleak-orders-cpuhog-users",
+  "alert": "orders: checkout failures above 5%",
+  "window_start": 1797969295.49777
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 75.55,
+ "tool_calls": 10,
+ "usage": {
+  "input_tokens": 15780,
+  "output_tokens": 2960,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "orders",
+  "fault_type": "db_connection_leak",
+  "summary": "Orders service had its DB connection pool pinned at max (5/5 in use) with 307 requests waiting, generating PoolTimeout errors and 100% 5xx rate. Users and payments were healthy (0% errors, empty pools). No deploy in the window. Restarting orders cleared the leaked connections; error rate dropped to 0%, latency normalized, and pool returned to 0/5 in use.",
+  "confidence": 0.95,
+  "t": 75.55
+ },
+ "remediations": [
+  {
+   "service": "orders",
+   "action": "restart",
+   "reason": "orders DB connection pool exhausted (5/5 in use, 307 waiting) with PoolTimeout errors. No recent deploy. Memory growth (16 MB/min over 6s) is request buffering from queued connections, not a leak. Users and payments are healthy (users has high CPU but 0% errors and empty DB pool). Root cause: db_connection_leak in orders.",
+   "t": 57.24,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout failures above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 13.0,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 69.2,
+   "detail": "restart orders"
+  },
+  {
+   "stage": "fix applied",
+   "t": 69.2,
+   "detail": "restart orders"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 87.5,
+   "detail": "orders/db_connection_leak"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 0.96,
+   "tool": "list_services",
+   "args": {},
+   "ms": 50,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 3.02,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6136,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 14.09,
+    "error_rate_5xx": 1.0,
+    "latency_p50_ms": 3500,
+    "latency_p95_ms": 4850,
+    "cpu_cores_used": 0.05,
+    "memory_rss_mb": 80,
+    "memory_growth_mb_per_min": 16.2,
+    "db_pool": {
+     "in_use": 5,
+     "max": 5,
+     "waiting": 307
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 8.35,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 0.0,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 9.16,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 11.31,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 106,
+    "latency_p95_ms": 236,
+    "cpu_cores_used": 0.65,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 9.16,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 3.12,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.01,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 18.59,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 84,
+   "result": {
+    "service": "orders",
+    "since_s_ago": 31,
+    "matching_lines": 418,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "request failed",
+      "count": 418,
+      "example": {
+       "path": "/orders/96",
+       "error": "PoolTimeout: couldn't get a connection after 2.00 sec"
+      },
+      "first_seen_s_ago": 28,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 18.67,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "users"
+   },
+   "ms": 59,
+   "result": {
+    "service": "users",
+    "since_s_ago": 31,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 7,
+   "t": 18.73,
+   "tool": "get_recent_deploys",
+   "args": {},
+   "ms": 65,
+   "result": {
+    "users": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "orders": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "payments": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 57.24,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "orders",
+    "action": "restart",
+    "reason": "orders DB connection pool exhausted (5/5 in use, 307 waiting) with PoolTimeout errors. No recent deploy. Memory growth (16 MB/min over 6s) is request buffering from queued connections, not a leak. Users and payments are healthy (users has high CPU but 0% errors and empty DB pool). Root cause: db_connection_leak in orders."
+   },
+   "ms": 6440,
+   "result": {
+    "service": "orders",
+    "action": "restart",
+    "reason": "orders DB connection pool exhausted (5/5 in use, 307 waiting) with PoolTimeout errors. No recent deploy. Memory growth (16 MB/min over 6s) is request buffering from queued connections, not a leak. Users and payments are healthy (users has high CPU but 0% errors and empty DB pool). Root cause: db_connection_leak in orders.",
+    "t": 57.24,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+    }
+   }
+  },
+  {
+   "n": 9,
+   "t": 64.92,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 2181,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.1,
+    "requests_per_s": 16.56,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 75,
+    "latency_p95_ms": 231,
+    "cpu_cores_used": 0.08,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": -9.1,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 9.94,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 9.94,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 59.9
+   }
+  },
+  {
+   "n": 10,
+   "t": 75.55,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "orders",
+    "fault_type": "db_connection_leak",
+    "summary": "Orders service had its DB connection pool pinned at max (5/5 in use) with 307 requests waiting, generating PoolTimeout errors and 100% 5xx rate. Users and payments were healthy (0% errors, empty pools). No deploy in the window. Restarting orders cleared the leaked connections; error rate dropped to 0%, latency normalized, and pool returned to 0/5 in use.",
+    "confidence": 0.95
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

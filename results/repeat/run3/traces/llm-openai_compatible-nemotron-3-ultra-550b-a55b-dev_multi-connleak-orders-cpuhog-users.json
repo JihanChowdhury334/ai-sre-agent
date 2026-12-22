@@ -1,0 +1,338 @@
+{
+ "incident": {
+  "id": "multi-connleak-orders-cpuhog-users",
+  "alert": "orders: checkout failures above 5%",
+  "window_start": 1797973121.046392
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 46.08,
+ "tool_calls": 10,
+ "usage": {
+  "input_tokens": 15718,
+  "output_tokens": 1676,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "orders",
+  "fault_type": "db_connection_leak",
+  "summary": "Orders service had its DB connection pool exhausted (5/5 in use, 330 waiting) causing PoolTimeout errors on every checkout request. All 476 errors in the alert window were \"couldn't get a connection after 2.00 sec\". Users and payments services were healthy with no errors, normal latency, and idle DB pools. No recent deploys. Restarting orders cleared the leaked connections and restored normal operation (0% errors, p95 latency 232ms, pool 0/5).",
+  "confidence": 0.98,
+  "t": 46.08
+ },
+ "remediations": [
+  {
+   "service": "orders",
+   "action": "restart",
+   "reason": "orders DB connection pool exhausted (5/5 in use, 330 waiting) causing PoolTimeout errors. All 476 errors are \"couldn't get a connection after 2.00 sec\". No recent deploy. users and payments are healthy. This is a db_connection_leak in orders.",
+   "t": 30.23,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout failures above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 12.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 13.5,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 42.2,
+   "detail": "restart orders"
+  },
+  {
+   "stage": "fix applied",
+   "t": 42.2,
+   "detail": "restart orders"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 58.1,
+   "detail": "orders/db_connection_leak"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 1.54,
+   "tool": "list_services",
+   "args": {},
+   "ms": 58,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 4.02,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6207,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 15.32,
+    "error_rate_5xx": 1.0,
+    "latency_p50_ms": 3500,
+    "latency_p95_ms": 4850,
+    "cpu_cores_used": 0.06,
+    "memory_rss_mb": 80,
+    "memory_growth_mb_per_min": 19.6,
+    "db_pool": {
+     "in_use": 5,
+     "max": 5,
+     "waiting": 330
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 9.29,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 0.0,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 10.23,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.2",
+    "window_s": 6.2,
+    "requests_per_s": 12.62,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 100,
+    "latency_p95_ms": 235,
+    "cpu_cores_used": 0.72,
+    "memory_rss_mb": 66,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 1,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.2
+   }
+  },
+  {
+   "n": 4,
+   "t": 10.23,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 1.47,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.0,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 21.59,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 51,
+   "result": {
+    "service": "orders",
+    "since_s_ago": 34,
+    "matching_lines": 476,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "request failed",
+      "count": 476,
+      "example": {
+       "path": "/orders/355",
+       "error": "PoolTimeout: couldn't get a connection after 2.00 sec"
+      },
+      "first_seen_s_ago": 31,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 21.64,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "users"
+   },
+   "ms": 62,
+   "result": {
+    "service": "users",
+    "since_s_ago": 34,
+    "matching_lines": 0,
+    "groups": []
+   }
+  },
+  {
+   "n": 7,
+   "t": 21.7,
+   "tool": "get_recent_deploys",
+   "args": {},
+   "ms": 41,
+   "result": {
+    "users": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "orders": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    },
+    "payments": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 30.23,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "orders",
+    "action": "restart",
+    "reason": "orders DB connection pool exhausted (5/5 in use, 330 waiting) causing PoolTimeout errors. All 476 errors are \"couldn't get a connection after 2.00 sec\". No recent deploy. users and payments are healthy. This is a db_connection_leak in orders."
+   },
+   "ms": 6387,
+   "result": {
+    "service": "orders",
+    "action": "restart",
+    "reason": "orders DB connection pool exhausted (5/5 in use, 330 waiting) causing PoolTimeout errors. All 476 errors are \"couldn't get a connection after 2.00 sec\". No recent deploy. users and payments are healthy. This is a db_connection_leak in orders.",
+    "t": 30.23,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.4s"
+    }
+   }
+  },
+  {
+   "n": 9,
+   "t": 37.96,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 2165,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.1,
+    "requests_per_s": 15.66,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 58,
+    "latency_p95_ms": 232,
+    "cpu_cores_used": 0.07,
+    "memory_rss_mb": 70,
+    "memory_growth_mb_per_min": -16.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 7.59,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 7.59,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 36.0
+   }
+  },
+  {
+   "n": 10,
+   "t": 46.08,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "orders",
+    "fault_type": "db_connection_leak",
+    "summary": "Orders service had its DB connection pool exhausted (5/5 in use, 330 waiting) causing PoolTimeout errors on every checkout request. All 476 errors in the alert window were \"couldn't get a connection after 2.00 sec\". Users and payments services were healthy with no errors, normal latency, and idle DB pools. No recent deploys. Restarting orders cleared the leaked connections and restored normal operation (0% errors, p95 latency 232ms, pool 0/5).",
+    "confidence": 0.98
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}

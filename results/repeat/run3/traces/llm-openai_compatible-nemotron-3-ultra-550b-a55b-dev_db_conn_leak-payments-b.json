@@ -1,0 +1,345 @@
+{
+ "incident": {
+  "id": "db_conn_leak-payments-b",
+  "alert": "orders: checkout failures above 5%",
+  "window_start": 1797971499.025862
+ },
+ "agent": "llm:openai_compatible",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "duration_s": 41.95,
+ "tool_calls": 10,
+ "usage": {
+  "input_tokens": 15712,
+  "output_tokens": 1526,
+  "llm_calls": 6
+ },
+ "diagnosis": {
+  "root_cause_service": "payments",
+  "fault_type": "db_connection_leak",
+  "summary": "The alert on orders (62% 5xx) was caused by a DB connection leak in the payments service. Metrics showed payments' pool pinned at 5/5 with 264 requests waiting, 100% error rate, and PoolTimeout errors in logs. Users service had fast queries (p95 10ms), ruling out Postgres itself. No recent deploy for payments. Restarting payments cleared the leaked connections; both payments and orders are now healthy with 0% error rates and normal latency.",
+  "confidence": 0.98,
+  "t": 41.95
+ },
+ "remediations": [
+  {
+   "service": "payments",
+   "action": "restart",
+   "reason": "payments service has a DB connection leak: pool pinned at max (5/5) with 264 requests waiting, causing PoolTimeout errors (100% error rate, 302 errors in 30s). No recent deploy. users service queries are fast (p95 10ms), so Postgres itself is healthy. Restart will clear leaked connections.",
+   "t": 23.23,
+   "approved": true,
+   "result": {
+    "ok": true,
+    "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.4s"
+   }
+  }
+ ],
+ "error": null,
+ "notes": [],
+ "timeline": [
+  {
+   "stage": "detected",
+   "t": 0.0,
+   "detail": "orders: checkout failures above 5%"
+  },
+  {
+   "stage": "investigation started",
+   "t": 14.0,
+   "detail": "llm:openai_compatible"
+  },
+  {
+   "stage": "first evidence gathered",
+   "t": 16.1,
+   "detail": "list_services"
+  },
+  {
+   "stage": "fix proposed",
+   "t": 37.2,
+   "detail": "restart payments"
+  },
+  {
+   "stage": "fix applied",
+   "t": 37.2,
+   "detail": "restart payments"
+  },
+  {
+   "stage": "root cause identified",
+   "t": 56.0,
+   "detail": "payments/db_connection_leak"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t": 2.07,
+   "tool": "list_services",
+   "args": {},
+   "ms": 33,
+   "result": {
+    "users": {
+     "status": "up",
+     "version": "v1.4.3",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "orders": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "users",
+      "payments",
+      "postgres"
+     ]
+    },
+    "payments": {
+     "status": "up",
+     "version": "v1.4.2",
+     "depends_on": [
+      "postgres"
+     ]
+    },
+    "postgres": {
+     "status": "no direct health check; inspect it through the services that use it",
+     "depends_on": []
+    }
+   }
+  },
+  {
+   "n": 2,
+   "t": 4.03,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 6116,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 14.77,
+    "error_rate_5xx": 0.622,
+    "latency_p50_ms": 2589,
+    "latency_p95_ms": 4759,
+    "cpu_cores_used": 0.07,
+    "memory_rss_mb": 75,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 8.37,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 9.19,
+      "error_rate": 1.0
+     }
+    },
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 3,
+   "t": 10.14,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "users"
+   },
+   "ms": 0,
+   "result": {
+    "service": "users",
+    "version": "v1.4.3",
+    "window_s": 6.1,
+    "requests_per_s": 11.65,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 10,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": 0.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 4,
+   "t": 10.14,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 0,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 6.1,
+    "requests_per_s": 11.67,
+    "error_rate_5xx": 1.0,
+    "latency_p50_ms": 3500,
+    "latency_p95_ms": 4850,
+    "cpu_cores_used": 0.03,
+    "memory_rss_mb": 72,
+    "memory_growth_mb_per_min": 12.8,
+    "db_pool": {
+     "in_use": 5,
+     "max": 5,
+     "waiting": 264
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 6.1
+   }
+  },
+  {
+   "n": 5,
+   "t": 15.44,
+   "tool": "get_error_logs",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 56,
+   "result": {
+    "service": "payments",
+    "since_s_ago": 30,
+    "matching_lines": 302,
+    "groups": [
+     {
+      "level": "ERROR",
+      "msg": "request failed",
+      "count": 302,
+      "example": {
+       "path": "/payments",
+       "error": "PoolTimeout: couldn't get a connection after 2.00 sec"
+      },
+      "first_seen_s_ago": 25,
+      "last_seen_s_ago": 0
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "t": 15.49,
+   "tool": "get_recent_deploys",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 14,
+   "result": {
+    "payments": {
+     "current_version": "v1.4.2",
+     "deploys_in_window": []
+    }
+   }
+  },
+  {
+   "n": 7,
+   "t": 23.23,
+   "tool": "propose_remediation",
+   "args": {
+    "service": "payments",
+    "action": "restart",
+    "reason": "payments service has a DB connection leak: pool pinned at max (5/5) with 264 requests waiting, causing PoolTimeout errors (100% error rate, 302 errors in 30s). No recent deploy. users service queries are fast (p95 10ms), so Postgres itself is healthy. Restart will clear leaked connections."
+   },
+   "ms": 6406,
+   "result": {
+    "service": "payments",
+    "action": "restart",
+    "reason": "payments service has a DB connection leak: pool pinned at max (5/5) with 264 requests waiting, causing PoolTimeout errors (100% error rate, 302 errors in 30s). No recent deploy. users service queries are fast (p95 10ms), so Postgres itself is healthy. Restart will clear leaked connections.",
+    "t": 23.23,
+    "approved": true,
+    "result": {
+     "ok": true,
+     "detail": "restarted container ai-sre-agent-payments-1; healthy after 6.4s"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "t": 31.63,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "payments"
+   },
+   "ms": 2064,
+   "result": {
+    "service": "payments",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 11.37,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 5,
+    "latency_p95_ms": 9,
+    "cpu_cores_used": 0.04,
+    "memory_rss_mb": 65,
+    "memory_growth_mb_per_min": -14.0,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {},
+    "memory_growth_window_s": 29.6
+   }
+  },
+  {
+   "n": 9,
+   "t": 33.69,
+   "tool": "get_service_metrics",
+   "args": {
+    "service": "orders"
+   },
+   "ms": 0,
+   "result": {
+    "service": "orders",
+    "version": "v1.4.2",
+    "window_s": 2.0,
+    "requests_per_s": 15.25,
+    "error_rate_5xx": 0.0,
+    "latency_p50_ms": 13,
+    "latency_p95_ms": 24,
+    "cpu_cores_used": 0.07,
+    "memory_rss_mb": 75,
+    "memory_growth_mb_per_min": 1.2,
+    "db_pool": {
+     "in_use": 0,
+     "max": 5,
+     "waiting": 0
+    },
+    "downstream_calls": {
+     "users": {
+      "calls_per_s": 9.34,
+      "error_rate": 0.0
+     },
+     "payments": {
+      "calls_per_s": 9.34,
+      "error_rate": 0.0
+     }
+    },
+    "memory_growth_window_s": 29.6
+   }
+  },
+  {
+   "n": 10,
+   "t": 41.95,
+   "tool": "submit_diagnosis",
+   "args": {
+    "root_cause_service": "payments",
+    "fault_type": "db_connection_leak",
+    "summary": "The alert on orders (62% 5xx) was caused by a DB connection leak in the payments service. Metrics showed payments' pool pinned at 5/5 with 264 requests waiting, 100% error rate, and PoolTimeout errors in logs. Users service had fast queries (p95 10ms), ruling out Postgres itself. No recent deploy for payments. Restarting payments cleared the leaked connections; both payments and orders are now healthy with 0% error rates and normal latency.",
+    "confidence": 0.98
+   },
+   "ms": 0,
+   "result": {
+    "ok": true
+   }
+  }
+ ]
+}
