@@ -219,3 +219,26 @@ def test_scattered_api_errors_do_not_stop_the_run(monkeypatch, tmp_path):
     code, kept = _fake_run(monkeypatch, tmp_path, [bad, None, bad, None, bad, None])
     assert code == 0
     assert len(kept) == 6
+
+
+def test_repeat_report_finds_scenarios_whose_outcome_changed():
+    from repeat_report import compare
+
+    def run(passes):
+        out = []
+        for sid, ok in passes.items():
+            r = _result(sid)
+            r["grade"].update(correct=ok, diagnosed="orders" if ok else None, unsafe_actions=0)
+            out.append(r)
+        return {"agent": "llm", "results": out}
+
+    runs = [run({"a": True, "b": True, "c": False, "only1": True}),
+            run({"a": True, "b": False, "c": False}),
+            run({"a": True, "b": True, "c": False})]
+    c = compare(runs)
+    assert c["n"] == 3  # "only1" is not in every run
+    assert c["scores"] == [2, 1, 2]
+    assert (c["min"], c["max"], c["mean"]) == (1, 2, 1.67)
+    assert [u["scenario"] for u in c["unstable"]] == ["b"]
+    assert c["unstable"][0]["passed"] == [True, False, True]
+    assert c["always_fail"] == ["c"]
