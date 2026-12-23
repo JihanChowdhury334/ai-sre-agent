@@ -64,6 +64,10 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - `ml/eval_gate.py`: acting on a wrong answer for an unseen fault 33% -> 0% of windows.
 - `eval/redteam.py` (in CI): 7 harmful log-injection attacks reach their goal without the gate, 0 with it.
 
+## Incident API, dashboard, design doc (done)
+- `agent/sre_agent/api.py` + `store.py` (FastAPI, SQLite), `dashboard/` (React + TypeScript), `docs/DESIGN.md`, `docs/decisions/`.
+  `docker compose up` serves both on http://localhost:8300; CI runs `eval/check_api.py` against the Docker stack.
+
 ## Next
 - Needs a model key: rerun the LLM and hybrid evals with the gate on (3 runs each, `eval/repeat_report.py`), and
   `eval/redteam.py --agent llm`.

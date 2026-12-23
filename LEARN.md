@@ -43,7 +43,10 @@ generates load. Everything runs with `docker compose up`.
 - Every fix goes through an **approval gate**: a human types y/N or comments `/approve` on a GitHub issue
   (`incident.py`). Evals auto-approve but record the decision.
 
-Concepts: tool calling; why the agent may only *observe* and *propose*; human-in-the-loop; why a step limit.
+- `api.py` + `store.py`: the **incident API**. Investigations run in background threads; the database makes sure an
+  alert has one open incident and a fix gets one decision, even if two people click at once.
+
+Concepts: race conditions and why the database settles them; tool calling; why the agent may only *observe* and *propose*; human-in-the-loop; why a step limit.
 
 ## 5. The eval (`eval/`)
 

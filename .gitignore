@@ -12,3 +12,5 @@ results/old/
 data/
 models/
 mlruns/
+dashboard/node_modules/
+dashboard/dist/

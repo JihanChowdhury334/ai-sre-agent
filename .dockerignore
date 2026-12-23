@@ -4,3 +4,5 @@
 logs
 results
 **/__pycache__
+dashboard/node_modules
+dashboard/dist

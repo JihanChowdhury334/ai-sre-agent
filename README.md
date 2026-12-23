@@ -19,6 +19,7 @@ no API key) or `make demo DEMO_AGENT=llm`.*
 
 An ML layer adds an anomaly detector and a root-cause classifier trained on generated incident
 data, and a hybrid router that answers from the model when it is confident and hands the rest to the LLM agent.
+Why it is built this way: [design doc](docs/DESIGN.md) and [decision records](docs/decisions/).
 How every part works: [LEARN.md](LEARN.md), and for the ML layer [LEARN_ML.md](LEARN_ML.md); the data is
 described in [DATA.md](DATA.md).
 
@@ -100,6 +101,27 @@ connection leak (the agent then has to escalate), and someone who can overload a
 for real can make a restart look justified. How often a real LLM falls for these attacks has not been measured;
 `--agent llm` does that with an API key.
 
+## Incident API and dashboard
+
+`docker compose up -d --build`, then open http://localhost:8300. The approver token is `local-approver-token`
+unless you set `APPROVER_TOKEN`.
+
+![Dashboard: a connection leak in payments, with the proposed restart waiting for approval](docs/dashboard.png)
+
+The React dashboard (`dashboard/`) shows the live state of each service, what the agent found, whether the telemetry
+agrees, and the fix that is waiting for a decision. It uses the REST API ([`api.py`](agent/sre_agent/api.py),
+FastAPI, interactive docs at `/docs`):
+
+| request | what it does |
+|---|---|
+| `POST /api/incidents` | opens an incident; the agent investigates in the background. A repeated alert joins the open one |
+| `GET /api/incidents`, `GET /api/incidents/{id}` | the list, and one incident with every step the agent took |
+| `POST /api/incidents/{id}/decision` | approve or reject the fix. Only the first decision counts |
+| `GET /api/services` | live health, metrics and what the evidence gate sees |
+
+Both POST requests need the `X-Approver-Token` header. The telemetry is read again after an approval, and a fix it
+no longer supports is not run. CI does the whole round trip against the Docker stack (`eval/check_api.py`).
+
 ## Architecture
 
 ```mermaid
@@ -128,7 +150,7 @@ flowchart LR
     tools -- "deploy history" --> shop
     tools -- "restart / rollback<br/>(ops token, after approval)" --> shop
     tools -- "docker restart<br/>(real container)" --> shop
-    human(["human approver<br/>(CLI or /approve on a GitHub issue)"]) -. "approve / reject" .-> tools
+    human(["human approver<br/>(dashboard, CLI or /approve on a GitHub issue)"]) -. "approve / reject" .-> tools
     prom -- "7 alert rules" --> alerts["alerts"]
 
     runner["eval runner<br/>75 scenarios"] -- "inject fault<br/>(admin token)" --> shop
@@ -459,6 +481,8 @@ Prometheus.
 ## Repository layout
 
 ```
+dashboard/             React + TypeScript dashboard for the incident API
+docs/                  design doc and decision records
 services/shopkit/      shared app factory: logs, metrics, DB pool, chaos + admin endpoints
 services/{users,orders,payments}/   the Python services
 services/orders-java/  Spring Boot + Micrometer port of orders
