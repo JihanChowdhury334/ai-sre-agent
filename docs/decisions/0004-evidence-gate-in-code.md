@@ -13,3 +13,6 @@ less sure of itself, but does nothing for the LLM or for planted text.
 
 **Cost.** Another set of limits to maintain, and some right answers are questioned: 0 of 185 in recorded dev runs,
 3 of 96 in held-out ones. A refused agent can always escalate, so the worst case is a slower fix.
+
+**Result.** Held-out accuracy did not clearly change: 35.3 of 37 on average over three runs, 35 in the one run before.
+The gate stopped a wrong step in 9 of 111 incidents and no right one, and let one wrong restart through.

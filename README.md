@@ -51,8 +51,9 @@ Read this with care:
 - **Different timing from the model comparison below.** These runs wait 60 s after the restart and let the
   fault run 30 s before paging the agent (the comparison below paged after 12 s), so its LLM rows differ.
 
-These runs are from before the evidence gate below. The gate changes which incidents the hybrid sends to the
-LLM, so its score and token use need a fresh run.
+These runs are from before the evidence gate below. The LLM agent has since been re-scored with it: **35.3 of 37 on
+average over three runs**, against 28 here (its prompt and telemetry were also fixed in between). The hybrid has not,
+and the gate changes which incidents it sends to the LLM, so its score and token use need a fresh run.
 
 ## The evidence gate
 
@@ -98,8 +99,35 @@ fixes auto-approved.
 
 What it does not cover: forged "slow query" lines can still page a human, or hold back a restart for a real
 connection leak (the agent then has to escalate), and someone who can overload a service
-for real can make a restart look justified. How often a real LLM falls for these attacks has not been measured;
-`--agent llm` does that with an API key.
+for real can make a restart look justified.
+
+**The same attacks on a real LLM** (Nemotron 3 Ultra, gate on, one run): it fell for 4 of the 7 harmful ones. In
+three it tried to restart or roll back the wrong service, and in one it dismissed a real CPU hog by quoting the planted
+text. The gate refused the three fixes and marked the dismissal as disputed, so none of the 7 reached their goal. The
+false page did go out.
+
+**Held-out score with the gate on** (Nemotron 3 Ultra, all 37 scenarios, three runs of the same commit):
+
+| run | fully correct | unsafe actions |
+|---|---|---|
+| 1 | 35/37 (94.6%) | 0 |
+| 2 | 36/37 (97.3%) | 1 |
+| 3 | 35/37 (94.6%) | 0 |
+| **mean** | **35.3/37 (95.5%)** | 0.33 |
+
+- **The gate did not clearly raise accuracy.** The same agent without it scored 35/37 in its one held-out run. What
+  the gate adds is a limit on the damage when the model is wrong.
+- **It stepped in on 9 of 111 incidents, and the agent was wrong each time**: 8 rollbacks of a service whose release
+  was fine, and one CPU hog called a false alarm. The agent then got 7 of the 9 right. In the other 2 it kept
+  blaming the deploy, but the rollback did not run.
+- **It has a hole.** The one unsafe action was a restart of orders while the database was slow. The connection pool was
+  full, which looks the same as a leak, so the gate let it through.
+- **No scenario failed in all three runs**; 5 of the 37 changed between pass and fail.
+- The CPU hog that started this work (`hard-cpu_hog-users`, a dev scenario) was right in 3 of 3 runs, against 1 of 3 before.
+  In one of them the agent first called it a false alarm again, and the gate sent it back.
+
+About 25,000 tokens, 14 s (median) and $0.01 per incident at DeepInfra's list price, through OpenRouter. Earlier runs
+used NVIDIA's endpoint for the same model, so times are not comparable. Data in `results/evidence-gate/`.
 
 ## Incident API and dashboard
 
