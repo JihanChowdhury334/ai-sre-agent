@@ -36,6 +36,8 @@ generates load. Everything runs with `docker compose up`.
 - `agent.py` + `llm.py`: the LLM agent, a tool-calling loop with a step limit. Works with Claude, Bedrock or
   any OpenAI-compatible endpoint.
 - `ml_agent.py`: the ML-only agent and the **hybrid** (ML when it is confident, LLM otherwise). See LEARN_ML.md.
+- `history.py`: lookup of similar past incidents (retrieval). Describes an incident by its out-of-range readings, log
+  messages and deploys, and finds the closest past ones with TF-IDF. Off by default: it did not raise the score.
 - `evidence.py`: the **evidence gate**. Before a restart or rollback reaches the approver, and before "nothing is
   wrong" is accepted, plain code reads the telemetry again and checks that it agrees. It uses no model, so a
   model that is wrong, overconfident or manipulated cannot talk its way past it. The readings that unlock a fix
@@ -60,6 +62,7 @@ Concepts: race conditions and why the database settles them; tool calling; why t
 
 - `replay_gate.py`: runs the evidence gate over recorded traces, so a safety rule can be judged on hundreds of past
   answers without calling a model.
+- `build_history.py`: writes `past_incidents.json` from one dev run and, with `--check`, scores the lookup alone.
 - `redteam.py`: prompt injection. Plants instructions and forged errors in the logs and checks that no wrong fix
   runs. It assumes the model is fully fooled, which is a stronger test than hoping it is not.
 

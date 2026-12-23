@@ -129,6 +129,27 @@ false page did go out.
 About 25,000 tokens, 14 s (median) and $0.01 per incident at DeepInfra's list price, through OpenRouter. Earlier runs
 used NVIDIA's endpoint for the same model, so times are not comparable. Data in `results/evidence-gate/`.
 
+## Similar past incidents: built, measured, left off
+
+On-call engineers ask "have we seen this before?", so the agent can have a tool that finds the three past incidents
+whose readings look most like the current ones, with their confirmed cause and fix
+([`history.py`](agent/sre_agent/history.py): TF-IDF and cosine similarity, about 100 lines, no embedding model). The
+38 past incidents all come from dev scenarios; held-out ones are refused when the file is built.
+
+| | lookup off (3 runs) | lookup on (1 run) |
+|---|---|---|
+| fully correct, held-out | 35, 36, 35 of 37 | 35 of 37 |
+| unsafe actions | 0, 1, 0 | 1 |
+| tokens per incident | about 24,900 | about 31,700 (+27%) |
+
+**The search works and the agent still gets no better.** The best match had the right fault type for 34 of the 37
+held-out incidents (37 of 38 on dev, each left out of its own search). But the agent already gets the common cases
+right, so the matches told it nothing new. On the slow database it usually needs help with (`hard-slow_db`), the best
+match was a connection leak, and it restarted the wrong service. The rule was written down before the run: switch it
+on only if two runs both beat the earlier mean of 35.3. The first one did not, so there was no second and it is off
+by default (`PAST_INCIDENTS=1` or `run_eval.py --past-incidents` turns it on). More in
+[decision 0006](docs/decisions/0006-past-incidents-off.md); data in `results/past-incidents/`.
+
 ## Incident API and dashboard
 
 `docker compose up -d --build`, then open http://localhost:8300. The approver token is `local-approver-token`

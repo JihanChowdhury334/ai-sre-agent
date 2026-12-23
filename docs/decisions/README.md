@@ -10,3 +10,4 @@ Short notes on choices that shaped the project: what was decided, what else was 
 | [0003](0003-ml-first-llm-when-unsure.md) | ML first, LLM when unsure |
 | [0004](0004-evidence-gate-in-code.md) | Check answers in code, not in the prompt |
 | [0005](0005-sqlite-for-incidents.md) | Keep incidents in SQLite |
+| [0006](0006-past-incidents-off.md) | Keep the lookup of similar past incidents off |

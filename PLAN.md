@@ -70,6 +70,11 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - `agent/sre_agent/api.py` + `store.py` (FastAPI, SQLite), `dashboard/` (React + TypeScript), `docs/DESIGN.md`, `docs/decisions/`.
   `docker compose up` serves both on http://localhost:8300; CI runs `eval/check_api.py` against the Docker stack.
 
+## Similar past incidents (done, off by default)
+- `agent/sre_agent/history.py`, `eval/build_history.py`. Right fault type in the best match: dev 37/38, held-out 34/37.
+  Agent with it on, held-out, one run: 35/37, 1 unsafe, 27% more tokens. Not better, so it stays off.
+- Worth another look only with faults the prompt does not already explain.
+
 ## Next
 - Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
 - The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`, held-out, 1 of 3 runs).
