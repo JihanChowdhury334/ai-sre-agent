@@ -47,6 +47,9 @@ class AgentConfig:
     log_dir: str = field(default_factory=lambda: os.getenv("LOG_DIR", str(ROOT / "logs")))
     prometheus_url: str | None = field(default_factory=lambda: os.getenv("PROMETHEUS_URL") or None)
     sample_seconds: float = field(default_factory=lambda: float(os.getenv("METRICS_SAMPLE_SECONDS", "2.0")))
+    # Check every fix and every "nothing is wrong" against the telemetry (evidence.py). Off only to measure its effect.
+    evidence_gate: bool = field(default_factory=lambda: os.getenv("EVIDENCE_GATE", "1") != "0")
+    rss_limit_mb: float = field(default_factory=lambda: float(os.getenv("RSS_LIMIT_MB", "150")))
     max_steps: int = field(default_factory=lambda: int(os.getenv("AGENT_MAX_STEPS", "16")))
     # How "restart" is carried out: "docker" restarts the service's container (Docker Compose stack);
     # "http" calls the service's simulated in-process restart (plain-process stack used by tests);

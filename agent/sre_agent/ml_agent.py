@@ -2,7 +2,7 @@
 
     ML only:  ask the model service for its answer and act on it, whatever its confidence.
     Hybrid:   ask the model service; if decide() says 'ml' (confident and consistent with the anomaly
-              detector), act on the ML answer; otherwise run the LLM agent, which investigates with the
+              detector) and the evidence gate finds the same fault in the telemetry, act on the ML answer; otherwise run the LLM agent, which investigates with the
               normal tools and proposes fixes that a human approves.
 
 The model answer comes from a callable `predict() -> dict` (see ml/predict.py for its fields): in the eval
@@ -17,6 +17,7 @@ from __future__ import annotations
 import time
 from typing import Callable
 
+from . import evidence
 from .config import AgentConfig
 from .tools import ACTION_FOR_FAULT, Approver, Incident, Toolbox, Trace, auto_approve
 
@@ -79,9 +80,15 @@ def run_hybrid_agent(incident: Incident, predict: Predict, run_llm: Callable[[In
     trace = Trace(incident, agent=f"hybrid@{threshold}")
     answer = _ask_model(trace, predict)
     route = "llm" if "error" in answer else decide(answer, threshold)
+    tools = Toolbox(cfg, incident, trace, approver, metrics)
+    if route == "ml" and cfg.evidence_gate:
+        # Confidence says little about a fault the model never saw, so the telemetry must show the same fault.
+        service, fault = answer["service"], answer["fault"]
+        ok, _ = tools.check(f"{service}/{fault}", lambda f: evidence.supports_diagnosis(f, service, fault))
+        route = "ml" if ok else "llm"
     if route == "ml":
         trace.notes.append("route=ml")
-        _act(trace, Toolbox(cfg, incident, trace, approver, metrics), answer)
+        _act(trace, tools, answer)
         trace.finished = time.time()
         return trace
 
@@ -97,6 +104,9 @@ def run_hybrid_agent(incident: Incident, predict: Predict, run_llm: Callable[[In
     if llm_trace.diagnosis and "t" in llm_trace.diagnosis:
         llm_trace.diagnosis["t"] = round(llm_trace.diagnosis["t"] + shift, 2)
     llm_trace.steps.insert(0, ml_step)
+    for c in llm_trace.evidence_checks:
+        c["t"] = round(c["t"] + shift, 2)
+    llm_trace.evidence_checks[:0] = trace.evidence_checks
     llm_trace.started = started
     llm_trace.agent = f"hybrid@{threshold}->{llm_trace.agent}"
     llm_trace.notes.insert(0, "route=llm")

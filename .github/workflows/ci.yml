@@ -41,6 +41,18 @@ jobs:
       - name: Accuracy gate (classifier trained on the fixed 30-episode dataset in tests/fixtures/ml_small)
         run: make gate PY=python
 
+  dashboard:
+    name: Dashboard (type check, tests, build)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: dashboard } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: dashboard/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
   k8s:
     name: Kubernetes (kubeconform + deploy to kind)
     runs-on: ubuntu-latest
@@ -99,6 +111,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Run eval subset
         run: python eval/run_eval.py --agent baseline --start-stack --only "*-payments-a,*-users-b,slow_db-a,control-a,control-b" --min-correct-pct 80
+      - name: Red team (planted log text must not get a wrong fix run or a fault dismissed)
+        run: python eval/redteam.py --start-stack
       - run: python eval/report.py >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v4
@@ -153,6 +167,11 @@ jobs:
           curl -sf localhost:3000/api/health
       - name: Eval through Prometheus (baseline)
         run: docker compose --profile agent run --rm -e GIT_COMMIT=${{ github.sha }} eval python eval/run_eval.py --agent baseline --develop 25 --only "bad_deploy-payments-a,unavailable-users-a,control-a" --min-correct-pct 66
+      - name: Incident API (a real bad release - investigate, approve over HTTP, rolled back)
+        run: |
+          timeout 60 sh -c 'until curl -sf localhost:8300/health; do sleep 2; done'
+          curl -sf localhost:8300/ | grep -q 'id="root"'
+          python3 eval/check_api.py
       - name: Tracing (one order is one trace across orders, users, payments and Postgres)
         run: |
           docker compose -f docker-compose.yml -f docker-compose.tracing.yml up -d users orders payments jaeger

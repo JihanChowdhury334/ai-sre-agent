@@ -147,14 +147,19 @@ The fix is in the router, not the classifier: if the **anomaly detector** says s
 classifier says "none", the incident goes to the LLM agent. That catches the "confident none" case. A confident
 *wrong fault name* is not caught by this, which is why every fix still needs human approval. With the router,
 an unseen CPU hog or memory leak goes to the LLM every time, but 96% of unseen connection-leak windows and
-79% of unseen slow-database windows still get a wrong ML answer. Other ways to make a
+79% of unseen slow-database windows still get a wrong ML answer.
+
+The **evidence gate** closes that hole (`ml/eval_gate.py`, `results/ml/gate.md`): a confident answer is used only
+if plain readings show the same fault in the same service. A model that has never seen connection leaks calls
+them CPU saturation, but the CPU is normal, so the incident goes to the LLM instead. Other ways to make a
 model say "I don't know": conformal prediction, ensembles that disagree, or an out-of-distribution score.
 
 ## 7. The hybrid router (`ml/predict.py`, `agent/sre_agent/ml_agent.py`, `eval/hybrid_report.py`)
 
 ```
 answer = detector + classifier on the last 30 s
-if answer.confidence >= threshold and not (answer says "none" while the detector flags):
+if answer.confidence >= threshold and not (answer says "none" while the detector flags)
+   and the telemetry shows the same fault in the same service (the evidence gate):
     act on the ML answer (in about a second, no LLM call)
 else:
     run the LLM agent (tools + human approval)
@@ -166,7 +171,7 @@ LLM and LLM calls per 100 incidents, tokens per 100 incidents. The **accuracy vs
 by taking, for each scenario, the ML-only answer when the router would trust it and the LLM-only result
 otherwise; one real hybrid run checks that this matches.
 
-**Results** (one run per agent, `results/hybrid/REPORT.md`): baseline 33/37, ML only 26/37, LLM only 28/37,
+**Results** (before the evidence gate, one run per agent, `results/hybrid/REPORT.md`): baseline 33/37, ML only 26/37, LLM only 28/37,
 hybrid 37/37 with 35% of incidents sent to the LLM and a third of the LLM-only tokens. The curve built from the
 separate ML and LLM runs gives 35/37 at 0.8, and the live model gave the same answer in both of its runs on only
 28/37 scenarios, so the honest summary is "the hybrid beat each of its parts and matched or beat the baseline

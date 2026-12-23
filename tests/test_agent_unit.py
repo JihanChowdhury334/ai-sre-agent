@@ -81,7 +81,8 @@ class FakeMetrics:
 
 
 def _toolbox(tmp_path, approver=lambda p: True):
-    cfg = AgentConfig(service_urls={s: "http://127.0.0.1:9" for s in ("users", "orders", "payments")}, log_dir=str(tmp_path))
+    cfg = AgentConfig(service_urls={s: "http://127.0.0.1:9" for s in ("users", "orders", "payments")}, log_dir=str(tmp_path),
+                      evidence_gate=False)  # the gate has its own tests in test_evidence.py
     inc = Incident("t1", "test alert", time.time() - 60)
     tr = Trace(inc, "test")
     return cfg, inc, tr, Toolbox(cfg, inc, tr, approver, FakeMetrics())

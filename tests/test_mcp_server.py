@@ -6,6 +6,7 @@ import pytest
 
 pytest.importorskip("mcp")
 from sre_agent import mcp_server, telemetry, tools  # noqa: E402
+from sre_agent.config import AgentConfig  # noqa: E402
 
 
 class FakeMetrics:
@@ -20,13 +21,13 @@ def call(server, name, args=None):
 
 
 @pytest.fixture
-def server(monkeypatch):
+def server(monkeypatch, tmp_path):
     def never(*_args, **_kwargs):
         raise AssertionError("the MCP server must never execute a remediation")
 
     monkeypatch.setattr(tools, "execute_remediation", never)
     monkeypatch.setattr(telemetry, "health", lambda cfg, s: {"status": "up", "version": "v1.4.2"})
-    return mcp_server.build_server(metrics=FakeMetrics())
+    return mcp_server.build_server(AgentConfig(log_dir=str(tmp_path)), metrics=FakeMetrics())
 
 
 def test_only_observe_and_propose_tools(server):
