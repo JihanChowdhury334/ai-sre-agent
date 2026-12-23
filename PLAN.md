@@ -61,10 +61,17 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 ## Next
 - Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed
   between runs in 9/37 scenarios).
+  Tried Dec 20: NVIDIA's Ultra endpoint was down (400 "DEGRADED function cannot be invoked"), and the eval scored
+  that as agent failures. Fixed: run_eval.py now stops after 3 API failures in a row (exit 2), leaves those
+  scenarios out of the file and tells you to --resume. No committed run had an API error. Repeat when the model is back.
+  Dev repeats done Dec 22 (eval/repeat_report.py): 38, 37, 37 of 38, mean 37.3; only hard-cpu_hog-users flips (0.27 cores
+  dismissed as transient in 2 of 3). Still to do: repeat Super/Lightning/baseline for the four-way table.
 - ~~Fix the noisy 2 s memory-growth estimate~~ Done: growth is now a slope over a 6+ s window. Dev, one run: Ultra 34/38 -> 36/38; the two misses it caused (db_conn_leak-users-b, slow_db-b) now pass, all 7 memory leaks still pass, baseline unchanged at 37/38.
 - ~~Missed CPU hogs called false alarms~~ Done: healthy CPU range in the tool description corrected from < 0.4 to 0.02-0.10 cores (from dev traces). Dev, one run: Ultra 36/38 -> 38/38, controls still none. Threshold was chosen on dev, held-out, one run: 35/37 (was 29/37 at commit 40783ed); misses: cpu_hog-users-c (0.43 cores dismissed), trap-connleak-payments-own-deploy (blamed the deploy).
 - Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
 - ~~Alert check on the 12 newer scenarios~~ Done: 11/12 (a two-fault scenario now needs both alerts); all 75: 65/70 faults, 5/5 controls quiet. CPU saturation is the weak alert (9/13 causes): CPUSaturated/HighLatency thresholds could be revisited, tuned on dev only.
+- ~~CPU alert threshold~~ Done: `eval/cpu_levels.py` on dev: healthy peak 0.076 cores, weakest hog 0.273; CPUSaturated 0.5 -> 0.15. CPU alerts dev 5/7 -> 7/7, held-out (one run) 3/7 -> 7/7, controls 5/5 quiet. Only valid near the 20 rps test load.
+- ~~Alert rule tests~~ Done: deploy/prometheus/alerts_test.yml, 8 promtool unit tests (each rule pages on a bad series, stays quiet on a near-miss), run in CI. They caught the CPU summary printing "270m CPU cores" for 0.27; fixed. Checked they fail if the CPU threshold is set to 0.5 or 0.05, or if /health is counted in latency.
 - ~~Tracing (OpenTelemetry)~~ Done: services export spans to Jaeger (docker-compose.tracing.yml), one order = one trace across 3 services + Postgres, trace_id in log lines, checked in CI by eval/check_tracing.py. Possible follow-up: a get_trace tool for the agent (judge on dev only).
 - ~~MCP server~~ Done: agent/sre_agent/mcp_server.py, observe + propose only (proposals stay pending, no execution, no admin/chaos), tested in process and live over stdio.
 - ~~Kubernetes remediation backend~~ Done: REMEDIATION_BACKEND=k8s does a rollout restart and waits for ready pods; sre-agent ServiceAccount limited to get+patch on the 3 Deployments; state on PVCs so a restart keeps a bad release; checked live in the CI kind job (eval/check_k8s_remediation.py). Not run in this sandbox (kind needs cgroups it lacks).

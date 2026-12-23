@@ -1,0 +1,177 @@
+# Unit tests for alerts.yml: made-up metric series in, expected alerts out. No services needed.
+#   docker run --rm -v "$PWD/deploy/prometheus:/p" --entrypoint promtool prom/prometheus:v3.5.0 test rules /p/alerts_test.yml
+# Every rule gets one series that must page and one close-but-healthy series that must not.
+# Samples are 5 s apart, like the demo stack's scrape interval.
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 5s
+
+tests:
+  - name: ServiceDown pages once the scrape has failed for 10 s
+    interval: 5s
+    input_series:
+      - series: 'up{job="payments", instance="payments:8000"}'
+        values: '1 1 1 0 0 0 0 0 0 0 0 0'
+      - series: 'up{job="users", instance="users:8000"}'
+        values: '1x11'
+    alert_rule_test:
+      - eval_time: 15s
+        alertname: ServiceDown
+        exp_alerts: []
+      - eval_time: 40s
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: { severity: page, job: payments, instance: "payments:8000" }
+            exp_annotations: { summary: "payments: health check / metrics scrape failing" }
+
+  - name: HighErrorRate pages above 5% 5xx, not at 2%
+    interval: 5s
+    input_series:
+      - series: 'http_requests_total{job="orders", route="/orders", status="200"}'
+        values: '0+50x20'
+      - series: 'http_requests_total{job="orders", route="/orders", status="500"}'
+        values: '0+5x20'
+      - series: 'http_requests_total{job="users", route="/users/{id}", status="200"}'
+        values: '0+50x20'
+      - series: 'http_requests_total{job="users", route="/users/{id}", status="503"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: page, job: orders }
+            exp_annotations: { summary: "orders: 5xx error rate 9.091%" }
+
+  - name: HighLatency pages on slow API requests but ignores a slow /health
+    interval: 5s
+    input_series:
+      # users: 90% of requests between 0.1 and 0.5 s -> p95 about 0.48 s
+      - series: 'http_request_duration_seconds_bucket{job="users", route="/users/{id}", le="0.1"}'
+        values: '0+1x20'
+      - series: 'http_request_duration_seconds_bucket{job="users", route="/users/{id}", le="0.5"}'
+        values: '0+10x20'
+      - series: 'http_request_duration_seconds_bucket{job="users", route="/users/{id}", le="+Inf"}'
+        values: '0+10x20'
+      # payments: fast API requests, slow health checks
+      - series: 'http_request_duration_seconds_bucket{job="payments", route="/charge", le="0.1"}'
+        values: '0+10x20'
+      - series: 'http_request_duration_seconds_bucket{job="payments", route="/charge", le="0.5"}'
+        values: '0+10x20'
+      - series: 'http_request_duration_seconds_bucket{job="payments", route="/charge", le="+Inf"}'
+        values: '0+10x20'
+      - series: 'http_request_duration_seconds_bucket{job="payments", route="/health", le="0.1"}'
+        values: '0x20'
+      - series: 'http_request_duration_seconds_bucket{job="payments", route="/health", le="0.5"}'
+        values: '0x20'
+      - series: 'http_request_duration_seconds_bucket{job="payments", route="/health", le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: HighLatency
+        exp_alerts:
+          - exp_labels: { severity: page, job: users }
+            exp_annotations: { summary: "users: p95 latency 477.8ms" }
+
+  - name: MemoryHigh pages on fast growth or a high level, not on steady memory
+    interval: 5s
+    input_series:
+      # orders grows 10 MB every 5 s (2 MB/s, the limit is 1 MB/s)
+      - series: 'process_resident_memory_bytes{job="orders", instance="orders:8000"}'
+        values: '50000000+10000000x24'
+      # payments sits at 320 MB, above the 300 MB limit
+      - series: 'process_resident_memory_bytes{job="payments", instance="payments:8000"}'
+        values: '320000000x24'
+      # users: steady 80 MB
+      - series: 'process_resident_memory_bytes{job="users", instance="users:8000"}'
+        values: '80000000x24'
+    alert_rule_test:
+      - eval_time: 1m30s
+        alertname: MemoryHigh
+        exp_alerts:
+          - exp_labels: { severity: page, job: orders, instance: "orders:8000" }
+            exp_annotations: { summary: "orders: memory high or climbing fast" }
+          - exp_labels: { severity: page, job: payments, instance: "payments:8000" }
+            exp_annotations: { summary: "payments: memory high or climbing fast" }
+
+  - name: CPUSaturated pages at the weakest measured CPU hog, not at the busiest healthy service
+    interval: 5s
+    input_series:
+      # 0.27 cores: the weakest CPU hog on dev peaked at 0.273 (results/cpualert/cpu_levels_dev.json)
+      - series: 'process_cpu_seconds_total{job="users", instance="users:8000"}'
+        values: '0+1.35x20'
+      # 0.08 cores: just above the busiest healthy service on dev (0.076)
+      - series: 'process_cpu_seconds_total{job="orders", instance="orders:8000"}'
+        values: '0+0.4x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: CPUSaturated
+        exp_alerts:
+          - exp_labels: { severity: page, job: users, instance: "users:8000" }
+            exp_annotations: { summary: "users: using 0.27 CPU cores" }
+
+  - name: DBPoolExhausted needs a full pool and requests waiting
+    interval: 5s
+    input_series:
+      - series: 'db_pool_in_use{job="orders"}'
+        values: '5x10'
+      - series: 'db_pool_max{job="orders"}'
+        values: '5x10'
+      - series: 'db_pool_waiting{job="orders"}'
+        values: '3x10'
+      # users: pool full for a moment but nobody waiting
+      - series: 'db_pool_in_use{job="users"}'
+        values: '5x10'
+      - series: 'db_pool_max{job="users"}'
+        values: '5x10'
+      - series: 'db_pool_waiting{job="users"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: DBPoolExhausted
+        exp_alerts:
+          - exp_labels: { severity: page, job: orders }
+            exp_annotations: { summary: "orders: database connection pool full, requests waiting" }
+
+  - name: DatabaseSlow pages when two services see slow queries
+    interval: 5s
+    input_series:
+      # orders and payments: every query between 0.1 and 0.5 s -> p95 about 0.48 s
+      - series: 'db_query_duration_seconds_bucket{job="orders", le="0.1"}'
+        values: '0x20'
+      - series: 'db_query_duration_seconds_bucket{job="orders", le="0.5"}'
+        values: '0+10x20'
+      - series: 'db_query_duration_seconds_bucket{job="orders", le="+Inf"}'
+        values: '0+10x20'
+      - series: 'db_query_duration_seconds_bucket{job="payments", le="0.1"}'
+        values: '0x20'
+      - series: 'db_query_duration_seconds_bucket{job="payments", le="0.5"}'
+        values: '0+10x20'
+      - series: 'db_query_duration_seconds_bucket{job="payments", le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DatabaseSlow
+        exp_alerts:
+          - exp_labels: { severity: page, service: postgres }
+            exp_annotations: { summary: "Slow queries in 2 services at once" }
+
+  - name: DatabaseSlow stays quiet when only one service is slow
+    interval: 5s
+    input_series:
+      - series: 'db_query_duration_seconds_bucket{job="orders", le="0.1"}'
+        values: '0x20'
+      - series: 'db_query_duration_seconds_bucket{job="orders", le="0.5"}'
+        values: '0+10x20'
+      - series: 'db_query_duration_seconds_bucket{job="orders", le="+Inf"}'
+        values: '0+10x20'
+      - series: 'db_query_duration_seconds_bucket{job="payments", le="0.1"}'
+        values: '0+10x20'
+      - series: 'db_query_duration_seconds_bucket{job="payments", le="0.5"}'
+        values: '0+10x20'
+      - series: 'db_query_duration_seconds_bucket{job="payments", le="+Inf"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DatabaseSlow
+        exp_alerts: []

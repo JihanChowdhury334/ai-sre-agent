@@ -36,11 +36,11 @@ groups:
           summary: "{{ $labels.job }}: memory high or climbing fast"
 
       - alert: CPUSaturated
-        expr: rate(process_cpu_seconds_total[30s]) > 0.5
+        expr: rate(process_cpu_seconds_total[30s]) > 0.15
         for: 10s
         labels: { severity: page }
         annotations:
-          summary: "{{ $labels.job }}: using {{ $value | humanize }} CPU cores"
+          summary: "{{ $labels.job }}: using {{ printf \"%.2f\" $value }} CPU cores"
 
       - alert: DBPoolExhausted
         expr: db_pool_in_use >= db_pool_max and db_pool_waiting > 0

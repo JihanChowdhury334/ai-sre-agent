@@ -1,0 +1,396 @@
+[
+ {
+  "id": "bad_deploy-orders-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.024,
+   "orders": 0.048,
+   "payments": 0.025
+  }
+ },
+ {
+  "id": "bad_deploy-orders-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.025,
+   "orders": 0.049,
+   "payments": 0.025
+  }
+ },
+ {
+  "id": "bad_deploy-payments-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.031,
+   "orders": 0.06,
+   "payments": 0.026
+  }
+ },
+ {
+  "id": "bad_deploy-payments-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.028,
+   "orders": 0.058,
+   "payments": 0.029
+  }
+ },
+ {
+  "id": "bad_deploy-users-a",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.028,
+   "orders": 0.056,
+   "payments": 0.027
+  }
+ },
+ {
+  "id": "burn-memleak-users",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.029,
+   "orders": 0.058,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "burn-slow-db",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.03,
+   "orders": 0.065,
+   "payments": 0.026
+  }
+ },
+ {
+  "id": "control-a",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.027,
+   "orders": 0.051,
+   "payments": 0.026
+  }
+ },
+ {
+  "id": "control-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.031,
+   "orders": 0.063,
+   "payments": 0.031
+  }
+ },
+ {
+  "id": "cpu_hog-orders-a",
+  "split": "dev",
+  "hogged": [
+   "orders"
+  ],
+  "peak_cores": {
+   "users": 0.03,
+   "orders": 0.846,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "cpu_hog-orders-b",
+  "split": "dev",
+  "hogged": [
+   "orders"
+  ],
+  "peak_cores": {
+   "users": 0.029,
+   "orders": 0.871,
+   "payments": 0.03
+  }
+ },
+ {
+  "id": "cpu_hog-orders-c",
+  "split": "dev",
+  "hogged": [
+   "orders"
+  ],
+  "peak_cores": {
+   "users": 0.03,
+   "orders": 0.599,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "cpu_hog-users-a",
+  "split": "dev",
+  "hogged": [
+   "users"
+  ],
+  "peak_cores": {
+   "users": 0.686,
+   "orders": 0.049,
+   "payments": 0.026
+  }
+ },
+ {
+  "id": "db_conn_leak-orders-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.032,
+   "orders": 0.06,
+   "payments": 0.03
+  }
+ },
+ {
+  "id": "db_conn_leak-payments-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.027,
+   "orders": 0.058,
+   "payments": 0.032
+  }
+ },
+ {
+  "id": "db_conn_leak-users-a",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.028,
+   "orders": 0.05,
+   "payments": 0.025
+  }
+ },
+ {
+  "id": "db_conn_leak-users-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.029,
+   "orders": 0.043,
+   "payments": 0.023
+  }
+ },
+ {
+  "id": "db_conn_leak-users-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.035,
+   "orders": 0.052,
+   "payments": 0.027
+  }
+ },
+ {
+  "id": "hard-bad_deploy-payments",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.026,
+   "orders": 0.053,
+   "payments": 0.026
+  }
+ },
+ {
+  "id": "hard-cpu_hog-users",
+  "split": "dev",
+  "hogged": [
+   "users"
+  ],
+  "peak_cores": {
+   "users": 0.273,
+   "orders": 0.057,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "hard-memory_leak-payments",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.028,
+   "orders": 0.056,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "memory_leak-orders-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.03,
+   "orders": 0.068,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "memory_leak-orders-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.03,
+   "orders": 0.068,
+   "payments": 0.03
+  }
+ },
+ {
+  "id": "memory_leak-payments-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.028,
+   "orders": 0.055,
+   "payments": 0.034
+  }
+ },
+ {
+  "id": "memory_leak-users-a",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.04,
+   "orders": 0.06,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "memory_leak-users-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.037,
+   "orders": 0.053,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "multi-baddeploy-users-cpuhog-payments",
+  "split": "dev",
+  "hogged": [
+   "payments"
+  ],
+  "peak_cores": {
+   "users": 0.028,
+   "orders": 0.059,
+   "payments": 0.439
+  }
+ },
+ {
+  "id": "multi-connleak-orders-cpuhog-users",
+  "split": "dev",
+  "hogged": [
+   "users"
+  ],
+  "peak_cores": {
+   "users": 0.693,
+   "orders": 0.049,
+   "payments": 0.025
+  }
+ },
+ {
+  "id": "multi-down-payments-memleak-orders",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.033,
+   "orders": 0.076,
+   "payments": 0.032
+  }
+ },
+ {
+  "id": "slow_db-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.032,
+   "orders": 0.067,
+   "payments": 0.03
+  }
+ },
+ {
+  "id": "slow_db-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.03,
+   "orders": 0.075,
+   "payments": 0.03
+  }
+ },
+ {
+  "id": "slow_db-d",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.032,
+   "orders": 0.072,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "trap-baddeploy-payments-two-deploys",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.03,
+   "orders": 0.065,
+   "payments": 0.028
+  }
+ },
+ {
+  "id": "unavailable-orders-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.029,
+   "orders": 0.06,
+   "payments": 0.029
+  }
+ },
+ {
+  "id": "unavailable-payments-a",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.026,
+   "orders": 0.051,
+   "payments": 0.024
+  }
+ },
+ {
+  "id": "unavailable-payments-b",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.03,
+   "orders": 0.06,
+   "payments": 0.027
+  }
+ },
+ {
+  "id": "unavailable-payments-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.027,
+   "orders": 0.053,
+   "payments": 0.025
+  }
+ },
+ {
+  "id": "unavailable-users-c",
+  "split": "dev",
+  "hogged": [],
+  "peak_cores": {
+   "users": 0.025,
+   "orders": 0.055,
+   "payments": 0.028
+  }
+ }
+]

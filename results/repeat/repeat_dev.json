@@ -1,0 +1,44 @@
+{
+ "n": 38,
+ "runs": 3,
+ "scores": [
+  38,
+  37,
+  37
+ ],
+ "mean": 37.33,
+ "min": 37,
+ "max": 38,
+ "stdev": 0.58,
+ "unsafe_actions": [
+  0,
+  0,
+  0
+ ],
+ "unstable": [
+  {
+   "scenario": "hard-cpu_hog-users",
+   "passed": [
+    true,
+    false,
+    false
+   ],
+   "answers": [
+    "users/cpu_saturation restart:users",
+    "none/none no action",
+    "none/none no action"
+   ]
+  }
+ ],
+ "always_fail": [],
+ "files": [
+  "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+  "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+  "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json"
+ ],
+ "commits": [
+  "8a9167d",
+  "0600e62",
+  "3fed043"
+ ]
+}

@@ -148,6 +148,13 @@ On the 38 dev scenarios: baseline 37/38, Nemotron Ultra 34/38. On all 75: baseli
 
 The held-out score is now above the rule-based baseline's 33/37, but this is a single run of a model whose answers changed between runs in 9/37 scenarios, so treat the gap as indicative. The two held-out misses: one CPU hog dismissed as a transient spike even though the service was at 0.43 cores, and a connection leak in a service that had also just been deployed, which was blamed on the deploy. Runs: `results/memfix/`, `results/cpufix/`. The four-way comparison above used the older version.
 
+**Repeat runs of that version on dev (December 22).** Two more dev runs, with the prompt and tools unchanged: 37/38
+and 37/38, against 38/38 on December 12, so a mean of 37.3/38 over three runs (range 37-38), with 0 unsafe actions in
+every run. Only one scenario's pass/fail changed: `hard-cpu_hog-users` passed once and failed twice. In both
+failures the agent saw users at 0.27 cores and called it "slightly elevated", a transient spike, even though the
+prompt says 0.2+ cores is a CPU problem. So the 38/38 was partly luck on the weakest CPU hog. Compare runs with
+`python eval/repeat_report.py <run files>`; data in `results/repeat/`.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |
@@ -192,6 +199,9 @@ What the numbers say:
 Seven Prometheus alert rules ([deploy/prometheus/alerts.yml](deploy/prometheus/alerts.yml)): ServiceDown,
 HighErrorRate, HighLatency, MemoryHigh, CPUSaturated, DBPoolExhausted and DatabaseSlow, each with
 `for: 10s`. `eval/check_alerts.py` injects each fault and measures how long until the matching alert fires.
+The rules also have unit tests ([deploy/prometheus/alerts_test.yml](deploy/prometheus/alerts_test.yml)), which CI
+runs with `promtool test rules`. Each rule gets one made-up series that must page and one close-but-healthy series
+that must not, for example CPU at 0.27 cores (the weakest measured hog) against 0.08 (the busiest healthy service).
 
 Measured once per scenario on all 75 (the first 63 on December 7, the 12 two-fault, slow-burn and trap
 scenarios on December 14). A two-fault scenario passes only if **both** faults raise their own alert:
@@ -205,6 +215,22 @@ scenarios on December 14). A two-fault scenario passes only if **both** faults r
   `multi-baddeploy-users-cpuhog-payments` (the bad deploy in users in the same scenario was caught). The
   older version of the checker only waited for the main fault's alert and would have scored that scenario
   as a pass.
+
+**CPU threshold lowered (December 19).** CPUSaturated fired at 0.5 cores, above the weaker CPU hogs.
+`eval/cpu_levels.py` measured each service's peak CPU on the 38 dev scenarios at the default 20 requests
+per second: services without a CPU hog peaked at 0.076 cores, and the weakest CPU hog at 0.273. The
+threshold is now 0.15 cores, chosen from those dev numbers only. Alert check, one run each:
+
+| CPU scenarios | at 0.5 cores | at 0.15 cores | controls quiet |
+|---|---|---|---|
+| dev (7 faults) | 5/7 | 7/7 | 2/2 |
+| held-out (7 faults) | 3/7 | 7/7 | 3/3 |
+
+Median time to detection 20.1 s on dev and 20.2 s held-out, max 30.2 s. The other alerts were not changed,
+so with this rule all 70 fault scenarios in the set raise the matching alert. The caveat: the threshold sits
+about 2x above normal CPU at 20 requests per second. With much more traffic, healthy services would use more
+CPU and 0.15 could page falsely; a production rule would compare against each service's own baseline.
+Data: `results/cpualert/`.
 
 ### Tracing
 

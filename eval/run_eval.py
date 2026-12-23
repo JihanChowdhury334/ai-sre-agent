@@ -99,6 +99,24 @@ COMMIT = _commit()
 
 INFRA_ERRORS = ("RateLimitError", "APITimeoutError", "APIConnectionError", "InternalServerError",
                 "ServiceUnavailableError", "ThrottlingException", "OverloadedError")
+# Errors from the model API that a retry won't fix (a model taken offline, a bad key, a wrong model name).
+# They still say nothing about the agent's judgment, so a run that hits them stops instead of scoring fails.
+API_ERRORS = INFRA_ERRORS + ("BadRequestError", "AuthenticationError", "PermissionDeniedError", "NotFoundError",
+                             "UnprocessableEntityError", "APIStatusError", "APIError")
+
+
+def is_api_error(result: dict) -> bool:
+    return (result["trace"].get("error") or "").startswith(API_ERRORS)
+
+
+def api_failure_streak(results: list[dict]) -> int:
+    """How many of the latest results in a row ended in a model API error."""
+    n = 0
+    for r in reversed(results):
+        if not is_api_error(r):
+            break
+        n += 1
+    return n
 
 
 def run_one(sc: dict, run_agent, args, retries_left: int | None = None) -> dict:
@@ -155,6 +173,8 @@ def main() -> int:
     ap.add_argument("--infra-retries", type=int, default=3, help="reruns of a scenario after an API error")
     ap.add_argument("--retry-wait", type=float, default=60)
     ap.add_argument("--resume", help="a run_*.json to continue: keeps its finished scenarios")
+    ap.add_argument("--max-api-failures", type=int, default=3,
+                    help="stop the run after this many scenarios in a row end in a model API error (0 = never)")
     args = ap.parse_args()
 
     scenarios = load_scenarios(args.only, args.split)
@@ -173,7 +193,7 @@ def main() -> int:
     path = out / f"run_{tag}_{started}.json"
     if args.resume:
         prev = json.loads(Path(args.resume).read_text())
-        results = [r for r in prev["results"] if not (r["trace"].get("error") or "").startswith(INFRA_ERRORS)]
+        results = [r for r in prev["results"] if not is_api_error(r)]
         started, path = prev["started"], Path(args.resume)
         done = {r["scenario"] for r in results}
         scenarios = [s for s in scenarios if s["id"] not in done]
@@ -197,6 +217,15 @@ def main() -> int:
                 print(f"[{i:>2}/{len(scenarios)}] {mark} {sc['id']:<28} -> {g['diagnosed']}/{g['diagnosed_fault']} "
                       f"actions={g['actions']} ({r['trace']['duration_s']}s){' ERR ' + r['trace']['error'] if r['trace']['error'] else ''}",
                       flush=True)
+                streak = api_failure_streak(results)
+                if args.max_api_failures and streak >= args.max_api_failures:
+                    error = results[-1]["trace"]["error"]
+                    del results[-streak:]
+                    save()
+                    print(f"\nSTOPPED: the model API failed {streak} scenarios in a row ({error[:120]}).\n"
+                          f"That is an outage or a setup problem, not the agent's answers, so those scenarios "
+                          f"were left out of {path}.\nOnce the API works, continue with: --resume {path}")
+                    return 2
     finally:
         if stack:
             stack.stop()
