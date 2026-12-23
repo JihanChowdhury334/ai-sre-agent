@@ -130,7 +130,10 @@ def issue_body(trace: Trace, pending: dict | None) -> str:
     d = trace.diagnosis or {}
     lines = [f"**Alert:** {trace.incident.alert}", "",
              f"**Root cause:** `{d.get('root_cause_service', 'unknown')}` / `{d.get('fault_type', 'unknown')}` "
-             f"(confidence {d.get('confidence', '?')})", "", d.get("summary", "") or "", "", "### Evidence"]
+             f"(confidence {d.get('confidence', '?')})", "", d.get("summary", "") or "", ""]
+    if d.get("disputed_by"):
+        lines += [f"**The telemetry disagrees with this diagnosis:** {d['disputed_by']}. Please check.", ""]
+    lines += ["### Evidence"]
     lines += [f"- {e}" for e in evidence(trace)] or ["- (no tool results)"]
     lines += ["", "### Proposed fix"]
     if pending:
@@ -180,7 +183,8 @@ def run_incident(incident: Incident, investigate: Callable, cfg: AgentConfig, gh
              f" - {incident.alert}")[:120]
     issue = gh.create_issue(title, issue_body(trace, pending), labels=["incident"])
     events.append({"stage": "ticket opened", "t": rel(time.time()), "detail": f"#{issue['number']}"})
-    outcome = "no fix proposed"
+    outcome = ("no fix proposed, but the telemetry disagrees; leaving the issue open" if d.get("disputed_by")
+               else "no fix proposed")
     if pending:
         decision = wait_for_decision(gh, issue["number"], approve_timeout, poll)
         if decision is None:
@@ -209,7 +213,8 @@ def run_incident(incident: Incident, investigate: Callable, cfg: AgentConfig, gh
     events.sort(key=lambda e: e["t"])
     gh.comment(issue["number"], f"**Outcome:** {outcome}\n\n### Timeline (seconds after the alert window opened)\n\n"
                                 f"{timeline_table(events)}")
-    if outcome.startswith("resolved") or (not pending and d.get("fault_type") == "none"):
+    if outcome.startswith("resolved") or (not pending and d.get("fault_type") == "none"
+                                              and not d.get("disputed_by")):
         gh.close(issue["number"])
     out = trace.to_dict()
     out.update(issue={"number": issue["number"], "url": issue.get("html_url")}, outcome=outcome, timeline=events)

@@ -29,6 +29,7 @@ train:
 eval: alerts
 	$(PY) ml/eval_anomaly.py
 	$(PY) ml/eval_unseen.py
+	$(PY) ml/eval_gate.py
 	$(PY) ml/dataset.py
 
 compare:

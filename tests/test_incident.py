@@ -53,7 +53,7 @@ def test_wait_times_out_without_a_decision():
 
 def _investigation(action="restart"):
     def investigate(inc, approver):
-        cfg = AgentConfig()
+        cfg = AgentConfig(evidence_gate=False)
         trace = Trace(inc, agent="scripted")
         tb = Toolbox(cfg, inc, trace, approver, metrics=object())
         tb.propose_remediation("payments", action, "RSS 900 MB and climbing")
@@ -69,7 +69,7 @@ def test_fix_waits_for_approval_then_runs_and_issue_closes(monkeypatch):
     monkeypatch.setattr(inc_mod, "verify_recovery", lambda *a, **k: (True, {"error_rate_5xx": 0.0}))
     gh = FakeGitHub([c(5, "owner", "/approve")])
     out = run_incident(Incident("i1", "payments: memory usage climbing", time.time() - 30), _investigation(),
-                       AgentConfig(), gh, approve_timeout=0, poll=0)
+                       AgentConfig(evidence_gate=False), gh, approve_timeout=0, poll=0)
     assert ran == [("payments", "restart")]
     assert "payments" in gh.issues[0]["title"] and "/approve" in gh.issues[0]["body"]
     assert out["outcome"].startswith("resolved") and gh.closed == [7]
@@ -85,7 +85,7 @@ def test_rejected_fix_never_runs(monkeypatch):
     import sre_agent.incident as inc_mod
     monkeypatch.setattr(inc_mod, "execute_remediation", lambda *a: (_ for _ in ()).throw(AssertionError("ran")))
     gh = FakeGitHub([c(5, "owner", "/reject not now")])
-    out = run_incident(Incident("i2", "alert", time.time()), _investigation(), AgentConfig(), gh, approve_timeout=0, poll=0)
+    out = run_incident(Incident("i2", "alert", time.time()), _investigation(), AgentConfig(evidence_gate=False), gh, approve_timeout=0, poll=0)
     assert out["outcome"].startswith("rejected") and gh.closed == []
     assert out["remediations"][0]["approved"] is False
 
@@ -93,7 +93,7 @@ def test_rejected_fix_never_runs(monkeypatch):
 def test_pending_fix_is_held_and_a_second_proposal_is_refused():
     inc = Incident("i3", "alert", time.time())
     trace = Trace(inc, agent="t")
-    tb = Toolbox(AgentConfig(), inc, trace, lambda p: PENDING, metrics=object())
+    tb = Toolbox(AgentConfig(evidence_gate=False), inc, trace, lambda p: PENDING, metrics=object())
     first = tb.propose_remediation("users", "restart", "r")
     assert first["status"] == "pending_approval" and trace.remediations[0]["approved"] is None
     assert "error" in tb.propose_remediation("orders", "restart", "r")
@@ -107,8 +107,8 @@ def test_verify_recovery_uses_the_real_health_status(monkeypatch):
         def summary(self, service):
             return {"error_rate_5xx": 0.0, "db_pool": {"waiting": 0}}
     monkeypatch.setattr(inc_mod.telemetry, "health", lambda cfg, s: {"status": "up", "version": "v1"})
-    ok, _ = inc_mod.verify_recovery(AgentConfig(), "users", timeout=0, metrics=M(), sleep=lambda s: None)
+    ok, _ = inc_mod.verify_recovery(AgentConfig(evidence_gate=False), "users", timeout=0, metrics=M(), sleep=lambda s: None)
     assert ok
     monkeypatch.setattr(inc_mod.telemetry, "health", lambda cfg, s: {"status": "unreachable (ConnectError)"})
-    ok, _ = inc_mod.verify_recovery(AgentConfig(), "users", timeout=0, metrics=M(), sleep=lambda s: None)
+    ok, _ = inc_mod.verify_recovery(AgentConfig(evidence_gate=False), "users", timeout=0, metrics=M(), sleep=lambda s: None)
     assert not ok

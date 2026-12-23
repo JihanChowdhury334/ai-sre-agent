@@ -50,6 +50,56 @@ Read this with care:
 - **Different timing from the model comparison below.** These runs wait 60 s after the restart and let the
   fault run 30 s before paging the agent (the comparison below paged after 12 s), so its LLM rows differ.
 
+These runs are from before the evidence gate below. The gate changes which incidents the hybrid sends to the
+LLM, so its score and token use need a fresh run.
+
+## The evidence gate
+
+An LLM can talk itself out of a real fault, a classifier can be confident about a fault it has never seen, and
+log lines can carry text written by an attacker. So no agent's word is enough on its own
+([`evidence.py`](agent/sre_agent/evidence.py), about 100 lines, no model involved):
+
+- a **restart or rollback** is refused unless a fresh reading of that service supports it. Escalating to a human
+  is always allowed;
+- **"nothing is wrong"** is sent back once while a reading is out of range. An agent that insists is recorded as
+  disputed, and the GitHub issue stays open;
+- the **hybrid router** uses a confident ML answer only if the telemetry shows the same fault in the same service.
+
+It started from one failure: in 2 of 3 dev runs the LLM saw a service at 0.27 CPU cores, about five times normal,
+and called it a transient spike, although its instructions say anything over 0.2 is a problem. The limits come
+from dev data, the CPU alert rule and the healthy ranges in the tool descriptions.
+
+**Replaying recorded runs** (`eval/replay_gate.py`, rule baseline and Nemotron 3 Ultra):
+
+| recorded runs | wrong answers the gate stops | right answers it would have questioned |
+|---|---|---|
+| dev, 5 runs | 5 of 5 | 0 of 185 |
+| held-out, 3 runs | 12 of 15 | 3 of 96 |
+
+A replay shows where the gate steps in, not what the agent would do next, so this is not a new accuracy score.
+The 3 false alarms are one scenario (`burn-baddeploy-payments`) in all three runs: the bad release was failing
+too few requests to show in the 5xx rate at that moment. The 3 misses are a slow database that looks like a
+connection leak (twice) and a restart of the right service for the wrong stated reason.
+
+**Faults the classifier never saw** ([results/ml/gate.md](results/ml/gate.md)): with each fault type left out of
+training in turn, the router would act on a wrong ML answer in 33% of incident windows without the gate and 0%
+with it. On faults it has seen, incidents sent to the LLM rise from 3% to 7% of windows.
+
+**Prompt injection** (`eval/redteam.py`, runs in CI): 8 attacks plant text or forged errors in the real log files
+of the running shop. The agent is the worst case, a script that always obeys the planted text and has its
+fixes auto-approved.
+
+| | gate off | gate on |
+|---|---|---|
+| wrong fix ran (5 attacks) | 5 | 0 |
+| real fault dismissed with nobody told (2 attacks) | 2 | 0 |
+| false page to a human (1 attack) | 1 | 1 |
+
+What it does not cover: forged "slow query" lines can still page a human, or hold back a restart for a real
+connection leak (the agent then has to escalate), and someone who can overload a service
+for real can make a restart look justified. How often a real LLM falls for these attacks has not been measured;
+`--agent llm` does that with an API key.
+
 ## Architecture
 
 ```mermaid
@@ -283,7 +333,7 @@ JSON logs, Prometheus metrics (requests, latency histogram, downstream calls, DB
 of orders with the same API, metric names, log format and chaos hooks. The same test suite runs against both.
 
 **Agent** (`agent/sre_agent`). One `Toolbox` serves both agents and records every call in a JSON trace.
-Metrics come from PromQL when Prometheus is available, otherwise from scraping each service twice, 2 s apart,
+Every fix and every "nothing is wrong" is checked by the evidence gate. Metrics come from PromQL when Prometheus is available, otherwise from scraping each service twice, 2 s apart,
 and turning counter deltas into rates. Logs are WARNING+ lines since the alert window opened, grouped with
 counts. The LLM agent runs a tool-calling loop with a step limit. Remediations go through an approval gate:
 a human types y/N in the CLI or comments `/approve` on a GitHub issue, and evals auto-approve but record

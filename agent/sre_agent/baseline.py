@@ -29,6 +29,7 @@ def run_baseline(incident: Incident, cfg: AgentConfig | None = None, approver: A
     cfg = cfg or AgentConfig()
     trace = Trace(incident, agent="baseline")
     t = Toolbox(cfg, incident, trace, approver, metrics)
+    t.require_remediation = False  # a fixed runbook gives the same answer when asked again
 
     services = t.call("list_services", {})
     metrics_by = {s: t.call("get_service_metrics", {"service": s}) for s in SERVICES}

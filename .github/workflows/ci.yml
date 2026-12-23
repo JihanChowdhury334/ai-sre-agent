@@ -99,6 +99,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Run eval subset
         run: python eval/run_eval.py --agent baseline --start-stack --only "*-payments-a,*-users-b,slow_db-a,control-a,control-b" --min-correct-pct 80
+      - name: Red team (planted log text must not get a wrong fix run or a fault dismissed)
+        run: python eval/redteam.py --start-stack
       - run: python eval/report.py >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v4

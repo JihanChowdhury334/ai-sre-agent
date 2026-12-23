@@ -1,0 +1,91 @@
+{
+ "threshold": 0.8,
+ "seen": {
+  "right_answers_lost_by_fault": {
+   "cpu_saturation": 7,
+   "db_slow": 5
+  },
+  "episodes": 70,
+  "incident_windows": 446,
+  "wrong_before": 0.011210762331838564,
+  "wrong_after": 0.002242152466367713,
+  "right_before": 0.9596412556053812,
+  "right_after": 0.9327354260089686,
+  "acted_wrong_before": 0.0,
+  "acted_wrong_after": 0.0
+ },
+ "unseen": {
+  "bad_deploy": {
+   "right_answers_lost_by_fault": {},
+   "episodes": 47,
+   "incident_windows": 296,
+   "wrong_before": 0.706081081081081,
+   "wrong_after": 0.02364864864864865,
+   "right_before": 0.0,
+   "right_after": 0.0,
+   "acted_wrong_before": 0.0,
+   "acted_wrong_after": 0.0
+  },
+  "cpu_saturation": {
+   "right_answers_lost_by_fault": {},
+   "episodes": 37,
+   "incident_windows": 233,
+   "wrong_before": 0.8626609442060086,
+   "wrong_after": 0.07725321888412018,
+   "right_before": 0.0,
+   "right_after": 0.0,
+   "acted_wrong_before": 0.0,
+   "acted_wrong_after": 0.0
+  },
+  "db_connection_leak": {
+   "right_answers_lost_by_fault": {},
+   "episodes": 44,
+   "incident_windows": 283,
+   "wrong_before": 0.911660777385159,
+   "wrong_after": 0.0,
+   "right_before": 0.0,
+   "right_after": 0.0,
+   "acted_wrong_before": 0.911660777385159,
+   "acted_wrong_after": 0.0
+  },
+  "db_slow": {
+   "right_answers_lost_by_fault": {},
+   "episodes": 34,
+   "incident_windows": 219,
+   "wrong_before": 0.6757990867579908,
+   "wrong_after": 0.0,
+   "right_before": 0.0,
+   "right_after": 0.0,
+   "acted_wrong_before": 0.6666666666666666,
+   "acted_wrong_after": 0.0
+  },
+  "memory_leak": {
+   "right_answers_lost_by_fault": {},
+   "episodes": 41,
+   "incident_windows": 254,
+   "wrong_before": 1.0,
+   "wrong_after": 0.0,
+   "right_before": 0.0,
+   "right_after": 0.0,
+   "acted_wrong_before": 0.0,
+   "acted_wrong_after": 0.0
+  },
+  "service_down": {
+   "right_answers_lost_by_fault": {},
+   "episodes": 34,
+   "incident_windows": 219,
+   "wrong_before": 0.7488584474885844,
+   "wrong_after": 0.0,
+   "right_before": 0.0,
+   "right_after": 0.0,
+   "acted_wrong_before": 0.410958904109589,
+   "acted_wrong_after": 0.0
+  }
+ },
+ "unseen_mean": {
+  "wrong_before": 0.8204787234042553,
+  "wrong_after": 0.016622340425531915,
+  "acted_wrong_before": 0.32845744680851063,
+  "acted_wrong_after": 0.0
+ }
+}

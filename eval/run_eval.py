@@ -159,6 +159,7 @@ def main() -> int:
     load_dotenv()
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", choices=["baseline", "llm", "ml", "hybrid"], default="baseline")
+    ap.add_argument("--no-gate", action="store_true", help="turn the evidence gate off, to measure what it changes")
     ap.add_argument("--threshold", type=float, default=0.8, help="hybrid: trust the ML answer at or above this confidence")
     ap.add_argument("--provider")
     ap.add_argument("--only", help="comma-separated id globs")
@@ -181,6 +182,8 @@ def main() -> int:
     if not scenarios:
         print("no scenarios matched")
         return 1
+    if args.no_gate:
+        os.environ["EVIDENCE_GATE"] = "0"
     label, model, run_agent = make_runner(args)
     stack = LocalStack() if args.start_stack else None
     if stack:
@@ -201,7 +204,8 @@ def main() -> int:
 
     def save():
         run = {"agent": label, "model": model, "split": args.split or "all", "commit": COMMIT,
-               "started": started, "rps": args.rps, "settle": args.settle, "develop": args.develop, "results": results}
+               "started": started, "rps": args.rps, "settle": args.settle, "develop": args.develop,
+               "evidence_gate": os.getenv("EVIDENCE_GATE", "1") != "0", "results": results}
         path.write_text(json.dumps(run, indent=1, default=str))
 
     try:
