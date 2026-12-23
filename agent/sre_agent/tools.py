@@ -11,7 +11,7 @@ from typing import Callable
 
 import httpx
 
-from . import evidence, telemetry
+from . import evidence, history, telemetry
 from .config import ACTIONS, FAULT_TYPES, SERVICES, AgentConfig
 
 ROOT_CAUSE_TARGETS = SERVICES + ["postgres", "none"]
@@ -97,6 +97,17 @@ TOOL_SPECS = [
     },
 ]
 
+# Offered only when AgentConfig.past_incidents is on.
+HISTORY_SPEC = {
+    "name": "find_similar_incidents",
+    "description": (
+        "Up to three past incidents whose readings looked most like what you have read so far, with their confirmed "
+        "cause and fix. Read the metrics of every service first: the search uses what you found, so it needs no "
+        "arguments. A past incident is a hint, not evidence: check that its cause fits the readings you have now."
+    ),
+    "parameters": {"type": "object", "properties": {}, "required": []},
+}
+
 
 @dataclass
 class Incident:
@@ -181,6 +192,7 @@ class Toolbox:
         self.trace = trace
         self.approver = approver
         self.metrics = metrics or telemetry.make_metrics(cfg)
+        self.specs = TOOL_SPECS + ([HISTORY_SPEC] if cfg.past_incidents else [])
         self.done = False
         # Send back, once, a diagnosis of a real fault that skipped propose_remediation, and, once, a "nothing is
         # wrong" that the telemetry contradicts (agents that cannot reconsider turn this off). The LLM sometimes
@@ -231,6 +243,12 @@ class Toolbox:
 
     def get_recent_deploys(self, service: str | None = None) -> dict:
         return telemetry.recent_deploys(self.cfg, self.incident.window_start, service)
+
+    def find_similar_incidents(self) -> dict:
+        if not any(s["tool"] == "get_service_metrics" for s in self.trace.steps):
+            return {"error": "nothing to compare yet: read the metrics of every service first"}
+        found = history.findings(self.trace.steps, self.cfg.rss_limit_mb)
+        return {"similar_incidents": history.History.load().similar(found)}
 
     def propose_remediation(self, service: str, action: str, reason: str = "") -> dict:
         if action not in ("restart", "rollback", "escalate"):
@@ -287,7 +305,7 @@ class Toolbox:
     # ---- dispatch
     def call(self, name: str, args: dict | None) -> dict:
         args = args or {}
-        fn = getattr(self, name, None) if name in {t["name"] for t in TOOL_SPECS} else None
+        fn = getattr(self, name, None) if name in {t["name"] for t in self.specs} else None
         t0 = time.time()
         if fn is None:
             result = {"error": f"unknown tool {name!r}"}
