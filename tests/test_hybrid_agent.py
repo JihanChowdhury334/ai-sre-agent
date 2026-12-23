@@ -14,7 +14,8 @@ class FakeMetrics:
 
 
 def _setup(tmp_path):
-    cfg = AgentConfig(service_urls={s: "http://127.0.0.1:9" for s in ("users", "orders", "payments")}, log_dir=str(tmp_path))
+    cfg = AgentConfig(service_urls={s: "http://127.0.0.1:9" for s in ("users", "orders", "payments")}, log_dir=str(tmp_path),
+                      evidence_gate=False)  # the gate has its own tests in test_evidence.py
     return cfg, Incident("t1", "test alert", time.time() - 30)
 
 

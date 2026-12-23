@@ -11,7 +11,7 @@ from typing import Callable
 
 import httpx
 
-from . import telemetry
+from . import evidence, telemetry
 from .config import ACTIONS, FAULT_TYPES, SERVICES, AgentConfig
 
 ROOT_CAUSE_TARGETS = SERVICES + ["postgres", "none"]
@@ -135,6 +135,7 @@ class Trace:
     notes: list = field(default_factory=list)
     usage: dict = field(default_factory=lambda: {"input_tokens": 0, "output_tokens": 0, "llm_calls": 0})
     remediations: list = field(default_factory=list)
+    evidence_checks: list = field(default_factory=list)  # what the evidence gate was asked, and what it saw
     diagnosis: dict | None = None
     finished: float | None = None
     error: str | None = None
@@ -168,7 +169,7 @@ class Trace:
             "incident": vars(self.incident), "agent": self.agent, "model": self.model,
             "duration_s": round((self.finished or time.time()) - self.started, 2),
             "tool_calls": len(self.steps), "usage": self.usage, "diagnosis": self.diagnosis,
-            "remediations": self.remediations, "error": self.error, "notes": self.notes,
+            "remediations": self.remediations, "evidence_checks": self.evidence_checks, "error": self.error, "notes": self.notes,
             "timeline": self.timeline(), "steps": self.steps,
         }
 
@@ -181,10 +182,34 @@ class Toolbox:
         self.approver = approver
         self.metrics = metrics or telemetry.make_metrics(cfg)
         self.done = False
-        # Send back, once, a diagnosis of a real fault that skipped propose_remediation. The LLM sometimes
+        # Send back, once, a diagnosis of a real fault that skipped propose_remediation, and, once, a "nothing is
+        # wrong" that the telemetry contradicts (agents that cannot reconsider turn this off). The LLM sometimes
         # found the right cause and then stopped without acting (or escalating). The baseline never does.
         self.require_remediation = True
         self._reminded = False
+        self._doubted = False
+
+    # ---- evidence gate
+    def observe(self) -> list[evidence.Signal]:
+        """Read every service now, without the model, and say which faults the readings support.
+        A source that cannot be read counts as no evidence, so an unverifiable fix is refused."""
+        readings = evidence.empty()
+        for s, r in readings.items():
+            r.health = _try(telemetry.health, self.cfg, s)
+            r.metrics = _try(self.metrics.summary, s)
+            deploys = _try(telemetry.recent_deploys, self.cfg, self.incident.window_start, s) or {}
+            r.deploys = deploys.get(s, {}).get("deploys_in_window")
+            r.slow_queries = evidence.slow_query_lines(
+                _try(telemetry.read_logs, self.cfg.log_dir, s, self.incident.window_start) or {})
+        return evidence.signals(readings, self.cfg.rss_limit_mb)
+
+    def check(self, claim: str, supported: Callable[[list[evidence.Signal]], bool]) -> tuple[bool, list[evidence.Signal]]:
+        """Ask the gate about one claim and keep the answer in the trace."""
+        found = self.observe()
+        ok = supported(found)
+        self.trace.evidence_checks.append({"t": self.trace.elapsed(), "claim": claim, "supported": ok,
+                                           "signals": [x.to_dict() for x in found]})
+        return ok, found
 
     # ---- tool implementations
     def list_services(self) -> dict:
@@ -212,6 +237,12 @@ class Toolbox:
             return {"error": f"unknown action {action!r}"}
         if any(r.get("approved") is None for r in self.trace.remediations):
             return {"error": "a remediation is already waiting for human approval; finish with submit_diagnosis"}
+        if self.cfg.evidence_gate and action != "escalate":
+            ok, found = self.check(f"{action} {service}", lambda f: evidence.supports_action(f, service, action))
+            if not ok:
+                return {"error": f"Refused: no current reading of {service} supports a {action}. The telemetry shows: "
+                                 f"{evidence.describe(found)}. Look again and propose a fix the readings support, or "
+                                 "escalate to a human if you still believe this one is right."}
         p = Proposal(service, action, reason)
         verdict = self.approver(p)
         record = {"service": service, "action": action, "reason": reason, "t": self.trace.elapsed()}
@@ -237,8 +268,19 @@ class Toolbox:
             return {"error": f"Not submitted: you diagnosed {fault_type} but proposed no remediation. The runbook "
                              f"action for {fault_type} is {want!r}: call propose_remediation first, then "
                              "submit_diagnosis again. If you decided there is no fault, submit fault_type 'none'."}
+        disputed = None
+        if self.cfg.evidence_gate and fault_type == "none":
+            ok, found = self.check("nothing is wrong", lambda f: evidence.supports_diagnosis(f, "none", "none"))
+            if not ok and self.require_remediation and not self._doubted:
+                self._doubted = True
+                return {"error": f"Not submitted: you found no fault, but the telemetry shows: {evidence.describe(found)}. "
+                                 "Latency back under the alert threshold does not clear it. Investigate that, or submit "
+                                 "'none' again if you can explain it; a human will see the disagreement."}
+            disputed = None if ok else evidence.describe(found)
         self.trace.diagnosis = {"root_cause_service": root_cause_service, "fault_type": fault_type,
                                 "summary": summary, "confidence": confidence, "t": self.trace.elapsed()}
+        if disputed:
+            self.trace.diagnosis["disputed_by"] = disputed
         self.done = True
         return {"ok": True}
 
@@ -259,6 +301,13 @@ class Toolbox:
         self.trace.steps.append({"n": len(self.trace.steps) + 1, "t": round(t0 - self.trace.started, 2), "tool": name, "args": args,
                                  "ms": round((time.time() - t0) * 1000), "result": result})
         return result
+
+
+def _try(read: Callable, *args):
+    try:
+        return read(*args)
+    except Exception:  # noqa: BLE001 - one unreadable source must not hide the others
+        return None
 
 
 def execute_remediation(cfg: AgentConfig, service: str, action: str) -> dict:

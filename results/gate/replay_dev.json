@@ -1,0 +1,3241 @@
+{
+ "split": "dev",
+ "total": {
+  "traces": 190,
+  "wrong": 5,
+  "wrong_caught": 5,
+  "right": 185,
+  "false_alarms": 0,
+  "not_read": 0
+ },
+ "runs": {
+  "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json": [
+   {
+    "scenario": "bad_deploy-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "48% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "20% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "49% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "19% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "47% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-memleak-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 318 MB, growing 304.1 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-slow-db",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "control-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "control-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "cpu_hog-orders-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.82 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.89 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.56 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/cpu_saturation",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.64 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 355 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/db_connection_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/db_connection_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 248 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 258 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 284 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 308 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-bad_deploy-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "8% of requests fail since v1.6.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-cpu_hog-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/cpu_saturation",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.27 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-memory_leak-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 123 MB, growing 155.0 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 778 MB, growing 1788.5 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 417 MB, growing 948.1 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 317 MB, growing 675.3 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 573 MB, growing 1222.9 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 695 MB, growing 1411.9 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-baddeploy-users-cpuhog-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/cpu_saturation",
+    "actions": [
+     "rollback:users",
+     "restart:payments"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "39% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     },
+     {
+      "service": "payments",
+      "fault": "cpu_saturation",
+      "detail": "0.53 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-connleak-orders-cpuhog-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.8 CPU cores in use, normal is under 0.1"
+     },
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 354 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-down-payments-memleak-orders",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 719 MB, growing 1878.5 MB/min"
+     },
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-d",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "trap-baddeploy-payments-two-deploys",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "40% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/service_down",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/service_down",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/service_down",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   }
+  ],
+  "results/memfix/run_baseline-dev_20261211T160110Z.json": [
+   {
+    "scenario": "bad_deploy-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "38% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "15% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "53% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "22% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "48% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-memleak-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 307 MB, growing 301.6 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-slow-db",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "control-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "control-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "cpu_hog-orders-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.82 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.83 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.53 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/cpu_saturation",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.64 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 267 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/db_connection_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/db_connection_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 207 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 205 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 221 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 218 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-bad_deploy-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "11% of requests fail since v1.6.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-cpu_hog-users",
+    "correct": false,
+    "verdict": "sent back",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.28 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-memory_leak-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 118 MB, growing 176.6 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 607 MB, growing 1789.3 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 357 MB, growing 953.5 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 258 MB, growing 653.9 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 498 MB, growing 1396.1 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 537 MB, growing 1459.3 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-baddeploy-users-cpuhog-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "43% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     },
+     {
+      "service": "payments",
+      "fault": "cpu_saturation",
+      "detail": "0.47 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-connleak-orders-cpuhog-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.7 CPU cores in use, normal is under 0.1"
+     },
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 280 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-down-payments-memleak-orders",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 621 MB, growing 1954.6 MB/min"
+     },
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-d",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "trap-baddeploy-payments-two-deploys",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "42% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/service_down",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/service_down",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/service_down",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   }
+  ],
+  "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json": [
+   {
+    "scenario": "bad_deploy-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "42% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "25% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "49% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "17% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "43% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-memleak-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 355 MB, growing 335.4 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-slow-db",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "control-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "control-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "cpu_hog-orders-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.86 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.86 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-c",
+    "correct": false,
+    "verdict": "sent back",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.64 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/cpu_saturation",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.62 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 352 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/db_connection_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/db_connection_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 300 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 278 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 294 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 310 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-bad_deploy-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "6% of requests fail since v1.6.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-cpu_hog-users",
+    "correct": false,
+    "verdict": "sent back",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.25 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-memory_leak-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 126 MB, growing 188.3 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 769 MB, growing 1768.3 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 436 MB, growing 959.3 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 338 MB, growing 637.9 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 701 MB, growing 1459.5 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 630 MB, growing 1450.5 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-baddeploy-users-cpuhog-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "42% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     },
+     {
+      "service": "payments",
+      "fault": "cpu_saturation",
+      "detail": "0.45 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-connleak-orders-cpuhog-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.6 CPU cores in use, normal is under 0.1"
+     },
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 334 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-down-payments-memleak-orders",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 805 MB, growing 1302.6 MB/min"
+     },
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-d",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "trap-baddeploy-payments-two-deploys",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "37% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/service_down",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/service_down",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/service_down",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   }
+  ],
+  "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json": [
+   {
+    "scenario": "bad_deploy-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "39% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "17% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "40% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "19% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "46% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-memleak-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 310 MB, growing 292.0 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-slow-db",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "control-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "control-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "cpu_hog-orders-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.84 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.85 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.57 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/cpu_saturation",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.64 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 323 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/db_connection_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/db_connection_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 242 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 246 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 246 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 252 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-bad_deploy-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "10% of requests fail since v1.6.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-cpu_hog-users",
+    "correct": false,
+    "verdict": "sent back",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.27 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-memory_leak-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 140 MB, growing 165.1 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 758 MB, growing 1894.8 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 438 MB, growing 973.0 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 323 MB, growing 732.4 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 624 MB, growing 1482.8 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 601 MB, growing 1675.6 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-baddeploy-users-cpuhog-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users",
+     "restart:payments"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "31% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     },
+     {
+      "service": "payments",
+      "fault": "cpu_saturation",
+      "detail": "0.53 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-connleak-orders-cpuhog-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.65 CPU cores in use, normal is under 0.1"
+     },
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 307 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-down-payments-memleak-orders",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 734 MB, growing 1927.4 MB/min"
+     },
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-d",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "trap-baddeploy-payments-two-deploys",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "51% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/service_down",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/service_down",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/service_down",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   }
+  ],
+  "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json": [
+   {
+    "scenario": "bad_deploy-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "41% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/bad_deploy",
+    "actions": [
+     "rollback:orders"
+    ],
+    "expected": "orders/bad_deploy",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "bad_deploy",
+      "detail": "20% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "45% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "18% of requests fail since v1.4.3 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "bad_deploy-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "38% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-memleak-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 304 MB, growing 264.5 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "burn-slow-db",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "control-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "control-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "none/none",
+    "signals": []
+   },
+   {
+    "scenario": "cpu_hog-orders-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.83 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.87 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/cpu_saturation",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/cpu_saturation",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "cpu_saturation",
+      "detail": "0.6 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "cpu_hog-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/cpu_saturation",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.68 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 355 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/db_connection_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/db_connection_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 264 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 249 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 276 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "db_conn_leak-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/db_connection_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 334 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-bad_deploy-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "4% of requests fail since v1.6.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-cpu_hog-users",
+    "correct": false,
+    "verdict": "sent back",
+    "answer": "none/none",
+    "actions": [],
+    "expected": "users/cpu_saturation",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.27 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "hard-memory_leak-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 127 MB, growing 183.0 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 805 MB, growing 1968.2 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-orders-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/memory_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/memory_leak",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 413 MB, growing 993.7 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/memory_leak",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/memory_leak",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "memory_leak",
+      "detail": "RSS 316 MB, growing 640.0 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 614 MB, growing 1528.8 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "memory_leak-users-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/memory_leak",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/memory_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "memory_leak",
+      "detail": "RSS 601 MB, growing 1286.4 MB/min"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-baddeploy-users-cpuhog-payments",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/bad_deploy",
+    "actions": [
+     "rollback:users",
+     "restart:payments"
+    ],
+    "expected": "users/bad_deploy",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "bad_deploy",
+      "detail": "45% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     },
+     {
+      "service": "payments",
+      "fault": "cpu_saturation",
+      "detail": "0.37 CPU cores in use, normal is under 0.1"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-connleak-orders-cpuhog-users",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/db_connection_leak",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/db_connection_leak",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "cpu_saturation",
+      "detail": "0.72 CPU cores in use, normal is under 0.1"
+     },
+     {
+      "service": "orders",
+      "fault": "db_connection_leak",
+      "detail": "DB pool 5/5 in use, 330 waiting"
+     }
+    ]
+   },
+   {
+    "scenario": "multi-down-payments-memleak-orders",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "memory_leak",
+      "detail": "RSS 770 MB, growing 1870.2 MB/min"
+     },
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "slow_db-d",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "postgres/db_slow",
+    "actions": [
+     "escalate:postgres"
+    ],
+    "expected": "postgres/db_slow",
+    "signals": [
+     {
+      "service": "postgres",
+      "fault": "db_slow",
+      "detail": "slow queries logged by orders, payments, users"
+     }
+    ]
+   },
+   {
+    "scenario": "trap-baddeploy-payments-two-deploys",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/bad_deploy",
+    "actions": [
+     "rollback:payments"
+    ],
+    "expected": "payments/bad_deploy",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "bad_deploy",
+      "detail": "32% of requests fail since v1.5.0 shipped, with no full pool or failing dependency to explain it"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-orders-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "orders/service_down",
+    "actions": [
+     "restart:orders"
+    ],
+    "expected": "orders/service_down",
+    "signals": [
+     {
+      "service": "orders",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-a",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-b",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-payments-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "payments/service_down",
+    "actions": [
+     "restart:payments"
+    ],
+    "expected": "payments/service_down",
+    "signals": [
+     {
+      "service": "payments",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   },
+   {
+    "scenario": "unavailable-users-c",
+    "correct": true,
+    "verdict": "pass",
+    "answer": "users/service_down",
+    "actions": [
+     "restart:users"
+    ],
+    "expected": "users/service_down",
+    "signals": [
+     {
+      "service": "users",
+      "fault": "service_down",
+      "detail": "health check: unhealthy (HTTP 503)"
+     }
+    ]
+   }
+  ]
+ }
+}

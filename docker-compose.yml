@@ -79,6 +79,24 @@ services:
     ports: [ "8100:8100" ]
     depends_on: [ prometheus ]
 
+  # The incident API and dashboard: http://localhost:8300 (API docs at /docs).
+  api:
+    build: { context: ., dockerfile: Dockerfile.api }
+    restart: unless-stopped
+    env_file: [ { path: .env, required: false } ]
+    environment:
+      USERS_HOST: users
+      ORDERS_HOST: orders
+      PAYMENTS_HOST: payments
+      PROMETHEUS_URL: http://prometheus:9090
+      OPS_TOKEN: ${OPS_TOKEN:-local-ops-token}
+      APPROVER_TOKEN: ${APPROVER_TOKEN:-local-approver-token}
+      REMEDIATION_BACKEND: docker
+      COMPOSE_PROJECT_NAME: ai-sre-agent
+    volumes: [ "./logs:/logs:ro", "incidents:/data", "/var/run/docker.sock:/var/run/docker.sock" ]
+    ports: [ "127.0.0.1:8300:8300" ]
+    depends_on: [ users, orders, payments, prometheus ]
+
   k6:
     image: grafana/k6:1.2.0
     profiles: [ "load" ]
@@ -107,4 +125,5 @@ services:
     depends_on: [ users, orders, payments, prometheus ]
 
 volumes:
+  incidents:
   state:

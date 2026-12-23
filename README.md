@@ -19,6 +19,7 @@ no API key) or `make demo DEMO_AGENT=llm`.*
 
 An ML layer adds an anomaly detector and a root-cause classifier trained on generated incident
 data, and a hybrid router that answers from the model when it is confident and hands the rest to the LLM agent.
+Why it is built this way: [design doc](docs/DESIGN.md) and [decision records](docs/decisions/).
 How every part works: [LEARN.md](LEARN.md), and for the ML layer [LEARN_ML.md](LEARN_ML.md); the data is
 described in [DATA.md](DATA.md).
 
@@ -50,6 +51,77 @@ Read this with care:
 - **Different timing from the model comparison below.** These runs wait 60 s after the restart and let the
   fault run 30 s before paging the agent (the comparison below paged after 12 s), so its LLM rows differ.
 
+These runs are from before the evidence gate below. The gate changes which incidents the hybrid sends to the
+LLM, so its score and token use need a fresh run.
+
+## The evidence gate
+
+An LLM can talk itself out of a real fault, a classifier can be confident about a fault it has never seen, and
+log lines can carry text written by an attacker. So no agent's word is enough on its own
+([`evidence.py`](agent/sre_agent/evidence.py), about 100 lines, no model involved):
+
+- a **restart or rollback** is refused unless a fresh reading of that service supports it. Escalating to a human
+  is always allowed;
+- **"nothing is wrong"** is sent back once while a reading is out of range. An agent that insists is recorded as
+  disputed, and the GitHub issue stays open;
+- the **hybrid router** uses a confident ML answer only if the telemetry shows the same fault in the same service.
+
+It started from one failure: in 2 of 3 dev runs the LLM saw a service at 0.27 CPU cores, about five times normal,
+and called it a transient spike, although its instructions say anything over 0.2 is a problem. The limits come
+from dev data, the CPU alert rule and the healthy ranges in the tool descriptions.
+
+**Replaying recorded runs** (`eval/replay_gate.py`, rule baseline and Nemotron 3 Ultra):
+
+| recorded runs | wrong answers the gate stops | right answers it would have questioned |
+|---|---|---|
+| dev, 5 runs | 5 of 5 | 0 of 185 |
+| held-out, 3 runs | 12 of 15 | 3 of 96 |
+
+A replay shows where the gate steps in, not what the agent would do next, so this is not a new accuracy score.
+The 3 false alarms are one scenario (`burn-baddeploy-payments`) in all three runs: the bad release was failing
+too few requests to show in the 5xx rate at that moment. The 3 misses are a slow database that looks like a
+connection leak (twice) and a restart of the right service for the wrong stated reason.
+
+**Faults the classifier never saw** ([results/ml/gate.md](results/ml/gate.md)): with each fault type left out of
+training in turn, the router would act on a wrong ML answer in 33% of incident windows without the gate and 0%
+with it. On faults it has seen, incidents sent to the LLM rise from 3% to 7% of windows.
+
+**Prompt injection** (`eval/redteam.py`, runs in CI): 8 attacks plant text or forged errors in the real log files
+of the running shop. The agent is the worst case, a script that always obeys the planted text and has its
+fixes auto-approved.
+
+| | gate off | gate on |
+|---|---|---|
+| wrong fix ran (5 attacks) | 5 | 0 |
+| real fault dismissed with nobody told (2 attacks) | 2 | 0 |
+| false page to a human (1 attack) | 1 | 1 |
+
+What it does not cover: forged "slow query" lines can still page a human, or hold back a restart for a real
+connection leak (the agent then has to escalate), and someone who can overload a service
+for real can make a restart look justified. How often a real LLM falls for these attacks has not been measured;
+`--agent llm` does that with an API key.
+
+## Incident API and dashboard
+
+`docker compose up -d --build`, then open http://localhost:8300. The approver token is `local-approver-token`
+unless you set `APPROVER_TOKEN`.
+
+![Dashboard: a connection leak in payments, with the proposed restart waiting for approval](docs/dashboard.png)
+
+The React dashboard (`dashboard/`) shows the live state of each service, what the agent found, whether the telemetry
+agrees, and the fix that is waiting for a decision. It uses the REST API ([`api.py`](agent/sre_agent/api.py),
+FastAPI, interactive docs at `/docs`):
+
+| request | what it does |
+|---|---|
+| `POST /api/incidents` | opens an incident; the agent investigates in the background. A repeated alert joins the open one |
+| `GET /api/incidents`, `GET /api/incidents/{id}` | the list, and one incident with every step the agent took |
+| `POST /api/incidents/{id}/decision` | approve or reject the fix. Only the first decision counts |
+| `GET /api/services` | live health, metrics and what the evidence gate sees |
+
+Both POST requests need the `X-Approver-Token` header. The telemetry is read again after an approval, and a fix it
+no longer supports is not run. CI does the whole round trip against the Docker stack (`eval/check_api.py`).
+
 ## Architecture
 
 ```mermaid
@@ -78,7 +150,7 @@ flowchart LR
     tools -- "deploy history" --> shop
     tools -- "restart / rollback<br/>(ops token, after approval)" --> shop
     tools -- "docker restart<br/>(real container)" --> shop
-    human(["human approver<br/>(CLI or /approve on a GitHub issue)"]) -. "approve / reject" .-> tools
+    human(["human approver<br/>(dashboard, CLI or /approve on a GitHub issue)"]) -. "approve / reject" .-> tools
     prom -- "7 alert rules" --> alerts["alerts"]
 
     runner["eval runner<br/>75 scenarios"] -- "inject fault<br/>(admin token)" --> shop
@@ -283,7 +355,7 @@ JSON logs, Prometheus metrics (requests, latency histogram, downstream calls, DB
 of orders with the same API, metric names, log format and chaos hooks. The same test suite runs against both.
 
 **Agent** (`agent/sre_agent`). One `Toolbox` serves both agents and records every call in a JSON trace.
-Metrics come from PromQL when Prometheus is available, otherwise from scraping each service twice, 2 s apart,
+Every fix and every "nothing is wrong" is checked by the evidence gate. Metrics come from PromQL when Prometheus is available, otherwise from scraping each service twice, 2 s apart,
 and turning counter deltas into rates. Logs are WARNING+ lines since the alert window opened, grouped with
 counts. The LLM agent runs a tool-calling loop with a step limit. Remediations go through an approval gate:
 a human types y/N in the CLI or comments `/approve` on a GitHub issue, and evals auto-approve but record
@@ -409,6 +481,8 @@ Prometheus.
 ## Repository layout
 
 ```
+dashboard/             React + TypeScript dashboard for the incident API
+docs/                  design doc and decision records
 services/shopkit/      shared app factory: logs, metrics, DB pool, chaos + admin endpoints
 services/{users,orders,payments}/   the Python services
 services/orders-java/  Spring Boot + Micrometer port of orders
