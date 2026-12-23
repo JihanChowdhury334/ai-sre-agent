@@ -76,6 +76,9 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - Worth another look only with faults the prompt does not already explain.
 
 ## Next
+- Dev score with the evidence gate on (it was only run on held-out). Dec 23: baseline 37/38, unchanged. LLM: 16/16
+  before NVIDIA's Ultra endpoint went 404 mid-run (the outage stop worked: 3 failures, stopped, nothing scored).
+  The scenarios were slow too (up to 8 min each, API timeouts). Resume the remaining 22 with --resume when the model is back.
 - Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
 - The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`, held-out, 1 of 3 runs).
   Same rule: any fix must be chosen on dev.
