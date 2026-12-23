@@ -14,6 +14,8 @@
   <name>orders (Java)</name>
   <properties>
     <java.version>21</java.version>
+    <!-- CVE-2026-118028 (critical) is fixed in 11.0.29; drop this once Spring Boot ships it -->
+    <tomcat.version>11.0.29</tomcat.version>
   </properties>
   <dependencies>
     <dependency>
