@@ -1,0 +1,737 @@
+{
+ "source": "run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: deployed just before",
+    "orders: log unhandled exception in request handler (KeyError)",
+    "orders: returning errors",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "bad_deploy",
+     "action": "rollback"
+    }
+   ]
+  },
+  {
+   "id": "INC-002",
+   "alert": "orders: 5xx error rate above 5%",
+   "findings": [
+    "orders: deployed just before",
+    "orders: log unhandled exception in request handler (TypeError)",
+    "orders: returning errors",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "bad_deploy",
+     "action": "rollback"
+    }
+   ]
+  },
+  {
+   "id": "INC-003",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: returning errors",
+    "payments: deployed just before",
+    "payments: log unhandled exception in request handler (KeyError)",
+    "payments: returning errors",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "bad_deploy",
+     "action": "rollback"
+    }
+   ]
+  },
+  {
+   "id": "INC-004",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: returning errors",
+    "payments: deployed just before",
+    "payments: log unhandled exception in request handler (TypeError)",
+    "payments: returning errors",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "bad_deploy",
+     "action": "rollback"
+    }
+   ]
+  },
+  {
+   "id": "INC-005",
+   "alert": "users: 5xx error rate above 5%",
+   "findings": [
+    "orders: calls to users failing",
+    "orders: returning errors",
+    "payments: healthy",
+    "users: deployed just before",
+    "users: log unhandled exception in request handler (KeyError)",
+    "users: returning errors"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "bad_deploy",
+     "action": "rollback"
+    }
+   ]
+  },
+  {
+   "id": "INC-006",
+   "alert": "users: memory usage climbing",
+   "findings": [
+    "orders: healthy",
+    "payments: healthy",
+    "users: memory growing",
+    "users: memory high"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "memory_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-007",
+   "alert": "orders: checkout p95 latency above 300 ms",
+   "findings": [
+    "orders: db pool full",
+    "orders: log slow query",
+    "orders: slow",
+    "payments: log slow query",
+    "payments: slow",
+    "users: log slow query",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "postgres",
+     "fault_type": "db_slow",
+     "action": "escalate"
+    }
+   ]
+  },
+  {
+   "id": "INC-008",
+   "alert": "orders: checkout failures above 5% (single datapoint)",
+   "findings": [
+    "orders: healthy",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "none",
+     "fault_type": "none",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "id": "INC-009",
+   "alert": "users: latency alert",
+   "findings": [
+    "orders: healthy",
+    "payments: healthy",
+    "users: deployed just before",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "none",
+     "fault_type": "none",
+     "action": "none"
+    }
+   ]
+  },
+  {
+   "id": "INC-010",
+   "alert": "orders: p95 latency above 200 ms",
+   "findings": [
+    "orders: cpu high",
+    "orders: slow",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "cpu_saturation",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-011",
+   "alert": "orders: checkout p95 latency above 200 ms",
+   "findings": [
+    "orders: cpu high",
+    "orders: slow",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "cpu_saturation",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-012",
+   "alert": "orders: p95 latency above 200 ms",
+   "findings": [
+    "orders: cpu high",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "cpu_saturation",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-013",
+   "alert": "users: p95 latency above 200 ms",
+   "findings": [
+    "orders: slow",
+    "payments: healthy",
+    "users: cpu high",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "cpu_saturation",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-014",
+   "alert": "orders: 5xx error rate above 5%",
+   "findings": [
+    "orders: db pool full",
+    "orders: log request failed (PoolTimeout)",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "db_connection_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-015",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: db pool full",
+    "payments: log request failed (PoolTimeout)",
+    "payments: returning errors",
+    "payments: slow",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "db_connection_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-016",
+   "alert": "users: 5xx error rate above 5%",
+   "findings": [
+    "orders: calls to users failing",
+    "orders: log call to users failed (ReadTimeout)",
+    "orders: log users returned 500",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: healthy",
+    "users: db pool full",
+    "users: log request failed (PoolTimeout)",
+    "users: returning errors",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "db_connection_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-017",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to users failing",
+    "orders: log call to users failed (ReadTimeout)",
+    "orders: log users returned 500",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: deployed just before",
+    "payments: healthy",
+    "users: db pool full",
+    "users: log request failed (PoolTimeout)",
+    "users: returning errors",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "db_connection_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-018",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to users failing",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: healthy",
+    "users: db pool full",
+    "users: log request failed (PoolTimeout)",
+    "users: returning errors",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "db_connection_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-019",
+   "alert": "payments: 5xx error rate above 2%",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: log payments returned 500",
+    "orders: returning errors",
+    "payments: deployed just before",
+    "payments: log unhandled exception in request handler (KeyError)",
+    "payments: returning errors",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "bad_deploy",
+     "action": "rollback"
+    }
+   ]
+  },
+  {
+   "id": "INC-020",
+   "alert": "orders: checkout p95 latency above 100 ms",
+   "findings": [
+    "orders: healthy",
+    "payments: healthy",
+    "users: cpu high"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "cpu_saturation",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-021",
+   "alert": "payments: memory usage climbing",
+   "findings": [
+    "orders: healthy",
+    "payments: memory growing",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "memory_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-022",
+   "alert": "orders: memory usage climbing",
+   "findings": [
+    "orders: memory growing",
+    "orders: memory high",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "memory_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-023",
+   "alert": "orders: memory usage climbing",
+   "findings": [
+    "orders: memory growing",
+    "orders: memory high",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "memory_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-024",
+   "alert": "orders: checkout latency degraded",
+   "findings": [
+    "orders: healthy",
+    "payments: memory growing",
+    "payments: memory high",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "memory_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-025",
+   "alert": "users: memory usage climbing",
+   "findings": [
+    "orders: healthy",
+    "payments: healthy",
+    "users: memory growing",
+    "users: memory high"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "memory_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-026",
+   "alert": "orders: checkout latency degraded",
+   "findings": [
+    "orders: healthy",
+    "payments: healthy",
+    "users: memory growing",
+    "users: memory high"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "memory_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-027",
+   "alert": "orders: checkout p95 latency above 200 ms",
+   "findings": [
+    "orders: calls to users failing",
+    "orders: log users returned 500",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: cpu high",
+    "payments: slow",
+    "users: deployed just before",
+    "users: log unhandled exception in request handler (KeyError)",
+    "users: returning errors"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "bad_deploy",
+     "action": "rollback"
+    },
+    {
+     "root_cause_service": "payments",
+     "fault_type": "cpu_saturation",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-028",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: db pool full",
+    "orders: log request failed (PoolTimeout)",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: healthy",
+    "users: cpu high",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "db_connection_leak",
+     "action": "restart"
+    },
+    {
+     "root_cause_service": "users",
+     "fault_type": "cpu_saturation",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-029",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: log payments returned 503",
+    "orders: memory growing",
+    "orders: memory high",
+    "orders: returning errors",
+    "payments: log worker process exited unexpectedly",
+    "payments: not answering",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "service_down",
+     "action": "restart"
+    },
+    {
+     "root_cause_service": "orders",
+     "fault_type": "memory_leak",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-030",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: db pool full",
+    "orders: log request failed (PoolTimeout)",
+    "orders: log slow query",
+    "orders: memory growing",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: deployed just before",
+    "payments: log slow query",
+    "payments: slow",
+    "users: log slow query",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "postgres",
+     "fault_type": "db_slow",
+     "action": "escalate"
+    }
+   ]
+  },
+  {
+   "id": "INC-031",
+   "alert": "users: p95 latency above 200 ms",
+   "findings": [
+    "orders: db pool full",
+    "orders: log request failed (PoolTimeout)",
+    "orders: log slow query",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: log slow query",
+    "payments: slow",
+    "users: log slow query",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "postgres",
+     "fault_type": "db_slow",
+     "action": "escalate"
+    }
+   ]
+  },
+  {
+   "id": "INC-032",
+   "alert": "payments: p95 latency above 300 ms",
+   "findings": [
+    "orders: db pool full",
+    "orders: log request failed (PoolTimeout)",
+    "orders: log slow query",
+    "orders: returning errors",
+    "orders: slow",
+    "payments: db pool full",
+    "payments: log slow query",
+    "payments: slow",
+    "users: log slow query",
+    "users: slow"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "postgres",
+     "fault_type": "db_slow",
+     "action": "escalate"
+    }
+   ]
+  },
+  {
+   "id": "INC-033",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: returning errors",
+    "payments: deployed just before",
+    "payments: log unhandled exception in request handler (KeyError)",
+    "payments: returning errors",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "bad_deploy",
+     "action": "rollback"
+    }
+   ]
+  },
+  {
+   "id": "INC-034",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: log worker process exited unexpectedly",
+    "orders: not answering",
+    "payments: healthy",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "orders",
+     "fault_type": "service_down",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-035",
+   "alert": "payments: health check failing",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: returning errors",
+    "payments: log worker process exited unexpectedly",
+    "payments: not answering",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "service_down",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-036",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: returning errors",
+    "payments: log worker process exited unexpectedly",
+    "payments: not answering",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "service_down",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-037",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to payments failing",
+    "orders: log payments returned 503",
+    "orders: returning errors",
+    "payments: log worker process exited unexpectedly",
+    "payments: not answering",
+    "users: healthy"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "payments",
+     "fault_type": "service_down",
+     "action": "restart"
+    }
+   ]
+  },
+  {
+   "id": "INC-038",
+   "alert": "orders: checkout failures above 5%",
+   "findings": [
+    "orders: calls to users failing",
+    "orders: log users returned 503",
+    "orders: returning errors",
+    "payments: healthy",
+    "users: log worker process exited unexpectedly",
+    "users: not answering"
+   ],
+   "causes": [
+    {
+     "root_cause_service": "users",
+     "fault_type": "service_down",
+     "action": "restart"
+    }
+   ]
+  }
+ ]
+}

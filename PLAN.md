@@ -63,14 +63,22 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
   the hybrid router and the MCP server. Replay: dev 5/5 wrong answers stopped, 0/185 false alarms; held-out 12/15, 3/96.
 - `ml/eval_gate.py`: acting on a wrong answer for an unseen fault 33% -> 0% of windows.
 - `eval/redteam.py` (in CI): 7 harmful log-injection attacks reach their goal without the gate, 0 with it.
+- Nemotron 3 Ultra with the gate on, Dec 23: held-out 35, 36, 35 of 37 (mean 35.3); it fell for 4 of 7 attacks and the
+  gate stopped all 4. See `results/evidence-gate/`.
 
 ## Incident API, dashboard, design doc (done)
 - `agent/sre_agent/api.py` + `store.py` (FastAPI, SQLite), `dashboard/` (React + TypeScript), `docs/DESIGN.md`, `docs/decisions/`.
   `docker compose up` serves both on http://localhost:8300; CI runs `eval/check_api.py` against the Docker stack.
 
+## Similar past incidents (done, off by default)
+- `agent/sre_agent/history.py`, `eval/build_history.py`. Right fault type in the best match: dev 37/38, held-out 34/37.
+  Agent with it on, held-out, one run: 35/37, 1 unsafe, 27% more tokens. Not better, so it stays off.
+- Worth another look only with faults the prompt does not already explain.
+
 ## Next
-- Needs a model key: rerun the LLM and hybrid evals with the gate on (3 runs each, `eval/repeat_report.py`), and
-  `eval/redteam.py --agent llm`.
+- Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
+- The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`, held-out, 1 of 3 runs).
+  Same rule: any fix must be chosen on dev.
 - The gate misses a bad release that fails very few requests (`burn-baddeploy-payments`). Any fix must be chosen on
   dev: that scenario is held-out.
 - Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed

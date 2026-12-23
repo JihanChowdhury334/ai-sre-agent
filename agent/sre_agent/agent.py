@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 
 from .llm import Provider, ToolCall
-from .tools import TOOL_SPECS, Approver, Incident, Toolbox, Trace, auto_approve, render
+from .tools import Approver, Incident, Toolbox, Trace, auto_approve, render
 from .config import AgentConfig
 
 SYSTEM_PROMPT = """You are the on-call SRE for a small online shop. An alert has fired. Find the root cause,
@@ -36,15 +36,21 @@ dependency graph. Work like an experienced engineer:
    metrics afterwards. If two services are broken independently, fix both and submit the more severe one.
 6. Finish by calling submit_diagnosis exactly once. Keep your text between tool calls short."""
 
+HISTORY_PROMPT = """
+
+Before you propose a remediation or submit "none", call find_similar_incidents once, after reading the metrics of every
+service, and compare what it returns with your own readings. When they disagree, trust the readings."""
+
 
 def run_llm_agent(provider: Provider, incident: Incident, cfg: AgentConfig | None = None,
                   approver: Approver = auto_approve, metrics=None) -> Trace:
     cfg = cfg or AgentConfig()
     trace = Trace(incident, agent=f"llm:{provider.name}", model=provider.model)
     tools = Toolbox(cfg, incident, trace, approver, metrics)
+    prompt = SYSTEM_PROMPT + (HISTORY_PROMPT if cfg.past_incidents else "")
     nudges = 0
     try:
-        conv = provider.conversation(SYSTEM_PROMPT, TOOL_SPECS)
+        conv = provider.conversation(prompt, tools.specs)
         turn = conv.send_user(f"ALERT: {incident.alert}\nInvestigate, remediate if appropriate, then submit_diagnosis.")
         for _ in range(cfg.max_steps):
             _account(trace, turn)

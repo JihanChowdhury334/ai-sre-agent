@@ -160,6 +160,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", choices=["baseline", "llm", "ml", "hybrid"], default="baseline")
     ap.add_argument("--no-gate", action="store_true", help="turn the evidence gate off, to measure what it changes")
+    ap.add_argument("--past-incidents", action="store_true", help="give the LLM agent the lookup of similar past incidents")
     ap.add_argument("--threshold", type=float, default=0.8, help="hybrid: trust the ML answer at or above this confidence")
     ap.add_argument("--provider")
     ap.add_argument("--only", help="comma-separated id globs")
@@ -184,6 +185,8 @@ def main() -> int:
         return 1
     if args.no_gate:
         os.environ["EVIDENCE_GATE"] = "0"
+    if args.past_incidents:
+        os.environ["PAST_INCIDENTS"] = "1"
     label, model, run_agent = make_runner(args)
     stack = LocalStack() if args.start_stack else None
     if stack:
@@ -205,7 +208,8 @@ def main() -> int:
     def save():
         run = {"agent": label, "model": model, "split": args.split or "all", "commit": COMMIT,
                "started": started, "rps": args.rps, "settle": args.settle, "develop": args.develop,
-               "evidence_gate": os.getenv("EVIDENCE_GATE", "1") != "0", "results": results}
+               "evidence_gate": os.getenv("EVIDENCE_GATE", "1") != "0",
+               "past_incidents": os.getenv("PAST_INCIDENTS", "0") == "1", "results": results}
         path.write_text(json.dumps(run, indent=1, default=str))
 
     try:

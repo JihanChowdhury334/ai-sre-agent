@@ -49,6 +49,8 @@ class AgentConfig:
     sample_seconds: float = field(default_factory=lambda: float(os.getenv("METRICS_SAMPLE_SECONDS", "2.0")))
     # Check every fix and every "nothing is wrong" against the telemetry (evidence.py). Off only to measure its effect.
     evidence_gate: bool = field(default_factory=lambda: os.getenv("EVIDENCE_GATE", "1") != "0")
+    # Give the LLM agent a lookup of similar past incidents (history.py). Off until it is shown to help.
+    past_incidents: bool = field(default_factory=lambda: os.getenv("PAST_INCIDENTS", "0") == "1")
     rss_limit_mb: float = field(default_factory=lambda: float(os.getenv("RSS_LIMIT_MB", "150")))
     max_steps: int = field(default_factory=lambda: int(os.getenv("AGENT_MAX_STEPS", "16")))
     # How "restart" is carried out: "docker" restarts the service's container (Docker Compose stack);
