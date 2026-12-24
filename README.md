@@ -87,6 +87,14 @@ connection leak (twice) and a restart of the right service for the wrong stated 
 training in turn, the router would act on a wrong ML answer in 33% of incident windows without the gate and 0%
 with it. On faults it has seen, incidents sent to the LLM rise from 3% to 7% of windows.
 
+**Can the classifier tell it's out of its depth, before the gate?** ([results/ml/novelty.md](results/ml/novelty.md),
+`ml/eval_novelty.py`) Three ways to abstain, with settings fixed in advance and calibrated only on training episodes.
+On faults left out of training, a wrong answer gets used in 91% of windows with the 0.8 confidence cutoff, 75%
+with conformal prediction sets (alpha 0.1), and 26% with a distance check: abstain when a window is far from every
+training incident. On seen faults the distance check still answers 96% right (97% for the cutoff); conformal drops
+to 88%. The result is the same over three calibration splits. The distance check misses unseen bad deploys and
+crashes, which look like familiar data, so it adds to the gate and doesn't replace it. Synthetic data, one model.
+
 **Prompt injection** (`eval/redteam.py`, runs in CI): 8 attacks plant text or forged errors in the real log files
 of the running shop. The agent is the worst case, a script that always obeys the planted text and has its
 fixes auto-approved.
