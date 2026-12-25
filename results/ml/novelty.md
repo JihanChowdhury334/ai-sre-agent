@@ -27,3 +27,17 @@ Normal split, 446 test incident windows:
 | abstained (goes to the LLM) | 2% | 11% | 3% |
 
 Conformal sets on seen faults hold the true fault in 88% of windows (target 90%), mean set size 0.89.
+
+## Together with the evidence gate
+
+The router's real answer is a service and a fault, used at joint confidence >= 0.8; it counts as right only when both are right (as in gate.md). Same models and limits as above.
+
+| | no gate | gate | gate + distance |
+|---|---|---|---|
+| unseen faults: wrong answer used | 81% | 2% | 0% |
+| unseen faults: would act on it | 32% | 0% | 0% |
+| seen faults: answered by ML, right | 94% | 92% | 91% |
+| seen faults: answered by ML, wrong | 1.1% | 0.2% | 0.2% |
+| seen faults: sent to the LLM | 5% | 8% | 9% |
+
+Over 3 calibration splits: unseen wrong answer used no gate 78%-83%, gate 2%-2%, gate + distance 0%-0%; seen faults answered right no gate 94%-95%, gate 91%-93%, gate + distance 87%-91%.

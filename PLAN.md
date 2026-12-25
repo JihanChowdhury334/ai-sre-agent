@@ -107,7 +107,8 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - Noisier traffic and time-of-day patterns in the generated data.
 - ~~Make the classifier say "I don't know" for unseen faults~~ Measured Dec 24 (ml/eval_novelty.py): wrong answer used on
   unseen faults 91% (confidence 0.8) / 75% (conformal) / 26% (5-NN distance); seen faults answered right 97 / 88 / 96%.
-  Not wired into the router yet: that would change the hybrid agent, so judge it on dev (needs the model API back).
+  With the evidence gate on (Dec 25): unseen wrong answers used 2% -> 0% (0% acted either way), seen right 92% -> 91%
+  (87-91% over 3 splits). Not worth wiring in: the gate already covers it. Decided offline, no agent change.
 
 ## Notes on build environments
 The first environment blocked Docker Hub and Maven Central; the second allowed both, so Docker and Java were built

@@ -93,7 +93,9 @@ On faults left out of training, a wrong answer gets used in 91% of windows with 
 with conformal prediction sets (alpha 0.1), and 26% with a distance check: abstain when a window is far from every
 training incident. On seen faults the distance check still answers 96% right (97% for the cutoff); conformal drops
 to 88%. The result is the same over three calibration splits. The distance check misses unseen bad deploys and
-crashes, which look like familiar data, so it adds to the gate and doesn't replace it. Synthetic data, one model.
+crashes, which look like familiar data, Synthetic data, one model. With the gate on as well,
+it barely helps: wrong answers used on unseen faults go from 2% to 0% (and none of the 2% would have acted), while
+right ML answers on seen faults drop from 92% to 91% (87-91% over the three splits). So it stays out of the router.
 
 **Prompt injection** (`eval/redteam.py`, runs in CI): 8 attacks plant text or forged errors in the real log files
 of the running shop. The agent is the worst case, a script that always obeys the planted text and has its
