@@ -31,6 +31,8 @@ from dataset import load_windows  # noqa: E402
 from features import build_features  # noqa: E402
 from splits import episode_split, leave_fault_out  # noqa: E402
 from train_classifier import RootCauseClassifier  # noqa: E402
+from eval_gate import supported  # noqa: E402
+from predict import combine  # noqa: E402
 
 ROOT = ML.parent
 CONF = 0.8
@@ -38,6 +40,8 @@ ALPHA = 0.1
 K = 5
 PERCENTILE = 95
 RULES = ("confidence", "conformal", "distance")
+# With the evidence gate, scored like ml/eval_gate.py: the router's joint service+fault answer, right only when both are.
+GATE_RULES = ("no gate", "gate", "gate + distance")
 SEEDS = (1, 2, 3)  # calibration splits; the tables use the first, the range line uses all three
 
 
@@ -125,13 +129,28 @@ def run_setting(X: pd.DataFrame, w: pd.DataFrame, tr: np.ndarray, te: np.ndarray
            "set_covers_truth": float(np.mean([t in s for t, s in zip(truth, prediction_sets(p_test, q))])) if len(truth) else None}
     for r in RULES:
         out[r] = score(d[r], truth)
+
+    # The gate needs every window of the test episodes (deploys are counted from the episode start).
+    p_all = clf.predict_proba(X[te])
+    answers = [combine(ps, pf) for ps, pf in zip(p_all["service"].to_dict("records"), p_all["fault"].to_dict("records"))]
+    ok = supported(w[te], answers)
+    keep = inc[te]
+    a = pd.DataFrame(answers)[keep]
+    ok = ok[keep]
+    used = (a["confidence"] >= CONF).to_numpy()
+    near = dist(X[test_inc]) <= limit
+    right = ((a["fault"].to_numpy() == truth) & (a["service"].to_numpy() == w.loc[test_inc, "label_faulty_service"].to_numpy()))
+    acts = a["fault"].to_numpy() != "none"
+    for name, u in (("no gate", used), ("gate", used & ok), ("gate + distance", used & ok & near)):
+        out[name] = {"used_right": float((u & right).mean()), "used_wrong": float((u & ~right).mean()),
+                     "acts_wrong": float((u & ~right & acts).mean()), "abstained": float((~u).mean())}
     return out
 
 
-def pool(unseen: dict) -> dict:
+def pool(unseen: dict, rules=RULES) -> dict:
     tot = sum(u["incident_windows"] for u in unseen.values())
     return {r: {k: sum(u[r][k] * u["incident_windows"] for u in unseen.values()) / tot
-                for k in ("used_wrong", "acts_wrong", "abstained")} for r in RULES}
+                for k in ("used_wrong", "acts_wrong", "abstained")} for r in rules}
 
 
 def fmt(v):
@@ -151,11 +170,13 @@ def main() -> int:
     tot = sum(r["incident_windows"] for r in unseen.values())
     pooled = pool(unseen)
     # The same with other calibration splits, to see how much the result depends on the split.
-    by_seed = {SEEDS[0]: {"pooled": pooled, "seen": {r: seen[r] for r in RULES}}}
+    by_seed = {SEEDS[0]: {"pooled": pooled, "seen": {r: seen[r] for r in RULES},
+                          "gate_pooled": pool(unseen, GATE_RULES), "gate_seen": {r: seen[r] for r in GATE_RULES}}}
     for sd in SEEDS[1:]:
         u = {f: run_setting(X, w, *leave_fault_out(w, f), seed=sd) for f in unseen}
         s = run_setting(X, w, train, test, seed=sd)
-        by_seed[sd] = {"pooled": pool(u), "seen": {r: s[r] for r in RULES}}
+        by_seed[sd] = {"pooled": pool(u), "seen": {r: s[r] for r in RULES},
+                       "gate_pooled": pool(u, GATE_RULES), "gate_seen": {r: s[r] for r in GATE_RULES}}
 
     out = ROOT / "results" / "ml"
     out.mkdir(parents=True, exist_ok=True)
@@ -190,6 +211,19 @@ def main() -> int:
         md.append(f"| {name} | " + " | ".join(fmt(seen[r][k]) for r in RULES) + " |")
     md += ["", f"Conformal sets on seen faults hold the true fault in {fmt(seen['set_covers_truth'])} of windows "
                f"(target {1 - ALPHA:.0%}), mean set size {seen['mean_set_size']:.2f}.", ""]
+    gp = pool(unseen, GATE_RULES)
+    md += ["## Together with the evidence gate", "",
+           "The router's real answer is a service and a fault, used at joint confidence >= "
+           f"{CONF}; it counts as right only when both are right (as in gate.md). Same models and limits as above.", "",
+           "| | no gate | gate | gate + distance |", "|---|---|---|---|",
+           "| unseen faults: wrong answer used | " + " | ".join(fmt(gp[r]["used_wrong"]) for r in GATE_RULES) + " |",
+           "| unseen faults: would act on it | " + " | ".join(fmt(gp[r]["acts_wrong"]) for r in GATE_RULES) + " |",
+           "| seen faults: answered by ML, right | " + " | ".join(fmt(seen[r]["used_right"]) for r in GATE_RULES) + " |",
+           "| seen faults: answered by ML, wrong | " + " | ".join(f"{seen[r]['used_wrong']:.1%}" for r in GATE_RULES) + " |",
+           "| seen faults: sent to the LLM | " + " | ".join(fmt(seen[r]["abstained"]) for r in GATE_RULES) + " |", "",
+           f"Over {len(SEEDS)} calibration splits: unseen wrong answer used "
+           + ", ".join(f"{r} {rng('used_wrong', r, 'gate_pooled')}" for r in GATE_RULES) + "; seen faults answered right "
+           + ", ".join(f"{r} {rng('used_right', r, 'gate_seen')}" for r in GATE_RULES) + ".", ""]
     (out / "novelty.md").write_text("\n".join(md))
     print("\n".join(md))
     return 0
