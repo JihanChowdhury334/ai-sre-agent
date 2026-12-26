@@ -9,7 +9,7 @@
 
 PY ?= python
 PROVIDER ?= openai_compatible
-LLM_MODEL ?= nvidia/nemotron-3-ultra-550b-a55b
+LLM_MODEL ?= nvidia/nemotron-3.5-super-vl-120b-a12b
 THRESHOLD ?= 0.8
 HELD_OUT = --split test --settle 60 --develop 30 --out results/hybrid
 export REMEDIATION_BACKEND ?= docker
