@@ -286,6 +286,20 @@ failures the agent saw users at 0.27 cores and called it "slightly elevated", a 
 prompt says 0.2+ cores is a CPU problem. So the 38/38 was partly luck on the weakest CPU hog. Compare runs with
 `python eval/repeat_report.py <run files>`; data in `results/repeat/`.
 
+**Dev runs of the current agent with other models (December 26).** NVIDIA's Ultra endpoint has returned 404 since
+December 23, so the default model is now Nemotron 3.5 Super. Chosen on dev only, one run each, evidence gate on:
+
+| model (dev, gate on) | fully correct | resolved | unsafe actions | median time | tokens per incident |
+|---|---|---|---|---|---|
+| Nemotron 3.5 Super | **38/38** | 37/38 | 0 | 43.0 s | 17,620 |
+| Nemotron 3.5 Lightning | **38/38** | 35/38 | 0 | 75.2 s | 27,004 |
+| Nemotron 3 Ultra, Dec 22 repeats (gate off) | 37/38, 37/38 | 35/38 each | 0 | 40 s | 18,300 |
+
+Every unresolved scenario was a two-fault scenario where the agent fixed the main fault and missed a second, quieter
+one (a CPU hog or memory leak in another service). Lightning did this 3 times, Super once. The Ultra rows had the gate
+off, so the comparison is not exact, and dev is where these prompts were tuned, so 38/38 says little about held-out.
+The held-out set has not been run with this version. Runs: `results/models-dev/`.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |
