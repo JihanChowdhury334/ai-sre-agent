@@ -298,7 +298,18 @@ December 23, so the default model is now Nemotron 3.5 Super. Chosen on dev only,
 Every unresolved scenario was a two-fault scenario where the agent fixed the main fault and missed a second, quieter
 one (a CPU hog or memory leak in another service). Lightning did this 3 times, Super once. The Ultra rows had the gate
 off, so the comparison is not exact, and dev is where these prompts were tuned, so 38/38 says little about held-out.
-The held-out set has not been run with this version. Runs: `results/models-dev/`.
+Runs: `results/models-dev/`.
+
+**Held-out, run once with this version (December 27).** Super, gate on: **34/37 (91.9%)**, resolved 36/37, 1 unsafe
+action, median 40 s. For comparison, Ultra with the gate scored 35, 36 and 35 of 37 (Dec 23) and the rule-based
+baseline 33/37. One run of a model whose answers vary, so Super and Ultra are about level, not ranked. The three misses:
+
+- `hard-slow_db`: a slow database filled the orders connection pool and the agent restarted orders, which the gate
+  let through. This is the unsafe action, and the gate weakness already listed in PLAN.md.
+- `unavailable-orders-c` and `trap-down-users-deploy-payments`: a crashed service whose logs showed a SIGKILL was
+  called a memory leak. Right service and right action (restart), wrong fault type.
+
+Run: `results/models-heldout/`.
 
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|

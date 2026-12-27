@@ -93,7 +93,8 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
   dismissed as transient in 2 of 3). Still to do: repeat Super/Lightning/baseline for the four-way table.
   Dec 26, Ultra still 404: dev with the gate on, one run each: Super 38/38 (resolved 37), Lightning 38/38 (resolved 35),
   0 unsafe; misses were all a second, quieter fault in a two-fault scenario. Default model switched to Super.
-  Next: run held-out once with Super on this version.
+  Held-out once, Dec 27: Super 34/37, resolved 36/37, 1 unsafe (hard-slow_db restart). Two crashes (SIGKILL in logs)
+  called memory leaks. Possible dev-only fix: tell crash from leak by memory trend before the kill, not the SIGKILL line.
 - ~~Fix the noisy 2 s memory-growth estimate~~ Done: growth is now a slope over a 6+ s window. Dev, one run: Ultra 34/38 -> 36/38; the two misses it caused (db_conn_leak-users-b, slow_db-b) now pass, all 7 memory leaks still pass, baseline unchanged at 37/38.
 - ~~Missed CPU hogs called false alarms~~ Done: healthy CPU range in the tool description corrected from < 0.4 to 0.02-0.10 cores (from dev traces). Dev, one run: Ultra 36/38 -> 38/38, controls still none. Threshold was chosen on dev, held-out, one run: 35/37 (was 29/37 at commit 40783ed); misses: cpu_hog-users-c (0.43 cores dismissed), trap-connleak-payments-own-deploy (blamed the deploy).
 - Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
