@@ -80,8 +80,12 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
   before NVIDIA's Ultra endpoint went 404 mid-run (the outage stop worked: 3 failures, stopped, nothing scored).
   The scenarios were slow too (up to 8 min each, API timeouts). Resume the remaining 22 with --resume when the model is back.
 - Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
-- The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`, held-out, 1 of 3 runs).
-  Same rule: any fix must be chosen on dev.
+- ~~The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`)~~ Done Dec 28: a full
+  pool is not a leak when that service logs slow queries itself (eval/slow_query_levels.py on dev: leaks 0 lines, slow
+  DB 397+). Dev replay 8 -> 9 of 10 wrong answers caught, false alarms 1/335 unchanged; live dev baseline 37, Super 38.
+  Held-out not rerun (and no longer blind for this case).
+- Crash called a memory leak because of a SIGKILL log line (held-out, Dec 27). Dev can't judge a fix: 0 of 42 dev
+  crash answers made this mistake. Left alone for now.
 - The gate misses a bad release that fails very few requests (`burn-baddeploy-payments`). Any fix must be chosen on
   dev: that scenario is held-out.
 - Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed

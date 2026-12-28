@@ -311,6 +311,15 @@ baseline 33/37. One run of a model whose answers vary, so Super and Ultra are ab
 
 Run: `results/models-heldout/`.
 
+**Gate fix for the slow-database restart (December 28, chosen on dev).** Before, slow queries only ruled out a
+connection leak when two services logged them, so a slow database seen through one service's full pool unlocked a
+restart. `eval/slow_query_levels.py` read every dev scenario the way the gate does: services without a slow database
+logged 0 slow-query lines (102 readings, all 6 connection leaks included), and services with one logged at least 397
+(12 readings). So the gate now also rules out a leak when the service with the full pool logs slow queries itself.
+On dev: a replay of 345 recorded runs catches 9 of 10 wrong answers (was 8) with false alarms unchanged at 1/335, and
+live runs score baseline 37/38 (unchanged) and Super 38/38 with no fix refused. The fix came from a held-out miss, so
+held-out is no longer blind for this case; it has not been rerun. Data: `results/slowdb/`.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |
