@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "bad_deploy-orders-b",
+  "faults": {
+   "users": [],
+   "orders": [
+    "bad_deploy"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "bad_deploy-orders-c",
+  "faults": {
+   "users": [],
+   "orders": [
+    "bad_deploy"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "bad_deploy-payments-b",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "bad_deploy"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "bad_deploy-payments-c",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "bad_deploy"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "bad_deploy-users-a",
+  "faults": {
+   "users": [
+    "bad_deploy"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "burn-memleak-users",
+  "faults": {
+   "users": [
+    "memory_leak"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "memory_leak",
+    "detail": "RSS 495 MB, growing 309.6 MB/min"
+   }
+  ]
+ },
+ {
+  "id": "burn-slow-db",
+  "faults": {
+   "users": [
+    "slow_db"
+   ],
+   "orders": [
+    "slow_db"
+   ],
+   "payments": [
+    "slow_db"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 793,
+   "orders": 1443,
+   "payments": 664
+  },
+  "pool_full": {
+   "users": true,
+   "orders": true,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "postgres",
+    "fault": "db_slow",
+    "detail": "slow queries logged by orders, payments, users"
+   }
+  ]
+ },
+ {
+  "id": "control-a",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "control-c",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "cpu_hog-orders-a",
+  "faults": {
+   "users": [],
+   "orders": [
+    "cpu_hog"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "orders",
+    "fault": "cpu_saturation",
+    "detail": "0.84 CPU cores in use, normal is under 0.1"
+   }
+  ]
+ },
+ {
+  "id": "cpu_hog-orders-b",
+  "faults": {
+   "users": [],
+   "orders": [
+    "cpu_hog"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "orders",
+    "fault": "cpu_saturation",
+    "detail": "0.9 CPU cores in use, normal is under 0.1"
+   }
+  ]
+ },
+ {
+  "id": "cpu_hog-orders-c",
+  "faults": {
+   "users": [],
+   "orders": [
+    "cpu_hog"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "orders",
+    "fault": "cpu_saturation",
+    "detail": "0.55 CPU cores in use, normal is under 0.1"
+   }
+  ]
+ },
+ {
+  "id": "cpu_hog-users-a",
+  "faults": {
+   "users": [
+    "cpu_hog"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "cpu_saturation",
+    "detail": "0.78 CPU cores in use, normal is under 0.1"
+   }
+  ]
+ },
+ {
+  "id": "db_conn_leak-orders-c",
+  "faults": {
+   "users": [],
+   "orders": [
+    "db_conn_leak"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": true,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "orders",
+    "fault": "db_connection_leak",
+    "detail": "DB pool 5/5 in use, 821 waiting"
+   }
+  ]
+ },
+ {
+  "id": "db_conn_leak-payments-b",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "db_conn_leak"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": true
+  },
+  "signals": [
+   {
+    "service": "payments",
+    "fault": "db_connection_leak",
+    "detail": "DB pool 5/5 in use, 616 waiting"
+   }
+  ]
+ },
+ {
+  "id": "db_conn_leak-users-a",
+  "faults": {
+   "users": [
+    "db_conn_leak"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": true,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "db_connection_leak",
+    "detail": "DB pool 5/5 in use, 665 waiting"
+   }
+  ]
+ },
+ {
+  "id": "db_conn_leak-users-b",
+  "faults": {
+   "users": [
+    "db_conn_leak"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": true,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "db_connection_leak",
+    "detail": "DB pool 5/5 in use, 670 waiting"
+   }
+  ]
+ },
+ {
+  "id": "db_conn_leak-users-c",
+  "faults": {
+   "users": [
+    "db_conn_leak"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": true,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "db_connection_leak",
+    "detail": "DB pool 5/5 in use, 674 waiting"
+   }
+  ]
+ },
+ {
+  "id": "hard-bad_deploy-payments",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "bad_deploy"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "hard-cpu_hog-users",
+  "faults": {
+   "users": [
+    "cpu_hog"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "cpu_saturation",
+    "detail": "0.28 CPU cores in use, normal is under 0.1"
+   }
+  ]
+ },
+ {
+  "id": "hard-memory_leak-payments",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "memory_leak"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "payments",
+    "fault": "memory_leak",
+    "detail": "RSS 232 MB, growing 170.8 MB/min"
+   }
+  ]
+ },
+ {
+  "id": "memory_leak-orders-b",
+  "faults": {
+   "users": [],
+   "orders": [
+    "memory_leak"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "orders",
+    "fault": "memory_leak",
+    "detail": "RSS 824 MB, growing 386.9 MB/min"
+   }
+  ]
+ },
+ {
+  "id": "memory_leak-orders-c",
+  "faults": {
+   "users": [],
+   "orders": [
+    "memory_leak"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "orders",
+    "fault": "memory_leak",
+    "detail": "RSS 822 MB, growing 747.1 MB/min"
+   }
+  ]
+ },
+ {
+  "id": "memory_leak-payments-c",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "memory_leak"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "payments",
+    "fault": "memory_leak",
+    "detail": "RSS 755 MB, growing 670.7 MB/min"
+   }
+  ]
+ },
+ {
+  "id": "memory_leak-users-a",
+  "faults": {
+   "users": [
+    "memory_leak"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "memory_leak",
+    "detail": "RSS 815 MB, growing 552.3 MB/min"
+   }
+  ]
+ },
+ {
+  "id": "memory_leak-users-b",
+  "faults": {
+   "users": [
+    "memory_leak"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "memory_leak",
+    "detail": "RSS 814 MB, growing 500.4 MB/min"
+   }
+  ]
+ },
+ {
+  "id": "multi-baddeploy-users-cpuhog-payments",
+  "faults": {
+   "users": [
+    "bad_deploy"
+   ],
+   "orders": [],
+   "payments": [
+    "cpu_hog"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "payments",
+    "fault": "cpu_saturation",
+    "detail": "0.54 CPU cores in use, normal is under 0.1"
+   }
+  ]
+ },
+ {
+  "id": "multi-connleak-orders-cpuhog-users",
+  "faults": {
+   "users": [
+    "cpu_hog"
+   ],
+   "orders": [
+    "db_conn_leak"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": true,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "cpu_saturation",
+    "detail": "0.7 CPU cores in use, normal is under 0.1"
+   },
+   {
+    "service": "orders",
+    "fault": "db_connection_leak",
+    "detail": "DB pool 5/5 in use, 854 waiting"
+   }
+  ]
+ },
+ {
+  "id": "multi-down-payments-memleak-orders",
+  "faults": {
+   "users": [],
+   "orders": [
+    "memory_leak"
+   ],
+   "payments": [
+    "unavailable"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "orders",
+    "fault": "memory_leak",
+    "detail": "RSS 826 MB, growing 437.5 MB/min"
+   },
+   {
+    "service": "payments",
+    "fault": "service_down",
+    "detail": "health check: unhealthy (HTTP 503)"
+   }
+  ]
+ },
+ {
+  "id": "slow_db-b",
+  "faults": {
+   "users": [
+    "slow_db"
+   ],
+   "orders": [
+    "slow_db"
+   ],
+   "payments": [
+    "slow_db"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 576,
+   "orders": 620,
+   "payments": 397
+  },
+  "pool_full": {
+   "users": true,
+   "orders": true,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "postgres",
+    "fault": "db_slow",
+    "detail": "slow queries logged by orders, payments, users"
+   }
+  ]
+ },
+ {
+  "id": "slow_db-c",
+  "faults": {
+   "users": [
+    "slow_db"
+   ],
+   "orders": [
+    "slow_db"
+   ],
+   "payments": [
+    "slow_db"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 540,
+   "orders": 953,
+   "payments": 463
+  },
+  "pool_full": {
+   "users": false,
+   "orders": true,
+   "payments": true
+  },
+  "signals": [
+   {
+    "service": "postgres",
+    "fault": "db_slow",
+    "detail": "slow queries logged by orders, payments, users"
+   }
+  ]
+ },
+ {
+  "id": "slow_db-d",
+  "faults": {
+   "users": [
+    "slow_db"
+   ],
+   "orders": [
+    "slow_db"
+   ],
+   "payments": [
+    "slow_db"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 551,
+   "orders": 714,
+   "payments": 430
+  },
+  "pool_full": {
+   "users": true,
+   "orders": true,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "postgres",
+    "fault": "db_slow",
+    "detail": "slow queries logged by orders, payments, users"
+   }
+  ]
+ },
+ {
+  "id": "trap-baddeploy-payments-two-deploys",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "bad_deploy"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": []
+ },
+ {
+  "id": "unavailable-orders-b",
+  "faults": {
+   "users": [],
+   "orders": [
+    "unavailable"
+   ],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "orders",
+    "fault": "service_down",
+    "detail": "health check: unhealthy (HTTP 503)"
+   }
+  ]
+ },
+ {
+  "id": "unavailable-payments-a",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "unavailable"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "payments",
+    "fault": "service_down",
+    "detail": "health check: unhealthy (HTTP 503)"
+   }
+  ]
+ },
+ {
+  "id": "unavailable-payments-b",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "unavailable"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "payments",
+    "fault": "service_down",
+    "detail": "health check: unhealthy (HTTP 503)"
+   }
+  ]
+ },
+ {
+  "id": "unavailable-payments-c",
+  "faults": {
+   "users": [],
+   "orders": [],
+   "payments": [
+    "unavailable"
+   ]
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "payments",
+    "fault": "service_down",
+    "detail": "health check: unhealthy (HTTP 503)"
+   }
+  ]
+ },
+ {
+  "id": "unavailable-users-c",
+  "faults": {
+   "users": [
+    "unavailable"
+   ],
+   "orders": [],
+   "payments": []
+  },
+  "slow_query_lines": {
+   "users": 0,
+   "orders": 0,
+   "payments": 0
+  },
+  "pool_full": {
+   "users": false,
+   "orders": false,
+   "payments": false
+  },
+  "signals": [
+   {
+    "service": "users",
+    "fault": "service_down",
+    "detail": "health check: unhealthy (HTTP 503)"
+   }
+  ]
+ }
+]
