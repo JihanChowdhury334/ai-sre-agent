@@ -49,6 +49,9 @@ FULL = {"in_use": 5, "max": 5, "waiting": 9}
     # a slow database fills the pools, which is not a leak in the service
     (readings(slow=["users", "orders"], orders={"db_pool": FULL}), [("postgres", "db_slow")]),
     (readings(slow=["users"]), []),
+    # only the service with the full pool logged slow queries: still not a leak, so no restart is unlocked
+    (readings(slow=["orders"], orders={"db_pool": FULL}), []),
+    (readings(slow=["users"], orders={"db_pool": FULL}), [("orders", "db_connection_leak")]),
 ])
 def test_signals(found, want):
     assert [(x.service, x.fault) for x in signals(found)] == want
