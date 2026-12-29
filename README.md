@@ -320,6 +320,22 @@ On dev: a replay of 345 recorded runs catches 9 of 10 wrong answers (was 8) with
 live runs score baseline 37/38 (unchanged) and Super 38/38 with no fix refused. The fix came from a held-out miss, so
 held-out is no longer blind for this case; it has not been rerun. Data: `results/slowdb/`.
 
+**Second faults left running (December 29, chosen on dev).** The agent's only repeated dev miss was a two-fault
+scenario where it fixed the loud fault and submitted while the second service still read as broken, readings it had
+looked at itself. Now `submit_diagnosis` sends the answer back once, naming any service nobody acted on that the gate
+still reads as faulty (like the existing "nothing is wrong" send-back; a human sees it if the agent insists).
+`eval/replay_left_open.py` on 285 recorded dev LLM runs from before the change: it would fire in all 19 unresolved
+two-fault runs and in 0 of 261 single-fault runs. Live dev run with Super, one run:
+
+| Super, dev | fully correct | resolved | unsafe | median time | tokens per incident |
+|---|---|---|---|---|---|
+| Dec 28, without it | 38/38 | 35/38 | 0 | 37 s | 15,447 |
+| Dec 29, with it | 38/38 | **38/38** | 0 | 44 s | 17,071 |
+
+It fired 3 times: in two of the three two-fault scenarios (both then fixed; the agent got the third right by itself),
+and once falsely, on `slow_db-d`, where orders briefly read 0.16 cores during the slow database. The agent explained it
+and resubmitted the same, correct answer. Held-out has not been run with this version. Data: `results/left-open/`.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |

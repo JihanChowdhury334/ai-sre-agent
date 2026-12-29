@@ -76,9 +76,12 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - Worth another look only with faults the prompt does not already explain.
 
 ## Next
-- Dev score with the evidence gate on (it was only run on held-out). Dec 23: baseline 37/38, unchanged. LLM: 16/16
-  before NVIDIA's Ultra endpoint went 404 mid-run (the outage stop worked: 3 failures, stopped, nothing scored).
-  The scenarios were slow too (up to 8 min each, API timeouts). Resume the remaining 22 with --resume when the model is back.
+- ~~Dev score with the evidence gate on~~ Done with Super (Ultra 404 since Dec 23): Dec 26 38/38, Dec 28 38/38, baseline 37/38.
+  The partial gated Ultra run (16/16) stays parked; resume it only if Ultra comes back.
+- ~~Second fault left running in two-fault scenarios~~ Done Dec 29: submit_diagnosis sends back once while a service nobody
+  acted on still reads as broken. Replay (eval/replay_left_open.py): 19/19 unresolved two-fault runs, 0/261 single-fault.
+  Live dev, Super: resolved 35 -> 38/38, 1 harmless false send-back (slow_db-d, orders 0.16 cores during a slow DB).
+  Next: held-out once with this version.
 - Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
 - ~~The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`)~~ Done Dec 28: a full
   pool is not a leak when that service logs slow queries itself (eval/slow_query_levels.py on dev: leaks 0 lines, slow
