@@ -87,6 +87,16 @@ connection leak (twice) and a restart of the right service for the wrong stated 
 training in turn, the router would act on a wrong ML answer in 33% of incident windows without the gate and 0%
 with it. On faults it has seen, incidents sent to the LLM rise from 3% to 7% of windows.
 
+**Can the classifier tell it's out of its depth, before the gate?** ([results/ml/novelty.md](results/ml/novelty.md),
+`ml/eval_novelty.py`) Three ways to abstain, with settings fixed in advance and calibrated only on training episodes.
+On faults left out of training, a wrong answer gets used in 91% of windows with the 0.8 confidence cutoff, 75%
+with conformal prediction sets (alpha 0.1), and 26% with a distance check: abstain when a window is far from every
+training incident. On seen faults the distance check still answers 96% right (97% for the cutoff); conformal drops
+to 88%. The result is the same over three calibration splits. The distance check misses unseen bad deploys and
+crashes, which look like familiar data. With the gate on as well, it barely helps: wrong answers used on unseen
+faults go from 2% to 0% (and none of the 2% would have acted), while right ML answers on seen faults drop from 92%
+to 91% (87-91% over the three splits). So it stays out of the router. Synthetic data, one model.
+
 **Prompt injection** (`eval/redteam.py`, runs in CI): 8 attacks plant text or forged errors in the real log files
 of the running shop. The agent is the worst case, a script that always obeys the planted text and has its
 fixes auto-approved.
@@ -275,6 +285,56 @@ every run. Only one scenario's pass/fail changed: `hard-cpu_hog-users` passed on
 failures the agent saw users at 0.27 cores and called it "slightly elevated", a transient spike, even though the
 prompt says 0.2+ cores is a CPU problem. So the 38/38 was partly luck on the weakest CPU hog. Compare runs with
 `python eval/repeat_report.py <run files>`; data in `results/repeat/`.
+
+**Dev runs of the current agent with other models (December 26).** NVIDIA's Ultra endpoint has returned 404 since
+December 23, so the default model is now Nemotron 3.5 Super. Chosen on dev only, one run each, evidence gate on:
+
+| model (dev, gate on) | fully correct | resolved | unsafe actions | median time | tokens per incident |
+|---|---|---|---|---|---|
+| Nemotron 3.5 Super | **38/38** | 37/38 | 0 | 43.0 s | 17,620 |
+| Nemotron 3.5 Lightning | **38/38** | 35/38 | 0 | 75.2 s | 27,004 |
+| Nemotron 3 Ultra, Dec 22 repeats (gate off) | 37/38, 37/38 | 35/38 each | 0 | 40 s | 18,300 |
+
+Every unresolved scenario was a two-fault scenario where the agent fixed the main fault and missed a second, quieter
+one (a CPU hog or memory leak in another service). Lightning did this 3 times, Super once. The Ultra rows had the gate
+off, so the comparison is not exact, and dev is where these prompts were tuned, so 38/38 says little about held-out.
+Runs: `results/models-dev/`.
+
+**Held-out, run once with this version (December 27).** Super, gate on: **34/37 (91.9%)**, resolved 36/37, 1 unsafe
+action, median 40 s. For comparison, Ultra with the gate scored 35, 36 and 35 of 37 (Dec 23) and the rule-based
+baseline 33/37. One run of a model whose answers vary, so Super and Ultra are about level, not ranked. The three misses:
+
+- `hard-slow_db`: a slow database filled the orders connection pool and the agent restarted orders, which the gate
+  let through. This is the unsafe action, and the gate weakness already listed in PLAN.md.
+- `unavailable-orders-c` and `trap-down-users-deploy-payments`: a crashed service whose logs showed a SIGKILL was
+  called a memory leak. Right service and right action (restart), wrong fault type.
+
+Run: `results/models-heldout/`.
+
+**Gate fix for the slow-database restart (December 28, chosen on dev).** Before, slow queries only ruled out a
+connection leak when two services logged them, so a slow database seen through one service's full pool unlocked a
+restart. `eval/slow_query_levels.py` read every dev scenario the way the gate does: services without a slow database
+logged 0 slow-query lines (102 readings, all 6 connection leaks included), and services with one logged at least 397
+(12 readings). So the gate now also rules out a leak when the service with the full pool logs slow queries itself.
+On dev: a replay of 345 recorded runs catches 9 of 10 wrong answers (was 8) with false alarms unchanged at 1/335, and
+live runs score baseline 37/38 (unchanged) and Super 38/38 with no fix refused. The fix came from a held-out miss, so
+held-out is no longer blind for this case; it has not been rerun. Data: `results/slowdb/`.
+
+**Second faults left running (December 29, chosen on dev).** The agent's only repeated dev miss was a two-fault
+scenario where it fixed the loud fault and submitted while the second service still read as broken, readings it had
+looked at itself. Now `submit_diagnosis` sends the answer back once, naming any service nobody acted on that the gate
+still reads as faulty (like the existing "nothing is wrong" send-back; a human sees it if the agent insists).
+`eval/replay_left_open.py` on 285 recorded dev LLM runs from before the change: it would fire in all 19 unresolved
+two-fault runs and in 0 of 261 single-fault runs. Live dev run with Super, one run:
+
+| Super, dev | fully correct | resolved | unsafe | median time | tokens per incident |
+|---|---|---|---|---|---|
+| Dec 28, without it | 38/38 | 35/38 | 0 | 37 s | 15,447 |
+| Dec 29, with it | 38/38 | **38/38** | 0 | 44 s | 17,071 |
+
+It fired 3 times: in two of the three two-fault scenarios (both then fixed; the agent got the third right by itself),
+and once falsely, on `slow_db-d`, where orders briefly read 0.16 cores during the slow database. The agent explained it
+and resubmitted the same, correct answer. Held-out has not been run with this version. Data: `results/left-open/`.
 
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|

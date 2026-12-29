@@ -76,12 +76,19 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - Worth another look only with faults the prompt does not already explain.
 
 ## Next
-- Dev score with the evidence gate on (it was only run on held-out). Dec 23: baseline 37/38, unchanged. LLM: 16/16
-  before NVIDIA's Ultra endpoint went 404 mid-run (the outage stop worked: 3 failures, stopped, nothing scored).
-  The scenarios were slow too (up to 8 min each, API timeouts). Resume the remaining 22 with --resume when the model is back.
+- ~~Dev score with the evidence gate on~~ Done with Super (Ultra 404 since Dec 23): Dec 26 38/38, Dec 28 38/38, baseline 37/38.
+  The partial gated Ultra run (16/16) stays parked; resume it only if Ultra comes back.
+- ~~Second fault left running in two-fault scenarios~~ Done Dec 29: submit_diagnosis sends back once while a service nobody
+  acted on still reads as broken. Replay (eval/replay_left_open.py): 19/19 unresolved two-fault runs, 0/261 single-fault.
+  Live dev, Super: resolved 35 -> 38/38, 1 harmless false send-back (slow_db-d, orders 0.16 cores during a slow DB).
+  Next: held-out once with this version.
 - Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
-- The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`, held-out, 1 of 3 runs).
-  Same rule: any fix must be chosen on dev.
+- ~~The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`)~~ Done Dec 28: a full
+  pool is not a leak when that service logs slow queries itself (eval/slow_query_levels.py on dev: leaks 0 lines, slow
+  DB 397+). Dev replay 8 -> 9 of 10 wrong answers caught, false alarms 1/335 unchanged; live dev baseline 37, Super 38.
+  Held-out not rerun (and no longer blind for this case).
+- Crash called a memory leak because of a SIGKILL log line (held-out, Dec 27). Dev can't judge a fix: 0 of 42 dev
+  crash answers made this mistake. Left alone for now.
 - The gate misses a bad release that fails very few requests (`burn-baddeploy-payments`). Any fix must be chosen on
   dev: that scenario is held-out.
 - Repeat the four-way comparison a few times and report mean and spread (the live model's answer changed
@@ -91,6 +98,10 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
   scenarios out of the file and tells you to --resume. No committed run had an API error. Repeat when the model is back.
   Dev repeats done Dec 22 (eval/repeat_report.py): 38, 37, 37 of 38, mean 37.3; only hard-cpu_hog-users flips (0.27 cores
   dismissed as transient in 2 of 3). Still to do: repeat Super/Lightning/baseline for the four-way table.
+  Dec 26, Ultra still 404: dev with the gate on, one run each: Super 38/38 (resolved 37), Lightning 38/38 (resolved 35),
+  0 unsafe; misses were all a second, quieter fault in a two-fault scenario. Default model switched to Super.
+  Held-out once, Dec 27: Super 34/37, resolved 36/37, 1 unsafe (hard-slow_db restart). Two crashes (SIGKILL in logs)
+  called memory leaks. Possible dev-only fix: tell crash from leak by memory trend before the kill, not the SIGKILL line.
 - ~~Fix the noisy 2 s memory-growth estimate~~ Done: growth is now a slope over a 6+ s window. Dev, one run: Ultra 34/38 -> 36/38; the two misses it caused (db_conn_leak-users-b, slow_db-b) now pass, all 7 memory leaks still pass, baseline unchanged at 37/38.
 - ~~Missed CPU hogs called false alarms~~ Done: healthy CPU range in the tool description corrected from < 0.4 to 0.02-0.10 cores (from dev traces). Dev, one run: Ultra 36/38 -> 38/38, controls still none. Threshold was chosen on dev, held-out, one run: 35/37 (was 29/37 at commit 40783ed); misses: cpu_hog-users-c (0.43 cores dismissed), trap-connleak-payments-own-deploy (blamed the deploy).
 - Supabase connector (read-only: Postgres metrics, slow queries, connections, logs; recommend only) for a friend's app; test on a free project first, filter personal data before anything reaches the LLM.
@@ -105,7 +116,10 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 ## Ideas for later
 - Run the LLM eval several times and report mean and spread; add Claude/Bedrock runs alongside NVIDIA.
 - Noisier traffic and time-of-day patterns in the generated data.
-- Make the classifier say "I don't know" for unseen faults (conformal prediction or an ensemble).
+- ~~Make the classifier say "I don't know" for unseen faults~~ Measured Dec 24 (ml/eval_novelty.py): wrong answer used on
+  unseen faults 91% (confidence 0.8) / 75% (conformal) / 26% (5-NN distance); seen faults answered right 97 / 88 / 96%.
+  With the evidence gate on (Dec 25): unseen wrong answers used 2% -> 0% (0% acted either way), seen right 92% -> 91%
+  (87-91% over 3 splits). Not worth wiring in: the gate already covers it. Decided offline, no agent change.
 
 ## Notes on build environments
 The first environment blocked Docker Hub and Maven Central; the second allowed both, so Docker and Java were built

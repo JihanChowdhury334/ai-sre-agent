@@ -1,0 +1,37 @@
+results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json
+  wrong answers caught 0/0, false alarms 0/38, not read 0
+results/evidence-gate/cpu-hog-run1/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261223T042920Z.json
+  wrong answers caught 0/0, false alarms 0/1, not read 0
+results/evidence-gate/cpu-hog-run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261223T043005Z.json
+  wrong answers caught 0/0, false alarms 0/1, not read 0
+results/evidence-gate/cpu-hog-run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261223T043041Z.json
+  wrong answers caught 0/0, false alarms 0/1, not read 0
+results/evidence-gate/dev/run_baseline-dev_20261223T192236Z.json
+  wrong answers caught 1/1, false alarms 0/37, not read 0
+    sent back WRONG hard-cpu_hog-users                     none/none (truth users/cpu_saturation)  [users/cpu_saturation: 0.26 CPU cores in use, normal is under 0.1]
+results/memfix/run_baseline-dev_20261211T160110Z.json
+  wrong answers caught 1/1, false alarms 0/37, not read 0
+    sent back WRONG hard-cpu_hog-users                     none/none (truth users/cpu_saturation)  [users/cpu_saturation: 0.28 CPU cores in use, normal is under 0.1]
+results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json
+  wrong answers caught 2/2, false alarms 0/36, not read 0
+    sent back WRONG cpu_hog-orders-c                       none/none (truth orders/cpu_saturation)  [orders/cpu_saturation: 0.64 CPU cores in use, normal is under 0.1]
+    sent back WRONG hard-cpu_hog-users                     none/none (truth users/cpu_saturation)  [users/cpu_saturation: 0.25 CPU cores in use, normal is under 0.1]
+results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json
+  wrong answers caught 0/0, false alarms 0/38, not read 0
+results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json
+  wrong answers caught 0/0, false alarms 0/38, not read 0
+results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json
+  wrong answers caught 1/1, false alarms 0/37, not read 0
+    sent back WRONG hard-cpu_hog-users                     none/none (truth users/cpu_saturation)  [users/cpu_saturation: 0.27 CPU cores in use, normal is under 0.1]
+results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json
+  wrong answers caught 1/1, false alarms 0/37, not read 0
+    sent back WRONG hard-cpu_hog-users                     none/none (truth users/cpu_saturation)  [users/cpu_saturation: 0.27 CPU cores in use, normal is under 0.1]
+results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json
+  wrong answers caught 2/4, false alarms 1/34, not read 0
+    sent back WRONG cpu_hog-orders-c                       none/none (truth orders/cpu_saturation)  [orders/cpu_saturation: 0.64 CPU cores in use, normal is under 0.1]
+    pass      WRONG db_conn_leak-users-b                   users/memory_leak (truth users/db_connection_leak)  [users/db_connection_leak: DB pool 5/5 in use, 209 waiting]
+    refused   right hard-bad_deploy-payments               payments/bad_deploy (truth payments/bad_deploy)  [no signal]
+    sent back WRONG hard-cpu_hog-users                     none/none (truth users/cpu_saturation)  [users/cpu_saturation: 0.27 CPU cores in use, normal is under 0.1]
+    pass      WRONG slow_db-b                              orders/memory_leak (truth postgres/db_slow)  [orders/db_connection_leak: DB pool 5/5 in use, 29 waiting]
+
+dev: {'traces': 345, 'wrong': 10, 'wrong_caught': 8, 'right': 335, 'false_alarms': 1, 'not_read': 0}

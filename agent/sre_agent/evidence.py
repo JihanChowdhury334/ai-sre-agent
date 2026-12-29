@@ -77,8 +77,11 @@ def _service_signals(s: str, r: Reading, database_slow: bool, rss_limit_mb: floa
     cpu = m.get("cpu_cores_used") or 0
     if cpu > CPU_CORES:
         out.append(Signal(s, "cpu_saturation", f"{cpu} CPU cores in use, normal is under 0.1"))
-    # When every query is slow the pools fill up too. That is the database, not a leak.
-    if pool_full and not database_slow:
+    # When every query is slow the pools fill up too. That is the database, not a leak. A leak holds connections
+    # without slowing the queries that do run (dev: 0 slow-query lines in every leak, hundreds per service when the
+    # database is slow; eval/slow_query_levels.py), so slow queries in this service alone also rule a leak out.
+    own_queries_slow = r.slow_queries >= SLOW_QUERY_LINES
+    if pool_full and not database_slow and not own_queries_slow:
         out.append(Signal(s, "db_connection_leak", f"DB pool {pool['in_use']}/{pool['max']} in use, "
                                                    f"{pool.get('waiting', 0)} waiting"))
     errors = m.get("error_rate_5xx") or 0

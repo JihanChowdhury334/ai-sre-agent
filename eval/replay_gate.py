@@ -77,8 +77,9 @@ def main(argv=None) -> int:
     runs = {}
     for path in sorted((ROOT / "results").glob("**/run_*.json")):
         run = json.loads(path.read_text())
+        # Runs from before the dev/held-out split have no "split" and are skipped.
         # The ML-only and hybrid agents record one model answer, not the readings, so there is nothing to replay.
-        if run["split"] == args.split and run["agent"].startswith(("llm", "baseline")):
+        if run.get("split") == args.split and run["agent"].startswith(("llm", "baseline")):
             runs[str(path.relative_to(ROOT))] = [replay(r) for r in run["results"]]
     total = summarize([r for rows in runs.values() for r in rows])
     for name, rows in runs.items():

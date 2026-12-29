@@ -200,6 +200,7 @@ class Toolbox:
         self.require_remediation = True
         self._reminded = False
         self._doubted = False
+        self._left_open_asked = False
 
     # ---- evidence gate
     def observe(self) -> list[evidence.Signal]:
@@ -295,10 +296,25 @@ class Toolbox:
                                  "Latency back under the alert threshold does not clear it. Investigate that, or submit "
                                  "'none' again if you can explain it; a human will see the disagreement."}
             disputed = None if ok else evidence.describe(found)
+        left_open = None
+        if self.cfg.evidence_gate and fault_type != "none":
+            # Two independent faults: the LLM fixed the loud one and submitted while a second service still read as
+            # broken (dev: every unresolved two-fault run; never in a single-fault run). Ask once, as for "none".
+            acted = {r["service"] for r in self.trace.remediations}
+            ok, found = self.check("every fault handled", lambda f: not _left_open(f, acted))
+            if not ok and self.require_remediation and not self._left_open_asked:
+                self._left_open_asked = True
+                return {"error": "Not submitted: you have not acted on every service that reads as broken: "
+                                 f"{evidence.describe(_left_open(found, acted))}. If that is a second, independent "
+                                 "fault, propose its fix too, then submit again. If it is a symptom you can explain, "
+                                 "submit again; a human will see it."}
+            left_open = None if ok else evidence.describe(_left_open(found, acted))
         self.trace.diagnosis = {"root_cause_service": root_cause_service, "fault_type": fault_type,
                                 "summary": summary, "confidence": confidence, "t": self.trace.elapsed()}
         if disputed:
             self.trace.diagnosis["disputed_by"] = disputed
+        if left_open:
+            self.trace.diagnosis["left_open"] = left_open
         self.done = True
         return {"ok": True}
 
@@ -319,6 +335,11 @@ class Toolbox:
         self.trace.steps.append({"n": len(self.trace.steps) + 1, "t": round(t0 - self.trace.started, 2), "tool": name, "args": args,
                                  "ms": round((time.time() - t0) * 1000), "result": result})
         return result
+
+
+def _left_open(found: list[evidence.Signal], acted: set[str]) -> list[evidence.Signal]:
+    """Faults in services nobody acted on. db_slow is left out: it has no automated fix and its own escalation."""
+    return [x for x in found if x.service not in acted and x.fault != "db_slow"]
 
 
 def _try(read: Callable, *args):
