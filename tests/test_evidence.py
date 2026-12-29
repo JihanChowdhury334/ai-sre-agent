@@ -102,7 +102,8 @@ def test_nothing_is_wrong_is_sent_back_with_the_reading_and_the_agent_can_recove
     assert "0.27 CPU cores" in tr["steps"][0]["result"]["error"]
     assert ran == [("restart", "users")] and tr["diagnosis"]["fault_type"] == "cpu_saturation"
     assert "disputed_by" not in tr["diagnosis"]
-    assert [(c["claim"], c["supported"]) for c in tr["evidence_checks"]] == [("nothing is wrong", False), ("restart users", True)]
+    assert [(c["claim"], c["supported"]) for c in tr["evidence_checks"]] == [("nothing is wrong", False), ("restart users", True),
+                                                                         ("every fault handled", True)]
 
 
 def test_an_agent_that_insists_is_recorded_as_disputed(shop):
@@ -185,3 +186,46 @@ def test_replay_counts_catches_and_false_alarms():
     assert [r["verdict"] for r in rows] == ["sent back", "pass", "refused", "pass"]
     assert summarize(rows) | {"traces": 4, "wrong_caught": 1, "false_alarms": 1} == summarize(rows)
     json.dumps(rows)
+
+
+TWO = FakeMetrics(users={"cpu_cores_used": 0.27}, orders={"db_pool": FULL})
+FIX_ORDERS = ("propose_remediation", {"service": "orders", "action": "restart", "reason": "pool"})
+LEAK = ("submit_diagnosis", {"root_cause_service": "orders", "fault_type": "db_connection_leak"})
+
+
+def test_a_second_broken_service_is_sent_back_once_and_the_agent_can_fix_it(shop):
+    cfg, inc, ran = shop
+    provider = ScriptedProvider([
+        [FIX_ORDERS], [LEAK],
+        [("propose_remediation", {"service": "users", "action": "restart", "reason": "CPU"})], [LEAK],
+    ])
+    tr = run_llm_agent(provider, inc, cfg, metrics=TWO).to_dict()
+    assert "users: 0.27 CPU cores" in tr["steps"][1]["result"]["error"]
+    assert "orders" not in tr["steps"][1]["result"]["error"]  # the service already acted on is not repeated
+    assert ran == [("restart", "orders"), ("restart", "users")] and "left_open" not in tr["diagnosis"]
+
+
+def test_an_agent_that_insists_with_a_service_left_broken_is_recorded(shop):
+    cfg, inc, ran = shop
+    tr = run_llm_agent(ScriptedProvider([[FIX_ORDERS], [LEAK], [LEAK]]), inc, cfg, metrics=TWO).to_dict()
+    assert ran == [("restart", "orders")] and "users" in tr["diagnosis"]["left_open"]
+
+
+def test_a_single_fault_is_submitted_at_once(shop):
+    cfg, inc, _ = shop
+    one = FakeMetrics(orders={"db_pool": FULL})
+    tr = run_llm_agent(ScriptedProvider([[FIX_ORDERS], [LEAK]]), inc, cfg, metrics=one).to_dict()
+    assert len(tr["steps"]) == 2 and tr["diagnosis"]["fault_type"] == "db_connection_leak"
+    assert "left_open" not in tr["diagnosis"]
+
+
+def test_a_slow_database_is_not_a_service_left_open(shop):
+    cfg, inc, _ = shop
+    for s in ("users", "orders"):
+        (Path(cfg.log_dir) / f"{s}.log").write_text("".join(
+            json.dumps({"ts": time.time(), "level": "WARNING", "msg": "slow query", "service": s}) + "\n" for _ in range(5)))
+    provider = ScriptedProvider([[("propose_remediation", {"service": "postgres", "action": "escalate", "reason": "slow"})],
+                                 [("submit_diagnosis", {"root_cause_service": "postgres", "fault_type": "db_slow"})]])
+    tr = run_llm_agent(provider, inc, cfg, metrics=FakeMetrics()).to_dict()
+    assert tr["evidence_checks"][-1]["signals"][0]["fault"] == "db_slow"
+    assert len(tr["steps"]) == 2 and "left_open" not in tr["diagnosis"]
