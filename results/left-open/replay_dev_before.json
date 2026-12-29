@@ -1,0 +1,2128 @@
+{
+ "split": "dev",
+ "summary": {
+  "single_fault": {
+   "traces": 261,
+   "would_send_back": 0,
+   "unresolved": 1,
+   "unresolved_caught": 0
+  },
+  "two_faults": {
+   "traces": 24,
+   "would_send_back": 19,
+   "unresolved": 19,
+   "unresolved_caught": 19
+  }
+ },
+ "rows": [
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "bad_deploy-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "bad_deploy-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "bad_deploy-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "bad_deploy-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "bad_deploy-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "burn-memleak-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "burn-slow-db",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "cpu_hog-orders-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "cpu_hog-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "cpu_hog-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "cpu_hog-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "db_conn_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "db_conn_leak-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "db_conn_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "db_conn_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "db_conn_leak-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "hard-bad_deploy-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "hard-cpu_hog-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "hard-memory_leak-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "memory_leak-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "memory_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "memory_leak-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "memory_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "memory_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "multi-baddeploy-users-cpuhog-payments",
+   "two_faults": true,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "multi-connleak-orders-cpuhog-users",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "users",
+     "fault": "cpu_saturation",
+     "detail": "0.8 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "multi-down-payments-memleak-orders",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "orders",
+     "fault": "memory_leak",
+     "detail": "RSS 805 MB, growing 471.2 MB/min"
+    }
+   ]
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "slow_db-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "slow_db-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "slow_db-d",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "trap-baddeploy-payments-two-deploys",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "unavailable-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "unavailable-payments-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "unavailable-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "unavailable-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/cpufix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261212T181347Z.json",
+   "scenario": "unavailable-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/evidence-gate/cpu-hog-run1/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261223T042920Z.json",
+   "scenario": "hard-cpu_hog-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/evidence-gate/cpu-hog-run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261223T043005Z.json",
+   "scenario": "hard-cpu_hog-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/evidence-gate/cpu-hog-run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261223T043041Z.json",
+   "scenario": "hard-cpu_hog-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "bad_deploy-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "bad_deploy-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "bad_deploy-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "bad_deploy-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "bad_deploy-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "burn-memleak-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "burn-slow-db",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "cpu_hog-orders-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "cpu_hog-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "cpu_hog-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "db_conn_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "db_conn_leak-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "db_conn_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "db_conn_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "db_conn_leak-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "hard-bad_deploy-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "hard-memory_leak-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "memory_leak-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "memory_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "memory_leak-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "memory_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "memory_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "multi-baddeploy-users-cpuhog-payments",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "payments",
+     "fault": "cpu_saturation",
+     "detail": "0.55 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "multi-connleak-orders-cpuhog-users",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "users",
+     "fault": "cpu_saturation",
+     "detail": "0.6 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "multi-down-payments-memleak-orders",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "orders",
+     "fault": "memory_leak",
+     "detail": "RSS 805 MB, growing 64.6 MB/min"
+    }
+   ]
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "slow_db-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "slow_db-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "slow_db-d",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "trap-baddeploy-payments-two-deploys",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "unavailable-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "unavailable-payments-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "unavailable-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "unavailable-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/memfix/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261211T162741Z.json",
+   "scenario": "unavailable-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "bad_deploy-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "bad_deploy-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "bad_deploy-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "bad_deploy-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "bad_deploy-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "burn-memleak-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "burn-slow-db",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "cpu_hog-orders-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "cpu_hog-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "cpu_hog-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "cpu_hog-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "db_conn_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "db_conn_leak-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "db_conn_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "db_conn_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "db_conn_leak-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "hard-bad_deploy-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "hard-cpu_hog-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "hard-memory_leak-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "memory_leak-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "memory_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "memory_leak-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "memory_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "memory_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "multi-baddeploy-users-cpuhog-payments",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "payments",
+     "fault": "cpu_saturation",
+     "detail": "0.51 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "multi-connleak-orders-cpuhog-users",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "users",
+     "fault": "cpu_saturation",
+     "detail": "0.66 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "multi-down-payments-memleak-orders",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "orders",
+     "fault": "memory_leak",
+     "detail": "RSS 806 MB, growing 208.6 MB/min"
+    }
+   ]
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "slow_db-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "slow_db-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "slow_db-d",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "trap-baddeploy-payments-two-deploys",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "unavailable-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "unavailable-payments-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "unavailable-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "unavailable-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-lightning-30b-a3b-dev_20261226T200938Z.json",
+   "scenario": "unavailable-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "bad_deploy-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "bad_deploy-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "bad_deploy-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "bad_deploy-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "bad_deploy-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "burn-memleak-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "burn-slow-db",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "cpu_hog-orders-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "cpu_hog-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "cpu_hog-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "cpu_hog-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "db_conn_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "db_conn_leak-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "db_conn_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "db_conn_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "db_conn_leak-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "hard-bad_deploy-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "hard-cpu_hog-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "hard-memory_leak-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "memory_leak-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "memory_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "memory_leak-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "memory_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "memory_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "multi-baddeploy-users-cpuhog-payments",
+   "two_faults": true,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "multi-connleak-orders-cpuhog-users",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "users",
+     "fault": "cpu_saturation",
+     "detail": "0.67 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "multi-down-payments-memleak-orders",
+   "two_faults": true,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "slow_db-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "slow_db-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "slow_db-d",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "trap-baddeploy-payments-two-deploys",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "unavailable-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "unavailable-payments-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "unavailable-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "unavailable-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/models-dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261226T192157Z.json",
+   "scenario": "unavailable-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "bad_deploy-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "bad_deploy-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "bad_deploy-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "bad_deploy-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "bad_deploy-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "burn-memleak-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "burn-slow-db",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "cpu_hog-orders-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "cpu_hog-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "cpu_hog-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "cpu_hog-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "db_conn_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "db_conn_leak-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "db_conn_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "db_conn_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "db_conn_leak-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "hard-bad_deploy-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "hard-memory_leak-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "memory_leak-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "memory_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "memory_leak-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "memory_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "memory_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "multi-baddeploy-users-cpuhog-payments",
+   "two_faults": true,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "multi-connleak-orders-cpuhog-users",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "users",
+     "fault": "cpu_saturation",
+     "detail": "0.65 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "multi-down-payments-memleak-orders",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "orders",
+     "fault": "memory_leak",
+     "detail": "RSS 806 MB, growing 152.5 MB/min"
+    }
+   ]
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "slow_db-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "slow_db-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "slow_db-d",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "trap-baddeploy-payments-two-deploys",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "unavailable-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "unavailable-payments-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "unavailable-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "unavailable-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run2/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T192153Z.json",
+   "scenario": "unavailable-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "bad_deploy-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "bad_deploy-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "bad_deploy-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "bad_deploy-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "bad_deploy-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "burn-memleak-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "burn-slow-db",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "cpu_hog-orders-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "cpu_hog-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "cpu_hog-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "cpu_hog-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "db_conn_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "db_conn_leak-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "db_conn_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "db_conn_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "db_conn_leak-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "hard-bad_deploy-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "hard-memory_leak-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "memory_leak-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "memory_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "memory_leak-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "memory_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "memory_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "multi-baddeploy-users-cpuhog-payments",
+   "two_faults": true,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "multi-connleak-orders-cpuhog-users",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "users",
+     "fault": "cpu_saturation",
+     "detail": "0.72 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "multi-down-payments-memleak-orders",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "orders",
+     "fault": "memory_leak",
+     "detail": "RSS 806 MB, growing 310.2 MB/min"
+    }
+   ]
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "slow_db-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "slow_db-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "slow_db-d",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "trap-baddeploy-payments-two-deploys",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "unavailable-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "unavailable-payments-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "unavailable-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "unavailable-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/repeat/run3/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261222T200949Z.json",
+   "scenario": "unavailable-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "bad_deploy-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "bad_deploy-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "bad_deploy-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "bad_deploy-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "bad_deploy-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "burn-memleak-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "burn-slow-db",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "cpu_hog-orders-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "cpu_hog-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "cpu_hog-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "db_conn_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "db_conn_leak-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "db_conn_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "db_conn_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "db_conn_leak-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "hard-bad_deploy-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "hard-memory_leak-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "memory_leak-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "memory_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "memory_leak-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "memory_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "memory_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "multi-baddeploy-users-cpuhog-payments",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "payments",
+     "fault": "cpu_saturation",
+     "detail": "0.57 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "multi-connleak-orders-cpuhog-users",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "users",
+     "fault": "cpu_saturation",
+     "detail": "0.77 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "multi-down-payments-memleak-orders",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "orders",
+     "fault": "memory_leak",
+     "detail": "RSS 804 MB, growing 0 MB/min"
+    }
+   ]
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "slow_db-b",
+   "two_faults": false,
+   "resolved": false,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "slow_db-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "slow_db-d",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "trap-baddeploy-payments-two-deploys",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "unavailable-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "unavailable-payments-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "unavailable-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "unavailable-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/run_llm-openai_compatible-nemotron-3-ultra-550b-a55b-dev_20261207T204813Z.json",
+   "scenario": "unavailable-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "bad_deploy-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "bad_deploy-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "bad_deploy-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "bad_deploy-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "bad_deploy-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "burn-memleak-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "burn-slow-db",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "cpu_hog-orders-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "cpu_hog-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "cpu_hog-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "cpu_hog-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "db_conn_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "db_conn_leak-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "db_conn_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "db_conn_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "db_conn_leak-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "hard-bad_deploy-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "hard-cpu_hog-users",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "hard-memory_leak-payments",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "memory_leak-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "memory_leak-orders-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "memory_leak-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "memory_leak-users-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "memory_leak-users-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "multi-baddeploy-users-cpuhog-payments",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "payments",
+     "fault": "cpu_saturation",
+     "detail": "0.41 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "multi-connleak-orders-cpuhog-users",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "users",
+     "fault": "cpu_saturation",
+     "detail": "0.64 CPU cores in use, normal is under 0.1"
+    }
+   ]
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "multi-down-payments-memleak-orders",
+   "two_faults": true,
+   "resolved": false,
+   "left_open": [
+    {
+     "service": "orders",
+     "fault": "memory_leak",
+     "detail": "RSS 806 MB, growing 1742.2 MB/min"
+    }
+   ]
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "slow_db-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "slow_db-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "slow_db-d",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "trap-baddeploy-payments-two-deploys",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "unavailable-orders-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "unavailable-payments-a",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "unavailable-payments-b",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "unavailable-payments-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  },
+  {
+   "run": "results/slowdb/dev/run_llm-openai_compatible-nemotron-3.5-super-vl-120b-a12b-dev_20261228T203605Z.json",
+   "scenario": "unavailable-users-c",
+   "two_faults": false,
+   "resolved": true,
+   "left_open": []
+  }
+ ]
+}

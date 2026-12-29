@@ -229,3 +229,15 @@ def test_a_slow_database_is_not_a_service_left_open(shop):
     tr = run_llm_agent(provider, inc, cfg, metrics=FakeMetrics()).to_dict()
     assert tr["evidence_checks"][-1]["signals"][0]["fault"] == "db_slow"
     assert len(tr["steps"]) == 2 and "left_open" not in tr["diagnosis"]
+
+
+def test_replay_left_open_drops_the_services_acted_on():
+    from replay_left_open import left_open
+    step = lambda tool, args, res: {"tool": tool, "args": args, "result": res}  # noqa: E731
+    trace = {"steps": [step("get_service_metrics", {"service": "users"}, metrics(cpu_cores_used=0.27)),
+                       step("get_service_metrics", {"service": "orders"}, metrics(db_pool=FULL)),
+                       step("get_service_metrics", {"service": "payments"}, metrics())],
+             "remediations": [{"service": "orders", "action": "restart"}]}
+    assert [(x.service, x.fault) for x in left_open(trace)] == [("users", "cpu_saturation")]
+    trace["remediations"].append({"service": "users", "action": "restart"})
+    assert left_open(trace) == []
