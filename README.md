@@ -334,7 +334,19 @@ two-fault runs and in 0 of 261 single-fault runs. Live dev run with Super, one r
 
 It fired 3 times: in two of the three two-fault scenarios (both then fixed; the agent got the third right by itself),
 and once falsely, on `slow_db-d`, where orders briefly read 0.16 cores during the slow database. The agent explained it
-and resubmitted the same, correct answer. Held-out has not been run with this version. Data: `results/left-open/`.
+and resubmitted the same, correct answer. Data: `results/left-open/`.
+
+**Held-out with both gate fixes (December 30, run once).** Baseline: **34/37, 0 unsafe** (was 33/37, 1 unsafe). Super:
+**32 of the first 34** correct, then NVIDIA's Super endpoint started returning 404 and the outage stop ended the run;
+the last 3 scenarios are still to run, so there is no full score yet (`results/v-dec29/heldout-partial/`). The two
+misses so far:
+
+- `hard-slow_db` again: orders restarted. The slow-query fix did not apply, because this time orders logged no
+  slow-query lines at all, so the full pool looked exactly like a leak. Telling the two apart here needs query latency
+  (a metric) rather than log lines; any such change has to be designed on dev.
+- `trap-down-users-deploy-payments` again: a crash called a memory leak (right service and action).
+
+The baseline's three misses are CPU hogs it calls false alarms, as before. Data: `results/v-dec29/`.
 
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|

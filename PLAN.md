@@ -81,7 +81,9 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - ~~Second fault left running in two-fault scenarios~~ Done Dec 29: submit_diagnosis sends back once while a service nobody
   acted on still reads as broken. Replay (eval/replay_left_open.py): 19/19 unresolved two-fault runs, 0/261 single-fault.
   Live dev, Super: resolved 35 -> 38/38, 1 harmless false send-back (slow_db-d, orders 0.16 cores during a slow DB).
-  Next: held-out once with this version.
+  Held-out once, Dec 30: baseline 34/37 (0 unsafe). Super 32/34 when its endpoint went 404; finish with
+  --resume results/v-dec29/heldout-partial/<file> when it answers. hard-slow_db restarted again: orders logged 0
+  slow-query lines that time, so the Dec 28 rule had nothing to use. Idea (dev only): use db query latency metrics.
 - Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
 - ~~The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`)~~ Done Dec 28: a full
   pool is not a leak when that service logs slow queries itself (eval/slow_query_levels.py on dev: leaks 0 lines, slow
