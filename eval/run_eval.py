@@ -197,19 +197,25 @@ def main() -> int:
     (out / "traces").mkdir(parents=True, exist_ok=True)
     tag = label.replace(":", "-") + (f"-{model.split('/')[-1]}" if model else "") + (f"-{args.split}" if args.split else "")
     path = out / f"run_{tag}_{started}.json"
+    commit, resumed = COMMIT, []
     if args.resume:
         prev = json.loads(Path(args.resume).read_text())
         results = [r for r in prev["results"] if not is_api_error(r)]
         started, path = prev["started"], Path(args.resume)
+        # The kept results came from the run's own commit; record this one separately instead of overwriting it.
+        commit = prev.get("commit")
+        resumed = prev.get("resumed", []) + [{"commit": COMMIT, "at": time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()),
+                                              "kept": len(results)}]
         done = {r["scenario"] for r in results}
         scenarios = [s for s in scenarios if s["id"] not in done]
         print(f"resuming {path.name}: {len(done)} kept, {len(scenarios)} to run")
 
     def save():
-        run = {"agent": label, "model": model, "split": args.split or "all", "commit": COMMIT,
+        run = {"agent": label, "model": model, "split": args.split or "all", "commit": commit,
                "started": started, "rps": args.rps, "settle": args.settle, "develop": args.develop,
                "evidence_gate": os.getenv("EVIDENCE_GATE", "1") != "0",
-               "past_incidents": os.getenv("PAST_INCIDENTS", "0") == "1", "results": results}
+               "past_incidents": os.getenv("PAST_INCIDENTS", "0") == "1",
+               **({"resumed": resumed} if resumed else {}), "results": results}
         path.write_text(json.dumps(run, indent=1, default=str))
 
     try:
