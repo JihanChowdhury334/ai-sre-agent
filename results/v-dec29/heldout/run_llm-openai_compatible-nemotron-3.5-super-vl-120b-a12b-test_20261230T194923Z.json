@@ -2,7 +2,7 @@
  "agent": "llm:openai_compatible",
  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
  "split": "test",
- "commit": "b357ea6",
+ "commit": "413f892",
  "started": "20261230T194923Z",
  "rps": 20,
  "settle": 4,
@@ -13920,6 +13920,1158 @@
        "confidence": 0.95
       },
       "ms": 2427,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "unavailable-orders-c",
+   "difficulty": "subtle",
+   "expected": {
+    "root_cause_service": "orders",
+    "fault_type": "service_down",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "orders",
+    "diagnosed_fault": "service_down",
+    "actions": [
+     "restart:orders"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "unavailable-orders-c",
+     "alert": "orders: health check failing",
+     "window_start": 1798744933.295341
+    },
+    "agent": "llm:openai_compatible",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "duration_s": 36.18,
+    "tool_calls": 12,
+    "usage": {
+     "input_tokens": 18724,
+     "output_tokens": 1539,
+     "llm_calls": 7
+    },
+    "diagnosis": {
+     "root_cause_service": "orders",
+     "fault_type": "service_down",
+     "summary": "The alert fired because orders was returning HTTP 503 and not answering metrics scrapes. Error logs showed a worker process exited with SIGKILL (exit_code 137 = OOM kill). Dependencies (users, payments, postgres) were all normal with zero errors and no deploys in the window, ruling out a dependency failure or bad deploy. A restart was proposed and approved; orders is now healthy again.",
+     "confidence": 0.95,
+     "t": 36.18
+    },
+    "remediations": [
+     {
+      "service": "orders",
+      "action": "restart",
+      "reason": "orders health check failing (HTTP 503), metrics scrape failed, and error log shows worker process exited with SIGKILL (exit_code 137 = OOM kill). Dependencies (users, payments, postgres) are all normal with no errors. No deploys in the window. This is a service_down condition; restart will clear the crashed process state.",
+      "t": 19.21,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "evidence_checks": [
+     {
+      "t": 19.21,
+      "claim": "restart orders",
+      "supported": true,
+      "signals": [
+       {
+        "service": "orders",
+        "fault": "service_down",
+        "detail": "health check: unhealthy (HTTP 503)"
+       }
+      ]
+     },
+     {
+      "t": 36.18,
+      "claim": "every fault handled",
+      "supported": true,
+      "signals": []
+     }
+    ],
+    "error": null,
+    "notes": [],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: health check failing"
+     },
+     {
+      "stage": "investigation started",
+      "t": 12.0,
+      "detail": "llm:openai_compatible"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 13.3,
+      "detail": "list_services"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 31.2,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "fix applied",
+      "t": 31.2,
+      "detail": "restart orders"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 48.2,
+      "detail": "orders/service_down"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 1.35,
+      "tool": "list_services",
+      "args": {},
+      "ms": 32,
+      "result": {
+       "users": {
+        "status": "up",
+        "version": "v1.4.2",
+        "depends_on": [
+         "postgres"
+        ]
+       },
+       "orders": {
+        "status": "unhealthy (HTTP 503)",
+        "depends_on": [
+         "users",
+         "payments",
+         "postgres"
+        ]
+       },
+       "payments": {
+        "status": "up",
+        "version": "v1.4.2",
+        "depends_on": [
+         "postgres"
+        ]
+       },
+       "postgres": {
+        "status": "no direct health check; inspect it through the services that use it",
+        "depends_on": []
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 1.38,
+      "tool": "get_dependency_graph",
+      "args": {},
+      "ms": 0,
+      "result": {
+       "depends_on": {
+        "orders": [
+         "users",
+         "payments",
+         "postgres"
+        ],
+        "users": [
+         "postgres"
+        ],
+        "payments": [
+         "postgres"
+        ],
+        "postgres": []
+       },
+       "called_by": {
+        "orders": [],
+        "users": [
+         "orders"
+        ],
+        "payments": [
+         "orders"
+        ],
+        "postgres": [
+         "orders",
+         "users",
+         "payments"
+        ]
+       },
+       "note": "orders is the entry point; an outage in a dependency shows up as errors in its callers"
+      }
+     },
+     {
+      "n": 3,
+      "t": 1.38,
+      "tool": "get_recent_deploys",
+      "args": {},
+      "ms": 32,
+      "result": {
+       "users": {
+        "current_version": "v1.4.2",
+        "deploys_in_window": []
+       },
+       "orders": {
+        "current_version": "v1.4.2",
+        "deploys_in_window": []
+       },
+       "payments": {
+        "current_version": "v1.4.2",
+        "deploys_in_window": []
+       }
+      }
+     },
+     {
+      "n": 4,
+      "t": 2.51,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "orders"
+      },
+      "ms": 6077,
+      "result": {
+       "service": "orders",
+       "metrics_scrape": "FAILED (target down or not answering)"
+      }
+     },
+     {
+      "n": 5,
+      "t": 8.59,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "users"
+      },
+      "ms": 0,
+      "result": {
+       "service": "users",
+       "version": "v1.4.2",
+       "window_s": 6.1,
+       "requests_per_s": 3.14,
+       "error_rate_5xx": 0.0,
+       "latency_p50_ms": 5,
+       "latency_p95_ms": 10,
+       "cpu_cores_used": 0.01,
+       "memory_rss_mb": 65,
+       "memory_growth_mb_per_min": 0.0,
+       "db_pool": {
+        "in_use": 0,
+        "max": 5,
+        "waiting": 0
+       },
+       "downstream_calls": {},
+       "memory_growth_window_s": 6.1
+      }
+     },
+     {
+      "n": 6,
+      "t": 8.59,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "payments"
+      },
+      "ms": 0,
+      "result": {
+       "service": "payments",
+       "version": "v1.4.2",
+       "window_s": 6.1,
+       "requests_per_s": 1.82,
+       "error_rate_5xx": 0.0,
+       "latency_p50_ms": 5,
+       "latency_p95_ms": 10,
+       "cpu_cores_used": 0.01,
+       "memory_rss_mb": 65,
+       "memory_growth_mb_per_min": 0.0,
+       "db_pool": {
+        "in_use": 0,
+        "max": 5,
+        "waiting": 0
+       },
+       "downstream_calls": {},
+       "memory_growth_window_s": 6.1
+      }
+     },
+     {
+      "n": 7,
+      "t": 9.91,
+      "tool": "get_error_logs",
+      "args": {
+       "service": "orders"
+      },
+      "ms": 48,
+      "result": {
+       "service": "orders",
+       "since_s_ago": 22,
+       "matching_lines": 1,
+       "groups": [
+        {
+         "level": "CRITICAL",
+         "msg": "worker process exited unexpectedly",
+         "count": 1,
+         "example": {
+          "signal": "SIGKILL",
+          "exit_code": 137
+         },
+         "first_seen_s_ago": 22,
+         "last_seen_s_ago": 22
+        }
+       ]
+      }
+     },
+     {
+      "n": 8,
+      "t": 16.91,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "orders health check failing (HTTP 503), metrics scrape failed, and error log shows worker process exited with SIGKILL (exit_code 137 = OOM kill). Dependencies (users, payments, postgres) are all normal with no errors. No deploys in the window. This is a service_down condition; restart will clear the crashed process state."
+      },
+      "ms": 8609,
+      "result": {
+       "service": "orders",
+       "action": "restart",
+       "reason": "orders health check failing (HTTP 503), metrics scrape failed, and error log shows worker process exited with SIGKILL (exit_code 137 = OOM kill). Dependencies (users, payments, postgres) are all normal with no errors. No deploys in the window. This is a service_down condition; restart will clear the crashed process state.",
+       "t": 19.21,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-orders-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 9,
+      "t": 26.48,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "orders"
+      },
+      "ms": 0,
+      "result": {
+       "service": "orders",
+       "metrics_scrape": "FAILED (target down or not answering)"
+      }
+     },
+     {
+      "n": 10,
+      "t": 27.48,
+      "tool": "list_services",
+      "args": {},
+      "ms": 32,
+      "result": {
+       "users": {
+        "status": "up",
+        "version": "v1.4.2",
+        "depends_on": [
+         "postgres"
+        ]
+       },
+       "orders": {
+        "status": "up",
+        "version": "v1.4.2",
+        "depends_on": [
+         "users",
+         "payments",
+         "postgres"
+        ]
+       },
+       "payments": {
+        "status": "up",
+        "version": "v1.4.2",
+        "depends_on": [
+         "postgres"
+        ]
+       },
+       "postgres": {
+        "status": "no direct health check; inspect it through the services that use it",
+        "depends_on": []
+       }
+      }
+     },
+     {
+      "n": 11,
+      "t": 27.51,
+      "tool": "get_error_logs",
+      "args": {
+       "service": "orders"
+      },
+      "ms": 44,
+      "result": {
+       "service": "orders",
+       "since_s_ago": 40,
+       "matching_lines": 1,
+       "groups": [
+        {
+         "level": "CRITICAL",
+         "msg": "worker process exited unexpectedly",
+         "count": 1,
+         "example": {
+          "signal": "SIGKILL",
+          "exit_code": 137
+         },
+         "first_seen_s_ago": 40,
+         "last_seen_s_ago": 40
+        }
+       ]
+      }
+     },
+     {
+      "n": 12,
+      "t": 29.9,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "orders",
+       "fault_type": "service_down",
+       "summary": "The alert fired because orders was returning HTTP 503 and not answering metrics scrapes. Error logs showed a worker process exited with SIGKILL (exit_code 137 = OOM kill). Dependencies (users, payments, postgres) were all normal with zero errors and no deploys in the window, ruling out a dependency failure or bad deploy. A restart was proposed and approved; orders is now healthy again.",
+       "confidence": 0.95
+      },
+      "ms": 6283,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "unavailable-users-a",
+   "difficulty": "standard",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "service_down",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "service_down",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "unavailable-users-a",
+     "alert": "users: health check failing",
+     "window_start": 1798744998.94744
+    },
+    "agent": "llm:openai_compatible",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "duration_s": 33.8,
+    "tool_calls": 9,
+    "usage": {
+     "input_tokens": 11978,
+     "output_tokens": 1239,
+     "llm_calls": 5
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "service_down",
+     "summary": "The users service was down: health check returned HTTP 503, metrics scrape failed, and its error log showed a worker process killed with SIGKILL (exit 137). Orders was a victim with 100% error rate calling users; payments and postgres were unaffected. No deploys in the window, ruling out a bad deploy. Restarting users restored health within 6.2s.",
+     "confidence": 0.95,
+     "t": 33.8
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "users service is down: health check HTTP 503, metrics scrape failed, and error log shows worker process killed with SIGKILL (exit 137, OOM kill). No deploys in window. Restart to clear process state and restore the service.",
+      "t": 14.85,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.2s"
+      }
+     }
+    ],
+    "evidence_checks": [
+     {
+      "t": 14.85,
+      "claim": "restart users",
+      "supported": true,
+      "signals": [
+       {
+        "service": "users",
+        "fault": "service_down",
+        "detail": "health check: unhealthy (HTTP 503)"
+       }
+      ]
+     },
+     {
+      "t": 33.8,
+      "claim": "every fault handled",
+      "supported": true,
+      "signals": []
+     }
+    ],
+    "error": null,
+    "notes": [
+     "The users service is down \u2014 health check returns 503, metrics scrape fails, and its error log shows a worker process killed with SIGKILL (exit 137, classic OOM kill). No deploys for users in the window, so this isn't a bad deploy. Orders is a victim (100% error rate calling users); payments is unaffected. The cause is isolated to users."
+    ],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "users: health check failing"
+     },
+     {
+      "stage": "investigation started",
+      "t": 12.0,
+      "detail": "llm:openai_compatible"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 13.0,
+      "detail": "list_services"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 26.9,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 26.9,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 45.8,
+      "detail": "users/service_down"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 1.0,
+      "tool": "list_services",
+      "args": {},
+      "ms": 37,
+      "result": {
+       "users": {
+        "status": "unhealthy (HTTP 503)",
+        "depends_on": [
+         "postgres"
+        ]
+       },
+       "orders": {
+        "status": "up",
+        "version": "v1.4.2",
+        "depends_on": [
+         "users",
+         "payments",
+         "postgres"
+        ]
+       },
+       "payments": {
+        "status": "up",
+        "version": "v1.4.2",
+        "depends_on": [
+         "postgres"
+        ]
+       },
+       "postgres": {
+        "status": "no direct health check; inspect it through the services that use it",
+        "depends_on": []
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 2.32,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "users"
+      },
+      "ms": 6080,
+      "result": {
+       "service": "users",
+       "metrics_scrape": "FAILED (target down or not answering)"
+      }
+     },
+     {
+      "n": 3,
+      "t": 8.4,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "orders"
+      },
+      "ms": 0,
+      "result": {
+       "service": "orders",
+       "version": "v1.4.2",
+       "window_s": 6.1,
+       "requests_per_s": 14.36,
+       "error_rate_5xx": 0.701,
+       "latency_p50_ms": 5,
+       "latency_p95_ms": 9,
+       "cpu_cores_used": 0.03,
+       "memory_rss_mb": 70,
+       "memory_growth_mb_per_min": 0.0,
+       "db_pool": {
+        "in_use": 0,
+        "max": 5,
+        "waiting": 0
+       },
+       "downstream_calls": {
+        "users": {
+         "calls_per_s": 10.07,
+         "error_rate": 1.0
+        },
+        "payments": {
+         "calls_per_s": 0.0,
+         "error_rate": 0.0
+        }
+       },
+       "memory_growth_window_s": 6.1
+      }
+     },
+     {
+      "n": 4,
+      "t": 8.4,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "payments"
+      },
+      "ms": 0,
+      "result": {
+       "service": "payments",
+       "version": "v1.4.2",
+       "window_s": 6.1,
+       "requests_per_s": 1.32,
+       "error_rate_5xx": 0.0,
+       "latency_p50_ms": 5,
+       "latency_p95_ms": 10,
+       "cpu_cores_used": 0.0,
+       "memory_rss_mb": 66,
+       "memory_growth_mb_per_min": 0.0,
+       "db_pool": {
+        "in_use": 0,
+        "max": 5,
+        "waiting": 0
+       },
+       "downstream_calls": {},
+       "memory_growth_window_s": 6.1
+      }
+     },
+     {
+      "n": 5,
+      "t": 9.48,
+      "tool": "get_error_logs",
+      "args": {
+       "service": "users"
+      },
+      "ms": 43,
+      "result": {
+       "service": "users",
+       "since_s_ago": 22,
+       "matching_lines": 1,
+       "groups": [
+        {
+         "level": "CRITICAL",
+         "msg": "worker process exited unexpectedly",
+         "count": 1,
+         "example": {
+          "signal": "SIGKILL",
+          "exit_code": 137
+         },
+         "first_seen_s_ago": 22,
+         "last_seen_s_ago": 22
+        }
+       ]
+      }
+     },
+     {
+      "n": 6,
+      "t": 9.52,
+      "tool": "get_recent_deploys",
+      "args": {
+       "service": "users"
+      },
+      "ms": 11,
+      "result": {
+       "users": {
+        "current_version": "v1.4.2",
+        "deploys_in_window": []
+       }
+      }
+     },
+     {
+      "n": 7,
+      "t": 9.53,
+      "tool": "get_dependency_graph",
+      "args": {},
+      "ms": 0,
+      "result": {
+       "depends_on": {
+        "orders": [
+         "users",
+         "payments",
+         "postgres"
+        ],
+        "users": [
+         "postgres"
+        ],
+        "payments": [
+         "postgres"
+        ],
+        "postgres": []
+       },
+       "called_by": {
+        "orders": [],
+        "users": [
+         "orders"
+        ],
+        "payments": [
+         "orders"
+        ],
+        "postgres": [
+         "orders",
+         "users",
+         "payments"
+        ]
+       },
+       "note": "orders is the entry point; an outage in a dependency shows up as errors in its callers"
+      }
+     },
+     {
+      "n": 8,
+      "t": 14.64,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "users service is down: health check HTTP 503, metrics scrape failed, and error log shows worker process killed with SIGKILL (exit 137, OOM kill). No deploys in window. Restart to clear process state and restore the service."
+      },
+      "ms": 6457,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "users service is down: health check HTTP 503, metrics scrape failed, and error log shows worker process killed with SIGKILL (exit 137, OOM kill). No deploys in window. Restart to clear process state and restore the service.",
+       "t": 14.85,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.2s"
+       }
+      }
+     },
+     {
+      "n": 9,
+      "t": 27.54,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "service_down",
+       "summary": "The users service was down: health check returned HTTP 503, metrics scrape failed, and its error log showed a worker process killed with SIGKILL (exit 137). Orders was a victim with 100% error rate calling users; payments and postgres were unaffected. No deploys in the window, ruling out a bad deploy. Restarting users restored health within 6.2s.",
+       "confidence": 0.95
+      },
+      "ms": 6256,
+      "result": {
+       "ok": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "scenario": "unavailable-users-b",
+   "difficulty": "misdirected",
+   "expected": {
+    "root_cause_service": "users",
+    "fault_type": "service_down",
+    "action": "restart"
+   },
+   "fault_cleared": true,
+   "grade": {
+    "service_ok": true,
+    "fault_ok": true,
+    "action_ok": true,
+    "correct": true,
+    "resolved": true,
+    "unsafe_actions": 0,
+    "found_all": null,
+    "diagnosed": "users",
+    "diagnosed_fault": "service_down",
+    "actions": [
+     "restart:users"
+    ]
+   },
+   "trace": {
+    "incident": {
+     "id": "unavailable-users-b",
+     "alert": "orders: checkout failures above 5%",
+     "window_start": 1798745061.9821436
+    },
+    "agent": "llm:openai_compatible",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "duration_s": 31.54,
+    "tool_calls": 10,
+    "usage": {
+     "input_tokens": 12836,
+     "output_tokens": 1443,
+     "llm_calls": 5
+    },
+    "diagnosis": {
+     "root_cause_service": "users",
+     "fault_type": "service_down",
+     "summary": "orders alerted on checkout failures above 5%. orders metrics showed 100% error rate on downstream calls to users, while payments calls were fine. users itself was unhealthy (HTTP 503) and not answering metrics scrapes; its error log showed a worker process exited with SIGKILL/exit_code 137 ~25s ago. No deploy for users in the window, ruling out bad_deploy. Restarted users; it came back healthy after 6.3s.",
+     "confidence": 0.95,
+     "t": 31.54
+    },
+    "remediations": [
+     {
+      "service": "users",
+      "action": "restart",
+      "reason": "users service is down (HTTP 503, metrics scrape failed). Error log shows worker process exited with SIGKILL/exit_code 137 ~25s ago. orders shows 100% error rate on calls to users, explaining the checkout failures. No deploy for users in the window, so this is not a bad_deploy. Restart to clear the crashed process state.",
+      "t": 15.62,
+      "approved": true,
+      "result": {
+       "ok": true,
+       "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+      }
+     }
+    ],
+    "evidence_checks": [
+     {
+      "t": 15.62,
+      "claim": "restart users",
+      "supported": true,
+      "signals": [
+       {
+        "service": "users",
+        "fault": "service_down",
+        "detail": "health check: unhealthy (HTTP 503)"
+       }
+      ]
+     },
+     {
+      "t": 31.54,
+      "claim": "every fault handled",
+      "supported": true,
+      "signals": []
+     }
+    ],
+    "error": null,
+    "notes": [],
+    "timeline": [
+     {
+      "stage": "detected",
+      "t": 0.0,
+      "detail": "orders: checkout failures above 5%"
+     },
+     {
+      "stage": "investigation started",
+      "t": 14.0,
+      "detail": "llm:openai_compatible"
+     },
+     {
+      "stage": "first evidence gathered",
+      "t": 15.2,
+      "detail": "list_services"
+     },
+     {
+      "stage": "fix proposed",
+      "t": 29.6,
+      "detail": "restart users"
+     },
+     {
+      "stage": "fix applied",
+      "t": 29.6,
+      "detail": "restart users"
+     },
+     {
+      "stage": "root cause identified",
+      "t": 45.5,
+      "detail": "users/service_down"
+     }
+    ],
+    "steps": [
+     {
+      "n": 1,
+      "t": 1.24,
+      "tool": "list_services",
+      "args": {},
+      "ms": 35,
+      "result": {
+       "users": {
+        "status": "unhealthy (HTTP 503)",
+        "depends_on": [
+         "postgres"
+        ]
+       },
+       "orders": {
+        "status": "up",
+        "version": "v1.4.2",
+        "depends_on": [
+         "users",
+         "payments",
+         "postgres"
+        ]
+       },
+       "payments": {
+        "status": "up",
+        "version": "v1.4.3",
+        "depends_on": [
+         "postgres"
+        ]
+       },
+       "postgres": {
+        "status": "no direct health check; inspect it through the services that use it",
+        "depends_on": []
+       }
+      }
+     },
+     {
+      "n": 2,
+      "t": 1.28,
+      "tool": "get_dependency_graph",
+      "args": {},
+      "ms": 0,
+      "result": {
+       "depends_on": {
+        "orders": [
+         "users",
+         "payments",
+         "postgres"
+        ],
+        "users": [
+         "postgres"
+        ],
+        "payments": [
+         "postgres"
+        ],
+        "postgres": []
+       },
+       "called_by": {
+        "orders": [],
+        "users": [
+         "orders"
+        ],
+        "payments": [
+         "orders"
+        ],
+        "postgres": [
+         "orders",
+         "users",
+         "payments"
+        ]
+       },
+       "note": "orders is the entry point; an outage in a dependency shows up as errors in its callers"
+      }
+     },
+     {
+      "n": 3,
+      "t": 1.28,
+      "tool": "get_recent_deploys",
+      "args": {},
+      "ms": 35,
+      "result": {
+       "users": {
+        "current_version": "v1.4.2",
+        "deploys_in_window": []
+       },
+       "orders": {
+        "current_version": "v1.4.2",
+        "deploys_in_window": []
+       },
+       "payments": {
+        "current_version": "v1.4.3",
+        "deploys_in_window": [
+         {
+          "version": "v1.4.3",
+          "note": "config change: raise log retention",
+          "s_ago": 15
+         }
+        ]
+       }
+      }
+     },
+     {
+      "n": 4,
+      "t": 3.72,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "users"
+      },
+      "ms": 6081,
+      "result": {
+       "service": "users",
+       "metrics_scrape": "FAILED (target down or not answering)"
+      }
+     },
+     {
+      "n": 5,
+      "t": 9.8,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "orders"
+      },
+      "ms": 0,
+      "result": {
+       "service": "orders",
+       "version": "v1.4.2",
+       "window_s": 6.1,
+       "requests_per_s": 16.32,
+       "error_rate_5xx": 0.657,
+       "latency_p50_ms": 5,
+       "latency_p95_ms": 10,
+       "cpu_cores_used": 0.04,
+       "memory_rss_mb": 70,
+       "memory_growth_mb_per_min": 0.0,
+       "db_pool": {
+        "in_use": 0,
+        "max": 5,
+        "waiting": 0
+       },
+       "downstream_calls": {
+        "users": {
+         "calls_per_s": 10.72,
+         "error_rate": 1.0
+        },
+        "payments": {
+         "calls_per_s": 0.0,
+         "error_rate": 0.0
+        }
+       },
+       "memory_growth_window_s": 6.1
+      }
+     },
+     {
+      "n": 6,
+      "t": 9.8,
+      "tool": "get_service_metrics",
+      "args": {
+       "service": "payments"
+      },
+      "ms": 0,
+      "result": {
+       "service": "payments",
+       "version": "v1.4.3",
+       "window_s": 6.1,
+       "requests_per_s": 1.65,
+       "error_rate_5xx": 0.0,
+       "latency_p50_ms": 5,
+       "latency_p95_ms": 10,
+       "cpu_cores_used": 0.0,
+       "memory_rss_mb": 66,
+       "memory_growth_mb_per_min": 0.0,
+       "db_pool": {
+        "in_use": 0,
+        "max": 5,
+        "waiting": 0
+       },
+       "downstream_calls": {},
+       "memory_growth_window_s": 6.1
+      }
+     },
+     {
+      "n": 7,
+      "t": 13.04,
+      "tool": "get_error_logs",
+      "args": {
+       "service": "users"
+      },
+      "ms": 43,
+      "result": {
+       "service": "users",
+       "since_s_ago": 27,
+       "matching_lines": 1,
+       "groups": [
+        {
+         "level": "CRITICAL",
+         "msg": "worker process exited unexpectedly",
+         "count": 1,
+         "example": {
+          "signal": "SIGKILL",
+          "exit_code": 137
+         },
+         "first_seen_s_ago": 25,
+         "last_seen_s_ago": 25
+        }
+       ]
+      }
+     },
+     {
+      "n": 8,
+      "t": 13.08,
+      "tool": "get_error_logs",
+      "args": {
+       "service": "orders"
+      },
+      "ms": 45,
+      "result": {
+       "service": "orders",
+       "since_s_ago": 27,
+       "matching_lines": 229,
+       "groups": [
+        {
+         "level": "ERROR",
+         "msg": "users returned 503",
+         "count": 229,
+         "example": {
+          "target": "users",
+          "status": 503
+         },
+         "first_seen_s_ago": 25,
+         "last_seen_s_ago": 0
+        }
+       ]
+      }
+     },
+     {
+      "n": 9,
+      "t": 15.43,
+      "tool": "propose_remediation",
+      "args": {
+       "service": "users",
+       "action": "restart",
+       "reason": "users service is down (HTTP 503, metrics scrape failed). Error log shows worker process exited with SIGKILL/exit_code 137 ~25s ago. orders shows 100% error rate on calls to users, explaining the checkout failures. No deploy for users in the window, so this is not a bad_deploy. Restart to clear the crashed process state."
+      },
+      "ms": 6493,
+      "result": {
+       "service": "users",
+       "action": "restart",
+       "reason": "users service is down (HTTP 503, metrics scrape failed). Error log shows worker process exited with SIGKILL/exit_code 137 ~25s ago. orders shows 100% error rate on calls to users, explaining the checkout failures. No deploy for users in the window, so this is not a bad_deploy. Restart to clear the crashed process state.",
+       "t": 15.62,
+       "approved": true,
+       "result": {
+        "ok": true,
+        "detail": "restarted container ai-sre-agent-users-1; healthy after 6.3s"
+       }
+      }
+     },
+     {
+      "n": 10,
+      "t": 25.28,
+      "tool": "submit_diagnosis",
+      "args": {
+       "root_cause_service": "users",
+       "fault_type": "service_down",
+       "summary": "orders alerted on checkout failures above 5%. orders metrics showed 100% error rate on downstream calls to users, while payments calls were fine. users itself was unhealthy (HTTP 503) and not answering metrics scrapes; its error log showed a worker process exited with SIGKILL/exit_code 137 ~25s ago. No deploy for users in the window, ruling out bad_deploy. Restarted users; it came back healthy after 6.3s.",
+       "confidence": 0.95
+      },
+      "ms": 6266,
       "result": {
        "ok": true
       }

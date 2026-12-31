@@ -337,9 +337,10 @@ and once falsely, on `slow_db-d`, where orders briefly read 0.16 cores during th
 and resubmitted the same, correct answer. Data: `results/left-open/`.
 
 **Held-out with both gate fixes (December 30, run once).** Baseline: **34/37, 0 unsafe** (was 33/37, 1 unsafe). Super:
-**32 of the first 34** correct, then NVIDIA's Super endpoint started returning 404 and the outage stop ended the run;
-the last 3 scenarios are still to run, so there is no full score yet (`results/v-dec29/heldout-partial/`). The two
-misses so far:
+**35/37 (94.6%)**, resolved 36/37, 1 unsafe, median 43 s. NVIDIA's Super endpoint went 404 after 34 scenarios; the
+outage stop ended the run without scoring them, and the last 3 were run with `--resume` on December 31 (no code changed
+in between). The new second-fault send-back never fired on held-out. Before these fixes Super scored 34/37 (Dec 27);
+one run each, so that is level, not a gain. The two misses:
 
 - `hard-slow_db` again: orders restarted. The slow-query fix did not apply, because this time orders logged no
   slow-query lines at all, so the full pool looked exactly like a leak. Telling the two apart here needs query latency
