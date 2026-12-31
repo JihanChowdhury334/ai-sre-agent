@@ -2,13 +2,20 @@
  "agent": "llm:openai_compatible",
  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
  "split": "test",
- "commit": "413f892",
+ "commit": "b357ea6",
  "started": "20261230T194923Z",
  "rps": 20,
  "settle": 4,
  "develop": 12,
  "evidence_gate": true,
  "past_incidents": false,
+ "resumed": [
+  {
+   "commit": "413f892",
+   "at": "20261231",
+   "kept": 34
+  }
+ ],
  "results": [
   {
    "scenario": "bad_deploy-orders-a",
