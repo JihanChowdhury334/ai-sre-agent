@@ -52,6 +52,12 @@ FULL = {"in_use": 5, "max": 5, "waiting": 9}
     # only the service with the full pool logged slow queries: still not a leak, so no restart is unlocked
     (readings(slow=["orders"], orders={"db_pool": FULL}), []),
     (readings(slow=["users"], orders={"db_pool": FULL}), [("orders", "db_connection_leak")]),
+    # slow queries seen only in the latency metric (none logged): still the database, not a leak
+    (readings(orders={"db_pool": FULL, "db_query_p95_ms": 240}), []),
+    # a leak: the pool is full but the queries that run are quick, or none ran at all
+    (readings(orders={"db_pool": FULL, "db_query_p95_ms": 5}), [("orders", "db_connection_leak")]),
+    (readings(orders={"db_pool": FULL, "db_query_p95_ms": 92}), [("orders", "db_connection_leak")]),  # CPU-starved
+    (readings(orders={"db_pool": FULL, "db_query_p95_ms": None}), [("orders", "db_connection_leak")]),
 ])
 def test_signals(found, want):
     assert [(x.service, x.fault) for x in signals(found)] == want
