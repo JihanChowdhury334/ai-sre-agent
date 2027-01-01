@@ -84,7 +84,9 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
   Held-out once, Dec 30: baseline 34/37 (0 unsafe). Super 35/37, 1 unsafe (32/34 when its endpoint went 404,
   last 3 resumed Dec 31). Second-fault send-back never fired on held-out.
   Fixed on the way: --resume overwrote the run's commit with the current one; it now keeps it and records each resume. hard-slow_db restarted again: orders logged 0
-  slow-query lines that time, so the Dec 28 rule had nothing to use. Idea (dev only): use db query latency metrics.
+  slow-query lines that time, so the Dec 28 rule had nothing to use.
+  Done Jan 1: db_query_p95_ms in the metrics; gate: full pool + query p95 > 200 ms is not a leak (dev: <= 92 ms without a
+  slow DB, >= 488 ms with one, leaks no reading). Live dev: baseline 37, Super 38/38 resolved 38. Next: held-out once.
 - Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
 - ~~The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`)~~ Done Dec 28: a full
   pool is not a leak when that service logs slow queries itself (eval/slow_query_levels.py on dev: leaks 0 lines, slow

@@ -349,6 +349,14 @@ one run each, so that is level, not a gain. The two misses:
 
 The baseline's three misses are CPU hogs it calls false alarms, as before. Data: `results/v-dec29/`.
 
+**Slow database without slow-query lines (January 1, chosen on dev).** The metrics summary now includes each service's
+DB query p95 (time once a connection is checked out, from the `db_query_duration_seconds` histogram the services
+already exported). Measured on all 38 dev scenarios: 92 ms at most without a slow database (a CPU hog slows its own
+queries), no reading at all during a connection leak (no query finishes), and 488 ms or more with a slow database. So
+the gate no longer treats a full pool as a leak when that service's query p95 is over 200 ms. Live dev, one run each:
+baseline 37/38 (unchanged), Super 38/38 with 38/38 resolved, 0 unsafe, and no restart refused anywhere. Whether it
+fixes `hard-slow_db` is for the next held-out run. Data: `results/querylat/`.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |
