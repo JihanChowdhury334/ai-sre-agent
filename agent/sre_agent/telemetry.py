@@ -99,6 +99,14 @@ def summarize(service: str, a: Scrape | None, b: Scrape | None, version: str | N
         ok, bad = delta("downstream_requests_total", target=t, outcome="ok"), delta("downstream_requests_total", target=t, outcome="error")
         downstream[t] = {"calls_per_s": round((ok + bad) / dt, 2), "error_rate": round(bad / (ok + bad), 3) if ok + bad else 0.0}
 
+    # Time a query takes once it has a connection: high when the database is slow, normal when a service only
+    # leaks connections (its requests wait for the pool, but the queries that run are quick).
+    db_buckets: dict[float, float] = {}
+    for labels, v in b.series("db_query_duration_seconds_bucket"):
+        le = float(labels["le"])
+        db_buckets[le] = db_buckets.get(le, 0.0) + max(v - a.total("db_query_duration_seconds_bucket", **labels), 0.0)
+    db_p95 = _histogram_quantile(0.95, db_buckets)
+
     rss_a, rss_b = a.total("process_resident_memory_bytes"), b.total("process_resident_memory_bytes")
     info = b.series("app_info")
     p50, p95 = _histogram_quantile(0.5, buckets), _histogram_quantile(0.95, buckets)
@@ -118,6 +126,7 @@ def summarize(service: str, a: Scrape | None, b: Scrape | None, version: str | N
             "max": int(b.total("db_pool_max")),
             "waiting": int(b.total("db_pool_waiting")),
         },
+        "db_query_p95_ms": round(db_p95 * 1000) if db_p95 is not None else None,
         "downstream_calls": downstream,
     }
 
@@ -240,6 +249,7 @@ class PrometheusMetrics:
             v = self._scalar(f"histogram_quantile({q}, sum by (le) (rate(http_request_duration_seconds_bucket{{{sel}}}[{w}])))")
             return round(v * 1000) if v is not None else None
 
+        db_p95 = self._scalar(f"histogram_quantile(0.95, sum by (le) (rate(db_query_duration_seconds_bucket{{{j}}}[{w}])))")
         downstream = {}
         for row in self._q(f"sum by (target, outcome) (rate(downstream_requests_total{{{j}}}[{w}]))"):
             d = downstream.setdefault(row["metric"]["target"], {"ok": 0.0, "error": 0.0})
@@ -262,6 +272,7 @@ class PrometheusMetrics:
                 "max": int(self._scalar(f"db_pool_max{{{j}}}") or 0),
                 "waiting": int(self._scalar(f"db_pool_waiting{{{j}}}") or 0),
             },
+            "db_query_p95_ms": round(db_p95 * 1000) if db_p95 is not None else None,
             "downstream_calls": {
                 t: {"calls_per_s": round(d["ok"] + d["error"], 2),
                     "error_rate": round(d["error"] / (d["ok"] + d["error"]), 3) if d["ok"] + d["error"] else 0.0}
