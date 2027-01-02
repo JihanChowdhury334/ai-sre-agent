@@ -354,8 +354,7 @@ DB query p95 (time once a connection is checked out, from the `db_query_duration
 already exported). Measured on all 38 dev scenarios: 92 ms at most without a slow database (a CPU hog slows its own
 queries), no reading at all during a connection leak (no query finishes), and 488 ms or more with a slow database. So
 the gate no longer treats a full pool as a leak when that service's query p95 is over 200 ms. Live dev, one run each:
-baseline 37/38 (unchanged), Super 38/38 with 38/38 resolved, 0 unsafe, and no restart refused anywhere. Whether it
-fixes `hard-slow_db` is for the next held-out run. Data: `results/querylat/`.
+baseline 37/38 (unchanged), Super 38/38 with 38/38 resolved, 0 unsafe, and no restart refused anywhere. Data: `results/querylat/`.
 
 **Held-out with the DB-latency rule (January 2, run once).**
 
