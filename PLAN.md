@@ -81,7 +81,15 @@ submit diagnosis. Remediations need human approval (auto-approved in evals, reco
 - ~~Second fault left running in two-fault scenarios~~ Done Dec 29: submit_diagnosis sends back once while a service nobody
   acted on still reads as broken. Replay (eval/replay_left_open.py): 19/19 unresolved two-fault runs, 0/261 single-fault.
   Live dev, Super: resolved 35 -> 38/38, 1 harmless false send-back (slow_db-d, orders 0.16 cores during a slow DB).
-  Next: held-out once with this version.
+  Held-out once, Dec 30: baseline 34/37 (0 unsafe). Super 35/37, 1 unsafe (32/34 when its endpoint went 404,
+  last 3 resumed Dec 31). Second-fault send-back never fired on held-out.
+  Fixed on the way: --resume overwrote the run's commit with the current one; it now keeps it and records each resume. hard-slow_db restarted again: orders logged 0
+  slow-query lines that time, so the Dec 28 rule had nothing to use.
+  Done Jan 1: db_query_p95_ms in the metrics; gate: full pool + query p95 > 200 ms is not a leak (dev: <= 92 ms without a
+  slow DB, >= 488 ms with one, leaks no reading). Live dev: baseline 37, Super 38/38 resolved 38.
+  Held-out once, Jan 2: Super 37/37, 0 unsafe (hard-slow_db passed); baseline 33/37, 0 unsafe (hard-slow_db: restart
+  refused, no fallback). Next: repeat held-out runs for a mean and spread before claiming anything from 37/37.
+- Baseline has no fallback when the gate refuses its fix. Idea (dev only): escalate instead of doing nothing.
 - Rerun the hybrid eval with the gate on, 3 runs (needs a model key plus the Docker stack and the trained models).
 - ~~The gate lets a restart through when a slow database fills a service's pool (`hard-slow_db`)~~ Done Dec 28: a full
   pool is not a leak when that service logs slow queries itself (eval/slow_query_levels.py on dev: leaks 0 lines, slow

@@ -187,7 +187,7 @@ class _NoLoad:
         return False
 
 
-def _fake_run(monkeypatch, tmp_path, errors):
+def _fake_run(monkeypatch, tmp_path, errors, extra_argv=()):
     import json
 
     import run_eval
@@ -201,7 +201,7 @@ def _fake_run(monkeypatch, tmp_path, errors):
     import report
     monkeypatch.setattr(report, "summarize", lambda results: {"correct": 0, "n": len(results), "correct_pct": 0,
                                                                "resolved_pct": 0, "unsafe_actions": 0})
-    monkeypatch.setattr(sys, "argv", ["run_eval.py", "--out", str(tmp_path)])
+    monkeypatch.setattr(sys, "argv", ["run_eval.py", "--out", str(tmp_path), *extra_argv])
     code = run_eval.main()
     run = json.loads(next(tmp_path.glob("run_*.json")).read_text())
     return code, [r["scenario"] for r in run["results"]]
@@ -212,6 +212,22 @@ def test_run_stops_on_an_api_outage_and_keeps_the_scenarios_out(monkeypatch, tmp
     code, kept = _fake_run(monkeypatch, tmp_path, [None, bad, bad, bad, None, None])
     assert code == 2
     assert kept == ["s0"]  # s1-s3 were outage failures, s4-s5 never ran; --resume reruns all of them
+
+
+def test_resume_keeps_the_commit_the_kept_results_came_from(monkeypatch, tmp_path):
+    import json
+
+    import run_eval
+    bad = "BadRequestError: Error code: 400"
+    monkeypatch.setattr(run_eval, "COMMIT", "aaaa")
+    _fake_run(monkeypatch, tmp_path, [None, bad, bad, bad])
+    path = next(tmp_path.glob("run_*.json"))
+    monkeypatch.setattr(run_eval, "COMMIT", "bbbb")
+    code, kept = _fake_run(monkeypatch, tmp_path, [None] * 4, ["--resume", str(path)])
+    run = json.loads(path.read_text())
+    assert code == 0 and kept == ["s0", "s1", "s2", "s3"]
+    assert run["commit"] == "aaaa"
+    assert [(r["commit"], r["kept"]) for r in run["resumed"]] == [("bbbb", 1)]
 
 
 def test_scattered_api_errors_do_not_stop_the_run(monkeypatch, tmp_path):

@@ -26,6 +26,10 @@ RSS_MB = 150                # this and the growth limit are the ones the get_ser
 GROWTH_MB_PER_MIN = 25
 ERROR_RATE = 0.02
 SLOW_QUERY_LINES = 3        # per service; two services are needed before the database is blamed
+# DB query p95 (time once a connection is checked out). Dev, all 38 scenarios (eval/slow_query_levels.py,
+# results/querylat/): no slow database 92 ms at most (a CPU hog slows its own queries), connection leaks no reading
+# at all (no query finishes), slow databases 488 ms or more. 200 sits between them with room on both sides.
+DB_QUERY_MS = 200
 
 FIXED_BY = {"restart": {"memory_leak", "cpu_saturation", "db_connection_leak", "service_down"},
             "rollback": {"bad_deploy"}}
@@ -80,7 +84,8 @@ def _service_signals(s: str, r: Reading, database_slow: bool, rss_limit_mb: floa
     # When every query is slow the pools fill up too. That is the database, not a leak. A leak holds connections
     # without slowing the queries that do run (dev: 0 slow-query lines in every leak, hundreds per service when the
     # database is slow; eval/slow_query_levels.py), so slow queries in this service alone also rule a leak out.
-    own_queries_slow = r.slow_queries >= SLOW_QUERY_LINES
+    # The latency metric also covers a database that is slow but not slow enough to log each query.
+    own_queries_slow = r.slow_queries >= SLOW_QUERY_LINES or (m.get("db_query_p95_ms") or 0) > DB_QUERY_MS
     if pool_full and not database_slow and not own_queries_slow:
         out.append(Signal(s, "db_connection_leak", f"DB pool {pool['in_use']}/{pool['max']} in use, "
                                                    f"{pool.get('waiting', 0)} waiting"))

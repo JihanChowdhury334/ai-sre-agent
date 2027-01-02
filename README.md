@@ -334,7 +334,45 @@ two-fault runs and in 0 of 261 single-fault runs. Live dev run with Super, one r
 
 It fired 3 times: in two of the three two-fault scenarios (both then fixed; the agent got the third right by itself),
 and once falsely, on `slow_db-d`, where orders briefly read 0.16 cores during the slow database. The agent explained it
-and resubmitted the same, correct answer. Held-out has not been run with this version. Data: `results/left-open/`.
+and resubmitted the same, correct answer. Data: `results/left-open/`.
+
+**Held-out with both gate fixes (December 30, run once).** Baseline: **34/37, 0 unsafe** (was 33/37, 1 unsafe). Super:
+**35/37 (94.6%)**, resolved 36/37, 1 unsafe, median 43 s. NVIDIA's Super endpoint went 404 after 34 scenarios; the
+outage stop ended the run without scoring them, and the last 3 were run with `--resume` on December 31 (no code changed
+in between). The new second-fault send-back never fired on held-out. Before these fixes Super scored 34/37 (Dec 27);
+one run each, so that is level, not a gain. The two misses:
+
+- `hard-slow_db` again: orders restarted. The slow-query fix did not apply, because this time orders logged no
+  slow-query lines at all, so the full pool looked exactly like a leak. Telling the two apart here needs query latency
+  (a metric) rather than log lines; any such change has to be designed on dev.
+- `trap-down-users-deploy-payments` again: a crash called a memory leak (right service and action).
+
+The baseline's three misses are CPU hogs it calls false alarms, as before. Data: `results/v-dec29/`.
+
+**Slow database without slow-query lines (January 1, chosen on dev).** The metrics summary now includes each service's
+DB query p95 (time once a connection is checked out, from the `db_query_duration_seconds` histogram the services
+already exported). Measured on all 38 dev scenarios: 92 ms at most without a slow database (a CPU hog slows its own
+queries), no reading at all during a connection leak (no query finishes), and 488 ms or more with a slow database. So
+the gate no longer treats a full pool as a leak when that service's query p95 is over 200 ms. Live dev, one run each:
+baseline 37/38 (unchanged), Super 38/38 with 38/38 resolved, 0 unsafe, and no restart refused anywhere. Data: `results/querylat/`.
+
+**Held-out with the DB-latency rule (January 2, run once).**
+
+| agent | held-out | resolved | unsafe |
+|---|---|---|---|
+| Nemotron 3.5 Super | **37/37** | 37/37 | 0 |
+| rule-based baseline | 33/37 | 32/37 | 0 |
+
+Super passed `hard-slow_db` this time (it escalated to the database), which it had failed on Dec 27 and Dec 30. The
+gate stepped in three times: it refused a rollback of a harmless deploy in `control-b` (without the gate that would
+have been an unsafe action), refused an early rollback in the slow-burning `burn-baddeploy-payments` (allowed 12 s
+later, once the errors showed), and sent back one two-fault answer that was then completed. The baseline went from 34
+to 33: in `hard-slow_db` its readings looked like a leak this time, the gate refused the restart, and the baseline has
+no fallback, so it did nothing. A safe miss, but still a miss. Its other misses are the usual weak CPU hogs.
+
+This is one run. Super's held-out scores over the last three versions were 34, 35 and 37, and earlier repeats showed
+answers changing between runs in up to 9 of 37 scenarios, so 37/37 should not be read as "solved". Data:
+`results/v-jan1/`.
 
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|

@@ -285,3 +285,17 @@ def test_k8s_backend_is_used_for_restart_only(monkeypatch):
     assert tools.execute_remediation(cfg, "payments", "restart") == {"ok": True}
     assert tools.execute_remediation(cfg, "payments", "escalate")["ok"] and calls == ["payments"]
     assert not tools.execute_remediation(cfg, "postgres", "restart")["ok"]  # not a managed service
+
+
+def test_summarize_db_query_p95_uses_only_queries_in_the_window():
+    def scrape(at, fast, slow):
+        return telemetry.parse_metrics(f"""
+db_query_duration_seconds_bucket{{le="0.01"}} {fast}
+db_query_duration_seconds_bucket{{le="0.5"}} {fast + slow}
+db_query_duration_seconds_bucket{{le="+Inf"}} {fast + slow}
+""", at)
+    # 1000 fast queries before the window; inside it, 10 fast and 90 slow ones
+    s = telemetry.summarize("orders", scrape(100.0, 1000, 0), scrape(102.0, 1010, 90))
+    assert 300 < s["db_query_p95_ms"] <= 500
+    quiet = telemetry.summarize("orders", scrape(100.0, 5, 0), scrape(102.0, 5, 0))
+    assert quiet["db_query_p95_ms"] is None   # no queries ran: unknown, not fast

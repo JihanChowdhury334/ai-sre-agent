@@ -1,4 +1,4 @@
-"""Measure what the evidence gate reads during database faults: slow-query lines and full DB pools, per service.
+"""Measure what the evidence gate reads during database faults: slow-query lines, full DB pools and DB query p95.
 
     docker compose up -d postgres users orders payments prometheus
     python eval/slow_query_levels.py --split dev --only "control-*,*slow*,*conn_leak*,*connleak*"
@@ -53,6 +53,7 @@ def run_one(sc: dict, cfg: AgentConfig, metrics, settle: float, develop: float, 
     time.sleep(sc.get("develop_s", develop))
     most = {s: 0 for s in SERVICES}
     full = {s: False for s in SERVICES}
+    query_p95 = {s: None for s in SERVICES}
     end = time.time() + watch
     readings = {}
     while True:
@@ -60,11 +61,14 @@ def run_one(sc: dict, cfg: AgentConfig, metrics, settle: float, develop: float, 
         for s, r in readings.items():
             most[s] = max(most[s], r.slow_queries)
             full[s] = full[s] or pool_full(r)
+            q = (r.metrics or {}).get("db_query_p95_ms")
+            if q is not None:
+                query_p95[s] = max(query_p95[s] or 0, q)
         if time.time() >= end:
             break
         time.sleep(3)
     faults = {s: sorted(f["fault"] for f in sc["faults"] if f["service"] == s) for s in SERVICES}
-    return {"id": sc["id"], "faults": faults, "slow_query_lines": most, "pool_full": full,
+    return {"id": sc["id"], "faults": faults, "slow_query_lines": most, "pool_full": full, "db_query_p95_ms_peak": query_p95,
             "signals": [x.to_dict() for x in evidence.signals(readings, cfg.rss_limit_mb)]}
 
 
@@ -86,11 +90,13 @@ def main() -> None:
             r = run_one(sc, cfg, metrics, args.settle, args.develop, args.watch)
             results.append(r)
             cells = "  ".join(f"{s}={r['slow_query_lines'][s]}{'F' if r['pool_full'][s] else ''}"
+                              f"/{r['db_query_p95_ms_peak'][s]}ms"
                               f"{'[' + ','.join(r['faults'][s]) + ']' if r['faults'][s] else ''}" for s in SERVICES)
             print(f"{r['id']:<40} {cells}   gate: {evidence.describe([evidence.Signal(**x) for x in r['signals']])}",
                   flush=True)
     reset_all()
-    print("\nslow-query lines = most seen in the service's logs since the incident started; F = its pool was full")
+    print("\nslow-query lines = most seen in the service's logs since the incident started; F = its pool was full;"
+          " ms = highest DB query p95 (time once a connection is checked out)")
     if args.out:
         Path(args.out).write_text(json.dumps(results, indent=1))
 
