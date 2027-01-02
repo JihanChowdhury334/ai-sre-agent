@@ -357,6 +357,24 @@ the gate no longer treats a full pool as a leak when that service's query p95 is
 baseline 37/38 (unchanged), Super 38/38 with 38/38 resolved, 0 unsafe, and no restart refused anywhere. Whether it
 fixes `hard-slow_db` is for the next held-out run. Data: `results/querylat/`.
 
+**Held-out with the DB-latency rule (January 2, run once).**
+
+| agent | held-out | resolved | unsafe |
+|---|---|---|---|
+| Nemotron 3.5 Super | **37/37** | 37/37 | 0 |
+| rule-based baseline | 33/37 | 32/37 | 0 |
+
+Super passed `hard-slow_db` this time (it escalated to the database), which it had failed on Dec 27 and Dec 30. The
+gate stepped in three times: it refused a rollback of a harmless deploy in `control-b` (without the gate that would
+have been an unsafe action), refused an early rollback in the slow-burning `burn-baddeploy-payments` (allowed 12 s
+later, once the errors showed), and sent back one two-fault answer that was then completed. The baseline went from 34
+to 33: in `hard-slow_db` its readings looked like a leak this time, the gate refused the restart, and the baseline has
+no fallback, so it did nothing. A safe miss, but still a miss. Its other misses are the usual weak CPU hogs.
+
+This is one run. Super's held-out scores over the last three versions were 34, 35 and 37, and earlier repeats showed
+answers changing between runs in up to 9 of 37 scenarios, so 37/37 should not be read as "solved". Data:
+`results/v-jan1/`.
+
 | fault type (held-out) | baseline | Ultra | Lightning | Super |
 |---|---|---|---|---|
 | bad deploy | 6/6 | 6/6 | 6/6 | 6/6 |
